@@ -201,7 +201,7 @@ export function pathfinderMlXpView(raw={}){
     '<option value="fixed"'+(p.farmMode==='fixed'?' selected':'')+'>Farm one biome throughout</option></select>'+
    '<div class="pathMlJourneyBiome" data-path-ml-fixed-wrap'+(p.farmMode!=='fixed'?' hidden':'')+'><label for="pathMlBiome">Farming biome</label>'+
    '<select id="pathMlBiome" data-path-ml-biome>'+options+'</select></div>'+
-   '<p>Auto follows biome unlocks. Use a fixed biome if you cannot one-shot the newly unlocked biome.</p></div></details>'+
+   '<p>Auto follows biome unlocks. Use a fixed biome if you cannot one-shot the newly unlocked monsters.</p></div></details>'+
   '</div>'+
   '<div id="pathMlXpResults" aria-live="polite">'+pathfinderMlXpResults(p)+'</div>'+
  '</section>';
