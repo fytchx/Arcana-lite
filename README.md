@@ -14,7 +14,7 @@ A static, browser-only IdleArc companion tool suite. Public releases are hosted 
 
 Do not develop directly on `main` or `test`. Never copy folders between builds. Use pull requests for every branch transition. A release requires an explicitly approved PR from `test` to `main`.
 
-**Required process:** [Branch and Tool Implementation Process](docs/BRANCH-AND-RELEASE-PROCESS.md).  
+**Contributor notes:** [Development Notes](docs/BRANCH-AND-RELEASE-PROCESS.md).  
 **Current stable baseline:** [BASELINE.md](BASELINE.md).
 
 ## Run tests
