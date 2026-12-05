@@ -10,7 +10,7 @@ A static, browser-only IdleArc companion tool suite. Public releases are hosted 
 
 - `main` — stable public release; the Pages workflow deploys only this branch.
 - `test` — integrated staging branch; it never deploys to the public site.
-- `feature/<tool>-<task>` — one isolated tool/change, created from `test`, submitted to `test) by PR.
+- `feature/<tool>-<task>` — one isolated tool/change, created from `test`, submitted to `test` by PR.
 
 Do not develop directly on `main` or `test`. Never copy folders between builds. Use pull requests for every branch transition. A release requires an explicitly approved PR from `test` to `main`.
 
@@ -40,7 +40,7 @@ For a local preview outside Codespaces, run the same static server from the repo
 
 ## GitHub Pages
 
-The GitHub Actions workflow runs tests on `main`, `test`, `feature/**`, `fix/**`, and pull requests. The deploy job runs only for a successful push to `main). Pages should be configured with **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+The GitHub Actions workflow runs tests on `main`, `test`, `feature/**`, `fix/**`, and pull requests. The deploy job runs only for a successful push to `main`. Pages should be configured with **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 
 ## ML XP model limitations
 
