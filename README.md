@@ -12,7 +12,7 @@ A static, browser-only IdleArc companion tool suite. Public releases are hosted 
 - `test` — integrated staging branch; it never deploys to the public site.
 - `feature/<tool>-<task>` — one isolated tool/change, created from `test`, submitted to `test` by PR.
 
-Do not develop directly on `main` or `test`. Never copy folders between builds. Use pull requests for every branch transition. A release requires an explicitly approved PR from `test` to `main`.
+Prefer doing new tool work on a short-lived branch from `test`, then bring the reviewed result back into staging. Keep `main` as the stable public build. Avoid copying whole folders between branches. The owner decides when staged work is ready for an approved release to `main`.
 
 **Contributor notes:** [Development Notes](docs/BRANCH-AND-RELEASE-PROCESS.md).  
 **Current stable baseline:** [BASELINE.md](BASELINE.md).
