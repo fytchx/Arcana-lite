@@ -1,19 +1,50 @@
-# Arcana Lite — ML XP
+# Arcana Lite
 
-A compact, static companion tool for IdleArc. This repository is the public GitHub Pages home for Arcana Lite.
+A static, browser-only IdleArc companion tool suite. Public releases are hosted on GitHub Pages; there is no application backend.
 
-## Included
+## Current tools
 
-- Standalone responsive Monster Level XP planner.
-- Browser-only localStorage persistence using the existing `arcana-pathfinder-ml-xp-v1` key.
-- No API calls, backend, account, CDN, external font, or third-party runtime dependency.
-- Node built-in test suite and GitHub Actions workflow.
+- **Monster Level XP** — current-to-target ML XP, kill and ideal-time estimates. See the model limitations below.
 
-The calculation module was copied unchanged from `fytchx/Arcana/src/pathfinder-ml-xp.js` at Arcana main commit `540edc1ab6742e2d26d691019831850ad382ff20`.
+## Branches and releases
 
-## Evidence and model limits
+- `main` — stable public release; the Pages workflow deploys only this branch.
+- `test` — integrated staging branch; it never deploys to the public site.
+- `feature/<tool>-<task>` — one isolated tool/change, created from `test`, submitted to `test` by PR.
 
-This is an empirical estimate, not an extracted server formula.
+Prefer doing new tool work on a short-lived branch from `test`, then bring the reviewed result back into staging. Keep `main` as the stable public build. Avoid copying whole folders between branches. The owner decides when staged work is ready for an approved release to `main`.
+
+**Contributor notes:** [Development Notes](docs/BRANCH-AND-RELEASE-PROCESS.md).  
+**Current stable baseline:** [BASELINE.md](BASELINE.md).
+
+## Run tests
+
+Requires Node.js 20+:
+
+```bash
+npm test
+```
+
+## Preview a feature branch
+
+In GitHub Codespaces, check out the feature branch, run:
+
+```bash
+npm test
+python3 -m http.server 8080
+```
+
+Open the forwarded port in the Codespaces **Ports** tab. This preview does not change the public site.
+
+For a local preview outside Codespaces, run the same static server from the repository root and open `http://localhost:8080`.
+
+## GitHub Pages
+
+The GitHub Actions workflow runs tests on `main`, `test`, `feature/**`, `fix/**`, and pull requests. The deploy job runs only for a successful push to `main`. Pages should be configured with **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+
+## ML XP model limitations
+
+The ML XP planner is an empirical estimate, not a recovered server formula.
 
 - Model range: ML 1–500.
 - Early ML values include player reports; some displayed values were rounded.
@@ -26,28 +57,8 @@ This is an empirical estimate, not an extracted server formula.
 - Elemental Conflux and Convergence are not modeled.
 - Standard biome unlock values were compared against the latest Hub-indexed config `2026-11-13-009`; all 12 standard unlock levels still match. This is the latest indexed evidence, not a claim that the live server cannot have changed since capture.
 
-The UI keeps approximate markers and warnings visible. Do not relabel these outputs as exact or verified server values.
-
-## Run locally
-
-Requires Node.js 20+ for tests. The site itself is plain static HTML/CSS/JS.
-
-```bash
-npm test
-```
-
-For a local preview, serve this directory with any static file server, for example:
-
-```bash
-python -m http.server 8080
-```
-
-Then open `http://localhost:8080`.
-
-## GitHub Pages
-
-The included workflow tests every push and pull request. It deploys the repository root from `main`. Enable Pages with **Settings → Pages → Build and deployment → Source → GitHub Actions**. No secrets or backend variables are required.
+Keep approximate markers and warnings visible. Do not describe outputs as exact or server-verified.
 
 ## Scope
 
-This is the first Arcana Lite tool. Upgrade Costs and the Classic Pathfinder slider are not included yet; those depend on a separate recipe-source review and static dataset preparation.
+Upgrade Costs and the Classic Pathfinder slider are not included yet. They require separate source review and static dataset preparation before implementation.
