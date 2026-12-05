@@ -1,7 +1,7 @@
 name: Test and deploy Arcana Lite
 on:
   push:
-    branches: [main]
+    branches: [main, test, 'feature/**', 'fix/**']
   pull_request:
   workflow_dispatch:
 permissions:
