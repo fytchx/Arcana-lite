@@ -1,0 +1,21 @@
+/* ML XP planner — page-only styles. Prefix: .mlx-* */
+.mlx-levels { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; }
+.mlx-arrow { padding-bottom: 12px; color: var(--accent-ink); font-size: 22px; font-weight: 700; }
+.mlx-levels .a-input { font-size: 24px; text-align: center; }
+.mlx-prog { display: flex; align-items: center; gap: 12px; }
+.mlx-pct { min-width: 48px; text-align: right; font-family: var(--font-num); font-size: 20px; }
+.mlx-result { display: grid; gap: var(--gap); }
+.mlx-result > * { min-width: 0; }
+.mlx-vars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mlx-var { padding: 12px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); display: grid; gap: 6px; }
+.mlx-var small { color: var(--muted); font-size: 13px; }
+.mlx-var-head { display: flex; gap: 8px; align-items: center; }
+.mlx-var-head strong { display: block; font-family: var(--font-h); font-size: 15px; }
+.mlx-sym { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; background: var(--card-2); color: var(--accent-ink); }
+.mlx-var-eta { font-family: var(--font-num); font-weight: 700; font-size: 19px; }
+.mlx-weak { border-color: color-mix(in srgb, var(--info) 35%, var(--line)); }
+.mlx-weak .mlx-sym { color: var(--info); }
+.mlx-normal { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.mlx-strong { border-color: color-mix(in srgb, var(--good) 35%, var(--line)); }
+.mlx-strong .mlx-sym { color: var(--good); }
+@media (max-width: 440px) { .mlx-var-eta { font-size: 16px; } .mlx-var { padding: 10px 9px; } .mlx-sym { display: none; } }

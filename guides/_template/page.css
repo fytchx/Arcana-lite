@@ -1,0 +1,3 @@
+/* Styles for this page only. Loaded after core/arcana.css, so anything here wins.
+   Example: give this page a wider reading column.
+   :root { --maxw: 860px; } */
