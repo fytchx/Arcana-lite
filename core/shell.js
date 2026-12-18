@@ -15,13 +15,22 @@ export const entryById = id => ENTRIES.find(e => e.id === id) || null;
 export const entryUrl = e => (e && e.path ? url(e.path) : null);
 
 function header({ back = true } = {}) {
+  const infoEntry = entryById('data-sources');
+  const infoHref = infoEntry ? entryUrl(infoEntry) : url('info/data-sources/');
   return h('header', { class: 'a-top' },
     h('div', { class: 'a-top-in' },
       h('a', { class: 'a-brand', href: url('./') },
         h('img', { src: url('assets/arcana-logo.webp'), alt: '' }),
         h('span', {}, SITE.name.toUpperCase())),
       h('div', { class: 'a-top-spacer' }),
-      back ? h('a', { class: 'a-back', href: url('./') }, icon('ui/back'), 'Home') : null));
+      back
+        ? h('a', { class: 'a-back', href: url('./') }, icon('ui/back'), 'Home')
+        : h('a', {
+            class: 'a-icon-btn',
+            href: infoHref,
+            title: infoEntry?.title || 'Info & data sources',
+            'aria-label': infoEntry?.title || 'Info & data sources',
+          }, icon('ui/info'))));
 }
 const footer = () => h('footer', { class: 'a-foot' }, `${SITE.name} · ${SITE.season} · ${SITE.footer}`);
 

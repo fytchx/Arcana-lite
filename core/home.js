@@ -1,58 +1,121 @@
-// Home page: hero + expandable categories built from registry.js. You shouldn't need to edit this
-// to add pages; edit registry.js instead.
+// Home page: hero + search + open category sections built from registry.js.
+// You shouldn't need to edit this to add pages; edit registry.js instead.
 import { SITE, CATEGORIES, ENTRIES, header, footer, url, entryUrl, badge } from './shell.js';
-import { h, icon, store } from './ui.js';
+import { h, icon } from './ui.js';
 
-const saved = store('home');
-const state = saved.get({ open: Object.fromEntries(CATEGORIES.map(c => [c.id, !!c.open])) });
 const showHidden = new URLSearchParams(location.search).has('all');
 
 document.title = `${SITE.name} · ${SITE.tagline}`;
-document.head.append(h('link', { rel: 'icon', href: url('assets/arcana-app-192.png') }), h('meta', { name: 'theme-color', content: '#0C0A14' }));
+document.head.append(
+  h('link', { rel: 'icon', href: url('assets/arcana-app-192.png') }),
+  h('meta', { name: 'theme-color', content: '#0C0A14' })
+);
 
-function tile(e) {
-  const live = e.status !== 'soon';
-  const tag = live ? 'a' : 'div';
-  return h(tag, { class: 'a-tile' + (live ? '' : ' is-soon'), href: live ? entryUrl(e) : null, style: e.accent ? `--tile:${e.accent}` : null, 'data-search': `${e.title} ${e.blurb} ${e.category} ${(e.badges || []).join(' ')}`.toLowerCase() },
+function searchKey(e) {
+  return `${e.title} ${e.blurb || ''} ${e.category} ${(e.badges || []).join(' ')}`.toLowerCase();
+}
+
+function liveTile(e) {
+  return h('a', {
+    class: 'a-tile',
+    href: entryUrl(e),
+    style: e.accent ? `--tile:${e.accent}` : null,
+    'data-search': searchKey(e),
+  },
     h('div', { class: 'a-tile-ic' }, icon(e.icon || 'ui/spark')),
     h('div', { class: 'a-tile-body' },
-      h('strong', {}, e.title, ' ', ...(e.status === 'soon' ? [badge('Soon')] : []), ...(e.status === 'hidden' ? [badge('Hidden')] : []), ...(e.badges || []).map(badge)),
+      h('div', { class: 'a-tile-head' },
+        h('strong', {}, e.title),
+        ...(e.status === 'hidden' ? [badge('Hidden')] : []),
+        ...(e.badges || []).map(badge)),
       h('small', {}, e.blurb || '')),
-    live ? h('span', { class: 'a-tile-go' }, icon('ui/chevron')) : null);
+    h('span', { class: 'a-tile-go' }, icon('ui/chevron')));
 }
 
-function category(c) {
+function soonCard(e) {
+  return h('div', {
+    class: 'a-soon-card',
+    style: e.accent ? `--tile:${e.accent}` : null,
+    'data-search': searchKey(e),
+  },
+    h('div', { class: 'a-soon-top' },
+      h('span', { class: 'a-soon-ic' }, icon(e.icon || 'ui/spark')),
+      badge('Soon')),
+    h('strong', {}, e.title),
+    h('small', {}, e.blurb || ''));
+}
+
+function section(c) {
   const items = ENTRIES.filter(e => e.category === c.id && (showHidden || e.status !== 'hidden'));
-  const liveCount = items.filter(e => e.status === 'live').length;
-  const d = h('details', { class: 'a-fold', open: state.open[c.id], 'data-cat': c.id },
-    h('summary', {},
-      h('span', { class: 'a-tile-ic' }, icon(c.icon)),
-      h('span', { class: 'a-fold-title' }, c.title, h('small', {}, c.blurb)),
-      h('span', { class: 'a-fold-count', title: `${liveCount} live` }, String(liveCount)),
-      h('span', { class: 'a-fold-chev' }, icon('ui/chevronDown'))),
-    h('div', { class: 'a-fold-body' }, items.length ? items.map(tile) : h('div', { class: 'a-note' }, 'Nothing here yet.')));
-  d.addEventListener('toggle', () => { if (!search.value.trim()) { state.open[c.id] = d.open; saved.set(state); } });
-  return d;
+  const liveItems = items.filter(e => e.status !== 'soon');
+  const soonItems = items.filter(e => e.status === 'soon');
+  const isSearchOnly = !!c.headerOnly && !showHidden;
+
+  const sec = h('section', {
+    class: 'a-sec' + (isSearchOnly ? ' is-search-only' : ''),
+    'data-cat': c.id,
+    hidden: isSearchOnly,
+  },
+    h('div', { class: 'a-sec-head' },
+      h('span', { class: 'a-sec-ic' }, icon(c.icon)),
+      h('h2', {}, c.title),
+      h('span', { class: 'a-sec-count', title: `${liveItems.length} live` }, String(liveItems.length))),
+    liveItems.length ? h('div', { class: 'a-sec-list' }, ...liveItems.map(liveTile)) : null,
+    soonItems.length ? h('div', { class: 'a-soon-grid' }, ...soonItems.map(soonCard)) : null,
+    !items.length ? h('div', { class: 'a-note' }, 'Nothing here yet.') : null);
+  return sec;
 }
 
-const search = h('input', { class: 'a-input', type: 'search', placeholder: 'Search tools, info and guides', 'aria-label': 'Search', style: 'font-family:var(--font-b);font-weight:500' });
-const cats = h('div', { class: 'a-stack' }, ...CATEGORIES.map(category));
+const toolCount = ENTRIES.filter(e => e.category === 'tools' && e.status === 'live').length;
+const guideCount = ENTRIES.filter(e => e.category === 'guides' && e.status === 'live').length;
+const soonCount = ENTRIES.filter(e => e.status === 'soon').length;
+const metaParts = [
+  `${toolCount} ${toolCount === 1 ? 'tool' : 'tools'}`,
+  `${guideCount} ${guideCount === 1 ? 'guide' : 'guides'}`,
+  ...(soonCount ? [`${soonCount} coming soon`] : []),
+];
+
+const hero = h('section', { class: 'a-hero' },
+  h('span', { class: 'a-hero-pill' }, SITE.season),
+  h('h1', {}, SITE.tagline),
+  h('p', {}, SITE.intro),
+  h('div', { class: 'a-hero-meta' }, metaParts.join(' · ')));
+
+const search = h('input', {
+  class: 'a-input a-search-input',
+  type: 'search',
+  placeholder: 'Search tools & guides',
+  'aria-label': 'Search tools, guides and info',
+});
+const searchWrap = h('div', { class: 'a-search-wrap' },
+  h('span', { class: 'a-search-ic', 'aria-hidden': 'true' }, icon('ui/search')),
+  search);
+
+const emptyState = h('div', { class: 'a-note', hidden: true }, 'No matching tools, guides, or info pages.');
+const sections = h('div', { class: 'a-sections' }, ...CATEGORIES.map(section), emptyState);
+
 search.addEventListener('input', () => {
   const q = search.value.trim().toLowerCase();
-  cats.querySelectorAll('.a-fold').forEach(d => {
+  let totalHits = 0;
+  sections.querySelectorAll('.a-sec').forEach(sec => {
+    const searchOnly = sec.classList.contains('is-search-only');
     let hits = 0;
-    d.querySelectorAll('.a-tile').forEach(t => { const ok = !q || t.dataset.search.includes(q); t.hidden = !ok; hits += ok; });
-    d.open = q ? hits > 0 : !!state.open[d.dataset.cat];
-    d.hidden = !!q && !hits;
+    sec.querySelectorAll('[data-search]').forEach(el => {
+      const ok = !q || el.dataset.search.includes(q);
+      el.hidden = !ok;
+      if (ok) hits++;
+    });
+    const soonGrid = sec.querySelector('.a-soon-grid');
+    if (soonGrid) soonGrid.hidden = ![...soonGrid.querySelectorAll('[data-search]')].some(el => !el.hidden);
+    const liveList = sec.querySelector('.a-sec-list');
+    if (liveList) liveList.hidden = ![...liveList.querySelectorAll('[data-search]')].some(el => !el.hidden);
+    sec.hidden = q ? !hits : searchOnly;
+    if (!sec.hidden) totalHits += hits;
   });
+  emptyState.hidden = !q || totalHits > 0;
 });
-
-const hero = h('section', { class: 'a-card a-card-accent', style: 'padding:22px' },
-  h('div', { class: 'a-label', style: 'color:var(--accent-ink)' }, SITE.season),
-  h('h1', { style: 'font-size:28px;margin:6px 0 6px' }, SITE.tagline),
-  h('p', { style: 'margin:0;color:var(--muted)' }, SITE.intro));
 
 document.getElementById('app').replaceChildren(
   header({ back: false }),
-  h('main', { class: 'a-main a-stack' }, hero, search, cats),
+  h('main', { class: 'a-main a-stack' }, hero, searchWrap, sections),
   footer());
