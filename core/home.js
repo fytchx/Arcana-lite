@@ -72,14 +72,15 @@ const soonCount = ENTRIES.filter(e => e.status === 'soon').length;
 const metaParts = [
   `${toolCount} ${toolCount === 1 ? 'tool' : 'tools'}`,
   `${guideCount} ${guideCount === 1 ? 'guide' : 'guides'}`,
-  ...(soonCount ? [`${soonCount} coming soon`] : []),
+  ...(soonCount ? [`${soonCount} soon`] : []),
 ];
 
 const hero = h('section', { class: 'a-hero' },
-  h('span', { class: 'a-hero-pill' }, SITE.season),
+  h('div', { class: 'a-hero-top' },
+    h('span', { class: 'a-hero-pill' }, SITE.season),
+    h('span', { class: 'a-hero-meta' }, metaParts.join(' · '))),
   h('h1', {}, SITE.tagline),
-  h('p', {}, SITE.intro),
-  h('div', { class: 'a-hero-meta' }, metaParts.join(' · ')));
+  h('p', {}, SITE.intro));
 
 const search = h('input', {
   class: 'a-input a-search-input',
