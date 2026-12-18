@@ -212,3 +212,5 @@ This guide uses the official Season 3 patch notes and December 17, 2026 planner 
 - [Official Season 3 patch notes](https://idlearc.com/patch-notes/season-3)
 - [Official class skill planner](https://idlearc.com/planners/class-skills)
 - [Official Star Map planner](https://idlearc.com/planners/star-map)
+- [[info:season-3-reference|Season 3 Quick Reference]] (systems, pack chances, balance changes)
+- [[info:data-sources|Data & accuracy]] (trust labels and tool status)

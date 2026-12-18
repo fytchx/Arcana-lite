@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "name": "Dataset name",
+    "season": "Season 3",
+    "realm": "seasonal",
+    "trust": "estimated",
+    "source": "Official patch notes / live planner / screenshots / client config",
+    "captured": "2026-12-18",
+    "notes": "Explain any caveats, sample limits, or assumptions here."
+  },
+  "data": {}
+}

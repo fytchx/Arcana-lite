@@ -51,7 +51,7 @@ function section(c) {
   const soonItems = items.filter(e => e.status === 'soon');
   const isSearchOnly = !!c.headerOnly && !showHidden;
 
-  const sec = h('section', {
+  return h('section', {
     class: 'a-sec' + (isSearchOnly ? ' is-search-only' : ''),
     'data-cat': c.id,
     hidden: isSearchOnly,
@@ -63,29 +63,52 @@ function section(c) {
     liveItems.length ? h('div', { class: 'a-sec-list' }, ...liveItems.map(liveTile)) : null,
     soonItems.length ? h('div', { class: 'a-soon-grid' }, ...soonItems.map(soonCard)) : null,
     !items.length ? h('div', { class: 'a-note' }, 'Nothing here yet.') : null);
-  return sec;
 }
 
 const toolCount = ENTRIES.filter(e => e.category === 'tools' && e.status === 'live').length;
 const guideCount = ENTRIES.filter(e => e.category === 'guides' && e.status === 'live').length;
 const soonCount = ENTRIES.filter(e => e.status === 'soon').length;
-const metaParts = [
+const fallbackMeta = [
   `${toolCount} ${toolCount === 1 ? 'tool' : 'tools'}`,
   `${guideCount} ${guideCount === 1 ? 'guide' : 'guides'}`,
   ...(soonCount ? [`${soonCount} soon`] : []),
-];
+].join(' · ');
+
+const heroMeta = h('span', { class: 'a-hero-meta' }, fallbackMeta);
+const launchTs = SITE.launchUtc ? Date.parse(SITE.launchUtc) : NaN;
+
+function updateCountdown() {
+  if (!Number.isFinite(launchTs)) return;
+  const diff = launchTs - Date.now();
+  if (diff <= 0) {
+    heroMeta.textContent = fallbackMeta;
+    return;
+  }
+  const mins = Math.ceil(diff / 60000);
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  heroMeta.textContent = hrs > 0 ? `Launches in ${hrs}h ${rem}m` : `Launches in ${rem}m`;
+}
+
+if (Number.isFinite(launchTs) && launchTs > Date.now()) {
+  updateCountdown();
+  const timer = setInterval(() => {
+    updateCountdown();
+    if (Date.now() >= launchTs) clearInterval(timer);
+  }, 30000);
+}
 
 const hero = h('section', { class: 'a-hero' },
   h('div', { class: 'a-hero-top' },
     h('span', { class: 'a-hero-pill' }, SITE.season),
-    h('span', { class: 'a-hero-meta' }, metaParts.join(' · '))),
+    heroMeta),
   h('h1', {}, SITE.tagline),
   h('p', {}, SITE.intro));
 
 const search = h('input', {
   class: 'a-input a-search-input',
   type: 'search',
-  placeholder: 'Search tools & guides',
+  placeholder: 'Search tools, guides & info',
   'aria-label': 'Search tools, guides and info',
 });
 const searchWrap = h('div', { class: 'a-search-wrap' },

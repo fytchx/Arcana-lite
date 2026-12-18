@@ -6,6 +6,7 @@ export const SITE = {
   name: 'Arcana',
   tagline: 'A companion for IdleArc',
   season: 'Season 3',
+  launchUtc: '2026-12-18T20:00:00Z', // 12:00 PM PST / 20:00 UTC
   intro: 'Tools and guides for IdleArc, made by players for players.',
   footer: 'Unofficial fan project. Not affiliated with IdleArc.',
 };
@@ -38,7 +39,12 @@ export const ENTRIES = [
   {
     id: 'data-sources', category: 'info', status: 'live',
     title: 'Data & accuracy', blurb: 'Which game version each tool uses and how much to trust it',
-    path: 'info/data-sources/', icon: 'ui/shield', updated: '2026-12-05',
+    path: 'info/data-sources/', icon: 'ui/shield', updated: '2026-12-18',
+  },
+  {
+    id: 'season-3-reference', category: 'info', status: 'live',
+    title: 'Season 3 Quick Reference', blurb: 'Packs, Star Map, Pet Evolutions, Trinkets, Guild Hall and balance changes',
+    path: 'info/season-3-reference/', icon: 'ui/layers', badges: ['Snapshot'], updated: '2026-12-18',
   },
 
   // ---------- Guides ----------
