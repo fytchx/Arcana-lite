@@ -1,9 +1,10 @@
-const CACHE = 'mage-s3-private-v1';
+const CACHE = 'mage-s3-private-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  '../../core/arcana.css?v=20261218d',
   '../../data/mage-s3.enc.json',
 ];
 

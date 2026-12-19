@@ -6,6 +6,7 @@ const AUTHOR_KEY = 'arcana_mage_author';
 
 const CHAPTER_TAGS = [
   'overview',
+  'skill-trees',
   'current-meta',
   'alt-metas',
   'tips-secrets',
@@ -35,6 +36,8 @@ const importFile = document.getElementById('import-file');
 let activeFilter = 'all';
 let activeAuthor = localStorage.getItem(AUTHOR_KEY) === 'Friend' ? 'Friend' : 'Zane';
 let notes = loadNotes();
+let activeSpec = null;
+let activePresetId = '';
 
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -69,29 +72,156 @@ async function decryptPayload(encObj, password) {
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function formatSkillLine(skill, rank) {
+  const r = rank > 0 ? rank : skill.max;
+  const vars = ['a', 'b', 'c'];
+  let out = skill.line || '';
+  (skill.numbers || []).forEach((n, idx) => {
+    const key = vars[idx];
+    if (!key) return;
+    let val = '';
+    if (Array.isArray(n.ranks)) {
+      val = n.ranks[Math.max(0, Math.min(n.ranks.length - 1, r - 1))];
+    } else if (typeof n.per_rank === 'number') {
+      const raw = n.per_rank * r;
+      val = typeof n.limit === 'number' ? Math.min(n.limit, raw) : raw;
+    }
+    out = out.replace(`{${key}}`, String(val));
+  });
+  return out;
+}
+
+function renderSkillTrees(spec) {
+  const tabsEl = document.getElementById('preset-tabs');
+  const noteEl = document.getElementById('preset-note');
+  const gridEl = document.getElementById('trees-grid');
+  const presets = spec.presets || [];
+  const trees = spec.skillTrees || [];
+  if (!presets.length || !trees.length) return;
+  if (!activePresetId) activePresetId = presets[0].id;
+  const preset = presets.find((p) => p.id === activePresetId) || presets[0];
+
+  tabsEl.replaceChildren();
+  for (const p of presets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'a-btn';
+    btn.setAttribute('aria-pressed', String(p.id === preset.id));
+    btn.textContent = p.name;
+    btn.addEventListener('click', () => {
+      activePresetId = p.id;
+      renderSkillTrees(spec);
+    });
+    tabsEl.appendChild(btn);
+  }
+
+  noteEl.innerHTML = `<strong>${esc(preset.focus)}</strong> — ${esc(preset.note)}`;
+
+  gridEl.replaceChildren();
+  const ranks = preset.ranks || {};
+  for (const t of trees) {
+    const spent = t.skills.reduce((sum, k) => sum + (ranks[k.id] || 0), 0);
+    const col = document.createElement('div');
+    col.className = 'm-tree';
+    col.innerHTML = `<div class="m-tree-head"><span>${esc(t.name)}</span><span class="a-badge">${spent} pts</span></div>`;
+    for (const k of t.skills) {
+      const r = ranks[k.id] || 0;
+      const card = document.createElement('div');
+      card.className = 'm-skill' + (r > 0 ? ' active' : '') + (k.ultimate ? ' ult' : '');
+      const tag = k.ultimate ? 'ULT' : `T${k.tier}`;
+      card.innerHTML = `
+        <div class="m-skill-top">
+          <span>${esc(k.name)}</span>
+          <span class="m-rank">${tag} &middot; ${r}/${k.max}</span>
+        </div>
+        <div class="m-skill-desc">${esc(formatSkillLine(k, r))}</div>
+      `;
+      col.appendChild(card);
+    }
+    gridEl.appendChild(col);
+  }
+}
+
+function updateDpsCalc() {
+  const g = Math.max(0.1, parseFloat(document.getElementById('c-target').value) || 10) / 100;
+  const ad = Math.max(0, parseFloat(document.getElementById('c-ad').value) || 0) / 100;
+  const cc = Math.max(0, Math.min(100, parseFloat(document.getElementById('c-cc').value) || 0)) / 100;
+  const cd = Math.max(0, parseFloat(document.getElementById('c-cd').value) || 0) / 100;
+  const dd = Math.max(0, Math.min(100, parseFloat(document.getElementById('c-dd').value) || 0)) / 100;
+  const eh = Math.max(0, Math.min(100, parseFloat(document.getElementById('c-eh').value) || 0)) / 100;
+  const ps = Math.max(1, Math.min(99, parseFloat(document.getElementById('c-ps').value) || 26.2)) / 100;
+  const pd = Math.max(0, parseFloat(document.getElementById('c-pd').value) || 0) / 100;
+
+  const eqAd = g * (1 + ad) * 100;
+  const eqDd = g * (1 + dd) * 100;
+  const eqEh = g * (1 + eh) * 100;
+  const critMult = 1 + cc * cd;
+  const eqCd = cc > 0 ? ((g * critMult) / cc) * 100 : Infinity;
+  const eqCc = cd > 0 ? ((g * critMult) / cd) * 100 : Infinity;
+  const eqPd = (g / ps) * (1 + pd) * 100;
+
+  const items = [
+    ['Additive AD%', `+${eqAd.toFixed(1)}%`],
+    ['Crit Damage%', Number.isFinite(eqCd) ? `+${eqCd.toFixed(1)}%` : '—'],
+    ['Crit Chance%', Number.isFinite(eqCc) ? `+${eqCc.toFixed(1)}%` : '—'],
+    ['Double Dmg%', `+${eqDd.toFixed(1)}%`],
+    ['Extra Hit%', `+${eqEh.toFixed(1)}%`],
+    ['Pet Damage%', `+${eqPd.toFixed(1)}%`],
+  ];
+
+  const out = document.getElementById('calc-out');
+  out.replaceChildren();
+  for (const [label, val] of items) {
+    const el = document.createElement('div');
+    el.className = 'm-eq-card';
+    el.innerHTML = `<small>${label}</small><strong>${val}</strong>`;
+    out.appendChild(el);
+  }
+}
+
+document.querySelectorAll('#dps-calc input').forEach((inp) => {
+  inp.addEventListener('input', updateDpsCalc);
+});
+
 function renderSpec(spec) {
-  document.getElementById('spec-title').textContent = spec.title || 'S3 Mage — Private Spec Sheet';
-  document.getElementById('spec-updated').textContent = `Last updated: ${spec.updated || 'unknown'}`;
+  activeSpec = spec;
+  document.getElementById('spec-title').textContent = spec.title || 'S3 Mage Playbook';
+  document.getElementById('spec-updated').textContent = `Updated ${spec.updated || '2026-12-18'} · Live planner rev a90ce01e37a6`;
 
   const toc = document.getElementById('toc-list');
   const container = document.getElementById('spec-sections');
   toc.replaceChildren();
   container.replaceChildren();
 
-  for (const sec of spec.sections || []) {
+  const tocItems = [
+    { id: 'skill-trees', label: 'Mock Skill Trees (30 Live Skills)' },
+    ...(spec.sections || []).map((s) => ({ id: s.id, label: s.label })),
+    { id: 'dps-calc', label: 'Same-DPS Calculator' },
+  ];
+  for (const item of tocItems) {
     const li = document.createElement('li');
     const a = document.createElement('a');
-    a.href = `#${sec.id}`;
-    a.textContent = sec.label;
+    a.href = `#${item.id}`;
+    a.textContent = item.label;
     li.appendChild(a);
     toc.appendChild(li);
+  }
 
+  renderSkillTrees(spec);
+
+  for (const sec of spec.sections || []) {
     const card = document.createElement('section');
-    card.className = 'spec-section';
+    card.className = 'a-card m-section';
     card.id = sec.id;
-    card.innerHTML = `<h2><span>${esc(sec.label)}</span><span class="sec-tag">@${esc(sec.id)}</span></h2>${sec.html}`;
+    card.innerHTML = `<div class="m-sec-head"><h2>${esc(sec.label)}</h2><span class="m-sec-tag">@${esc(sec.id)}</span></div>${sec.html}`;
     container.appendChild(card);
   }
+
+  updateDpsCalc();
 }
 
 function showUnlocked(spec) {
@@ -139,7 +269,7 @@ gateForm.addEventListener('submit', async (e) => {
 
 lockBtn.addEventListener('click', lockSpec);
 
-// Notes storage & collaboration (offline-first localStorage)
+// Notes storage & collab
 function loadNotes() {
   try {
     const raw = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
@@ -155,18 +285,14 @@ function saveNotes() {
 }
 
 function extractTags(text) {
-  const hits = text.match(/@(overview|current-meta|alt-metas|tips-secrets|avoid|math-formulas)\b/g) || [];
+  const hits = text.match(/@(overview|skill-trees|current-meta|alt-metas|tips-secrets|avoid|math-formulas)\b/g) || [];
   return [...new Set(hits.map((h) => h.slice(1)))];
-}
-
-function esc(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function formatNoteHtml(text) {
   return esc(text).replace(
-    /@(overview|current-meta|alt-metas|tips-secrets|avoid|math-formulas)\b/g,
-    '<a class="tag-link" data-jump="$1">@$1</a>'
+    /@(overview|skill-trees|current-meta|alt-metas|tips-secrets|avoid|math-formulas)\b/g,
+    '<a class="m-tag-link" data-jump="$1">@$1</a>'
   );
 }
 
@@ -182,12 +308,12 @@ function jumpToSection(id) {
 }
 
 function syncAuthorUI() {
-  document.querySelectorAll('.nb-pill').forEach((btn) => {
+  document.querySelectorAll('.m-pill').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.author === activeAuthor);
   });
 }
 
-document.querySelectorAll('.nb-pill').forEach((btn) => {
+document.querySelectorAll('.m-pill').forEach((btn) => {
   btn.addEventListener('click', () => {
     activeAuthor = btn.dataset.author === 'Friend' ? 'Friend' : 'Zane';
     localStorage.setItem(AUTHOR_KEY, activeAuthor);
@@ -206,7 +332,7 @@ function renderFilterChips() {
   for (const tag of all) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (activeFilter === tag ? ' active' : '');
+    b.className = 'm-chip' + (activeFilter === tag ? ' active' : '');
     b.textContent = tag === 'all' ? 'All' : `@${tag}`;
     b.addEventListener('click', () => {
       activeFilter = tag;
@@ -227,7 +353,7 @@ function renderNotes() {
   notesList.replaceChildren();
   if (!filtered.length) {
     const empty = document.createElement('div');
-    empty.className = 'spec-meta';
+    empty.className = 'm-muted';
     empty.textContent = activeFilter === 'all' ? 'No notes yet.' : `No notes tagged @${activeFilter}.`;
     notesList.appendChild(empty);
     return;
@@ -235,22 +361,22 @@ function renderNotes() {
 
   for (const n of [...filtered].sort((a, b) => b.updatedAt - a.updatedAt)) {
     const card = document.createElement('div');
-    card.className = 'note-card';
+    card.className = 'm-note-card';
     const stamp = new Date(n.updatedAt).toLocaleString();
     card.innerHTML = `
-      <div class="note-meta">
-        <span><span class="note-author">${esc(n.author)}</span> · ${esc(stamp)}</span>
-        <button type="button" class="note-del" data-del="${esc(n.id)}">del</button>
+      <div class="m-note-meta">
+        <span><span class="m-note-author">${esc(n.author)}</span> · ${esc(stamp)}</span>
+        <button type="button" class="m-note-del">del</button>
       </div>
-      <div class="note-body">${formatNoteHtml(n.text)}</div>
+      <div class="m-note-body">${formatNoteHtml(n.text)}</div>
     `;
-    card.querySelectorAll('.tag-link').forEach((a) => {
+    card.querySelectorAll('.m-tag-link').forEach((a) => {
       a.addEventListener('click', (ev) => {
         ev.preventDefault();
         jumpToSection(a.dataset.jump);
       });
     });
-    card.querySelector('.note-del').addEventListener('click', () => {
+    card.querySelector('.m-note-del').addEventListener('click', () => {
       notes = notes.filter((x) => x.id !== n.id);
       saveNotes();
       renderNotes();
@@ -259,7 +385,6 @@ function renderNotes() {
   }
 }
 
-// @ tag autocomplete
 noteInput.addEventListener('input', () => {
   const pos = noteInput.selectionStart || noteInput.value.length;
   const before = noteInput.value.slice(0, pos);
@@ -278,12 +403,11 @@ noteInput.addEventListener('input', () => {
   for (const tag of matches) {
     const opt = document.createElement('button');
     opt.type = 'button';
-    opt.className = 'tag-opt';
+    opt.className = 'm-tag-opt';
     opt.textContent = `@${tag}`;
     opt.addEventListener('click', () => {
       const after = noteInput.value.slice(pos);
-      const replaced = before.replace(/@([a-z0-9-]*)$/i, `@${tag} `);
-      noteInput.value = replaced + after;
+      noteInput.value = before.replace(/@([a-z0-9-]*)$/i, `@${tag} `) + after;
       noteInput.focus();
       tagMenu.hidden = true;
     });
@@ -311,7 +435,6 @@ noteForm.addEventListener('submit', (e) => {
   renderNotes();
 });
 
-// Export / Import Notes JSON (deduplicated merge by id + updatedAt)
 exportBtn.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify({ v: 1, notes }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -356,12 +479,10 @@ importFile.addEventListener('change', async () => {
   importFile.value = '';
 });
 
-// Register offline Service Worker
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// Auto-restore cached unlocked spec
 const cachedJson = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(LOCAL_KEY);
 if (cachedJson) {
   try {

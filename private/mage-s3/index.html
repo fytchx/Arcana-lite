@@ -4,73 +4,129 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#090710">
-  <title>Private</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#0C0A14">
+  <title>S3 Mage Playbook · Arcana</title>
+  <link rel="icon" href="../../assets/arcana-app-192.png">
+  <link rel="stylesheet" href="../../core/arcana.css?v=20261218d">
+  <link rel="stylesheet" href="styles.css?v=20261218d">
 </head>
-<body>
-  <!-- Minimal dark password gate (no branding, no hints) -->
-  <div id="gate" class="gate">
-    <form id="gate-form" class="gate-form" autocomplete="off">
-      <input id="gate-pass" type="password" placeholder="Password" aria-label="Password" required>
-      <label class="gate-stay">
+<body data-page="mage-s3">
+  <!-- Shared Arcana Header (easy access back to main site on both gate & unlocked views) -->
+  <header class="a-top">
+    <div class="a-top-in">
+      <a class="a-brand" href="../../">
+        <img src="../../assets/arcana-logo.webp" alt="">
+        <span>ARCANA</span>
+      </a>
+      <div class="a-top-spacer"></div>
+      <a class="a-back" href="../../">
+        <span class="a-ic" style="--ic:url('../../assets/icons/ui/back.svg')"></span>
+        Home
+      </a>
+    </div>
+  </header>
+
+  <!-- Password Gate -->
+  <div id="gate" class="m-gate">
+    <form id="gate-form" class="a-card a-card-accent m-gate-card" autocomplete="off">
+      <div class="a-label" style="color:var(--accent-ink)">Private Guide</div>
+      <h1 style="font-size:22px;margin:4px 0 10px">S3 Mage Playbook</h1>
+      <input id="gate-pass" class="a-input" type="password" placeholder="Password" aria-label="Password" required>
+      <label class="m-gate-stay">
         <input id="gate-remember" type="checkbox">
         <span>Stay unlocked on this device</span>
       </label>
-      <button type="submit">Unlock</button>
-      <div id="gate-err" class="gate-err" role="alert" hidden></div>
+      <button type="submit" class="a-btn primary" style="width:100%">Unlock</button>
+      <div id="gate-err" class="m-gate-err" role="alert" hidden></div>
     </form>
   </div>
 
-  <!-- Unlocked view -->
+  <!-- Unlocked Playbook -->
   <div id="app" hidden>
-    <!-- Persistent sticky 40px top Notes bar -->
-    <div class="notes-shell" id="notes-shell">
-      <div class="notes-bar">
-        <button type="button" id="notes-toggle" class="nb-btn nb-toggle">Notes (0)</button>
-        <div class="nb-author" role="group" aria-label="Author">
-          <button type="button" class="nb-pill active" data-author="Zane">Zane</button>
-          <button type="button" class="nb-pill" data-author="Friend">Friend</button>
+    <!-- Persistent sticky 40px Notes Bar -->
+    <div class="m-notes-shell" id="notes-shell">
+      <div class="m-notes-bar">
+        <button type="button" id="notes-toggle" class="m-nb m-toggle">Notes (0)</button>
+        <div class="m-author" role="group" aria-label="Author">
+          <button type="button" class="m-pill active" data-author="Zane">Zane</button>
+          <button type="button" class="m-pill" data-author="Friend">Friend</button>
         </div>
-        <button type="button" id="lock-btn" class="nb-btn nb-lock">Lock</button>
+        <button type="button" id="lock-btn" class="m-nb m-lock">Lock</button>
       </div>
 
-      <div id="notes-drawer" class="notes-drawer" hidden>
-        <div class="nd-chips" id="filter-chips"></div>
-
-        <form id="note-form" class="nd-form">
-          <div class="nd-input-wrap">
+      <div id="notes-drawer" class="m-notes-drawer" hidden>
+        <div class="m-chips" id="filter-chips"></div>
+        <form id="note-form" class="m-note-form">
+          <div class="m-input-wrap">
             <textarea id="note-input" rows="2" placeholder="Add note. Type @ for section tag..."></textarea>
-            <div id="tag-menu" class="tag-menu" hidden></div>
+            <div id="tag-menu" class="m-tag-menu" hidden></div>
           </div>
-          <div class="nd-actions">
-            <button type="submit" class="nb-btn nb-primary">Post</button>
-            <button type="button" id="export-notes" class="nb-btn">Export JSON</button>
-            <button type="button" id="import-notes" class="nb-btn">Import JSON</button>
+          <div class="m-note-actions">
+            <button type="submit" class="a-btn primary m-sm-btn">Post</button>
+            <button type="button" id="export-notes" class="a-btn m-sm-btn">Export JSON</button>
+            <button type="button" id="import-notes" class="a-btn m-sm-btn">Import JSON</button>
             <input type="file" id="import-file" accept="application/json,.json" hidden>
           </div>
         </form>
-
-        <div id="notes-list" class="nd-list"></div>
+        <div id="notes-list" class="m-notes-list"></div>
       </div>
     </div>
 
-    <main class="spec-main">
-      <header class="spec-head">
-        <div>
-          <h1 id="spec-title">S3 Mage — Private Spec Sheet</h1>
-          <div id="spec-updated" class="spec-meta"></div>
+    <main class="a-main m-main">
+      <div class="a-head">
+        <div class="a-head-ic" style="color:var(--c-mage);border-color:color-mix(in srgb,var(--c-mage) 45%,var(--line));background:color-mix(in srgb,var(--c-mage) 16%,var(--card))">
+          <span class="a-ic" style="--ic:url('../../assets/icons/features/feature-season.svg')"></span>
         </div>
-      </header>
+        <div>
+          <div class="a-crumb" style="color:#E39AF5">Guides &middot; Season 3</div>
+          <h1 id="spec-title">S3 Mage Playbook</h1>
+          <p id="spec-updated"></p>
+        </div>
+      </div>
 
-      <nav class="spec-toc" aria-label="Table of contents">
+      <nav class="a-card m-toc" aria-label="Table of contents">
+        <div class="a-label" style="margin-bottom:6px">Jump to</div>
         <ol id="toc-list"></ol>
       </nav>
 
-      <div id="spec-sections" class="spec-sections"></div>
+      <!-- Interactive Mock Skill Trees -->
+      <section class="a-card m-section" id="skill-trees">
+        <div class="m-sec-head">
+          <h2>Mock Skill Trees</h2>
+          <span class="m-sec-tag">@skill-trees</span>
+        </div>
+        <div id="preset-tabs" class="a-chips" style="margin-bottom:10px"></div>
+        <div id="preset-note" class="a-note" style="margin-bottom:12px"></div>
+        <div id="trees-grid" class="m-trees-grid"></div>
+      </section>
+
+      <!-- Decrypted Playbook Sections -->
+      <div id="spec-sections" class="m-sections"></div>
+
+      <!-- Interactive Same-DPS Stat Equivalence Calculator -->
+      <section class="a-card m-section" id="dps-calc">
+        <div class="m-sec-head">
+          <h2>Same-DPS Stat Equivalence Calculator</h2>
+          <span class="m-sec-tag">Live Math</span>
+        </div>
+        <p class="m-muted" style="margin:0 0 10px">Enter your current stats (pre-filled with your Lv 21 snapshot) to see the exact <strong>+% of each stat</strong> that produces the same real DPS gain.</p>
+        <div class="m-calc-grid">
+          <label class="a-field"><span>Target Gain %</span><input id="c-target" class="a-input m-num" type="number" step="1" value="10"></label>
+          <label class="a-field"><span>Additive AD %</span><input id="c-ad" class="a-input m-num" type="number" step="0.1" value="79.1"></label>
+          <label class="a-field"><span>Crit Chance %</span><input id="c-cc" class="a-input m-num" type="number" step="0.1" value="38"></label>
+          <label class="a-field"><span>Crit Dmg %</span><input id="c-cd" class="a-input m-num" type="number" step="1" value="139"></label>
+          <label class="a-field"><span>Double Dmg %</span><input id="c-dd" class="a-input m-num" type="number" step="0.1" value="16.3"></label>
+          <label class="a-field"><span>Extra Hit %</span><input id="c-eh" class="a-input m-num" type="number" step="0.1" value="9.1"></label>
+          <label class="a-field"><span>Pet Share %</span><input id="c-ps" class="a-input m-num" type="number" step="0.1" value="26.2"></label>
+          <label class="a-field"><span>Pet Dmg %</span><input id="c-pd" class="a-input m-num" type="number" step="0.1" value="34.8"></label>
+        </div>
+        <div id="calc-out" class="m-calc-out"></div>
+      </section>
     </main>
+
+    <footer class="a-foot">Arcana &middot; Season 3 &middot; Private Mage Playbook</footer>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20261218d"></script>
 </body>
 </html>
