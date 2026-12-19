@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#090710">
+  <title>Private</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Minimal dark password gate (no branding, no hints) -->
+  <div id="gate" class="gate">
+    <form id="gate-form" class="gate-form" autocomplete="off">
+      <input id="gate-pass" type="password" placeholder="Password" aria-label="Password" required>
+      <label class="gate-stay">
+        <input id="gate-remember" type="checkbox">
+        <span>Stay unlocked on this device</span>
+      </label>
+      <button type="submit">Unlock</button>
+      <div id="gate-err" class="gate-err" role="alert" hidden></div>
+    </form>
+  </div>
+
+  <!-- Unlocked view -->
+  <div id="app" hidden>
+    <!-- Persistent sticky 40px top Notes bar -->
+    <div class="notes-shell" id="notes-shell">
+      <div class="notes-bar">
+        <button type="button" id="notes-toggle" class="nb-btn nb-toggle">Notes (0)</button>
+        <div class="nb-author" role="group" aria-label="Author">
+          <button type="button" class="nb-pill active" data-author="Zane">Zane</button>
+          <button type="button" class="nb-pill" data-author="Friend">Friend</button>
+        </div>
+        <button type="button" id="lock-btn" class="nb-btn nb-lock">Lock</button>
+      </div>
+
+      <div id="notes-drawer" class="notes-drawer" hidden>
+        <div class="nd-chips" id="filter-chips"></div>
+
+        <form id="note-form" class="nd-form">
+          <div class="nd-input-wrap">
+            <textarea id="note-input" rows="2" placeholder="Add note. Type @ for section tag..."></textarea>
+            <div id="tag-menu" class="tag-menu" hidden></div>
+          </div>
+          <div class="nd-actions">
+            <button type="submit" class="nb-btn nb-primary">Post</button>
+            <button type="button" id="export-notes" class="nb-btn">Export JSON</button>
+            <button type="button" id="import-notes" class="nb-btn">Import JSON</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+          </div>
+        </form>
+
+        <div id="notes-list" class="nd-list"></div>
+      </div>
+    </div>
+
+    <main class="spec-main">
+      <header class="spec-head">
+        <div>
+          <h1 id="spec-title">S3 Mage — Private Spec Sheet</h1>
+          <div id="spec-updated" class="spec-meta"></div>
+        </div>
+      </header>
+
+      <nav class="spec-toc" aria-label="Table of contents">
+        <ol id="toc-list"></ol>
+      </nav>
+
+      <div id="spec-sections" class="spec-sections"></div>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
