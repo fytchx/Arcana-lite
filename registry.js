@@ -54,6 +54,11 @@ export const ENTRIES = [
     path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-18',
   },
   {
+    id: 'pets', category: 'guides', status: 'live',
+    title: 'Season 3 Pets Guide', blurb: 'All 29 pets, Signatures, Natures, Instincts, team caps & Star Map math',
+    path: 'guides/pets/', icon: 'features/feature-pet-lab', badges: ['Season 3'], updated: '2026-12-20',
+  },
+  {
     id: 'mage-s3', category: 'guides', status: 'live',
     title: 'S3 Mage Playbook', blurb: 'Mock skill trees, DPS equivalence math, pack scaling & collab notes',
     path: 'private/mage-s3/', icon: 'ui/lock', accent: '#B32ACD', badges: ['Private'], updated: '2026-12-18',
