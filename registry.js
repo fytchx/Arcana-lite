@@ -59,7 +59,7 @@ export const ENTRIES = [
 
   // ---------- Guides ----------
   {
-    id: 'starting-a-new-season', category: 'guides', status: 'live',
+    id: 'starting-a-new-season', category: 'guides', status: 'hidden',
     title: 'Starting Season 3', blurb: 'Choose a build, understand packs and Star Map, protect your resources',
     path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-20',
   },

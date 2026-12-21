@@ -23,3 +23,5 @@ This folder keeps superseded or retired versions of **pages, tools, and guides**
 ## Current archive
 
 - `archive/guides/starting-a-new-season-s1-s2/` — Original Season 1 & 2 *Starting a New Season* guide (replaced on 2026-12-18 by the Season 3 starter guide from `feature/season-3-guide-handoff`).
+- `archive/guides/starting-a-new-season-launch/` — Launch-day Season 3 starter guide (archived on 2026-12-20 before post-launch ML-loop updates).
+- `archive/guides/starting-a-new-season-merged/` — Post-launch Season 3 starter guide (merged into `guides/season-3/` on 2026-12-21; hidden from Home page).
