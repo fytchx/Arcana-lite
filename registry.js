@@ -77,7 +77,7 @@ export const ENTRIES = [
   {
     id: 'season-3', category: 'guides', status: 'live',
     title: 'Season 3 Guide', blurb: 'The essentials for starting, scaling, and surviving Season 3',
-    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3'], updated: '2026-12-20',
+    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3', 'Updated'], updated: '2026-12-21',
   },
 
   // ---------- Templates (hidden; copy these, don't link them) ----------
