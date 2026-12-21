@@ -74,6 +74,12 @@ export const ENTRIES = [
     path: 'private/mage-s3/', icon: 'ui/lock', accent: '#B32ACD', badges: ['Private'], updated: '2026-12-18',
   },
 
+  {
+    id: 'season-3', category: 'guides', status: 'live',
+    title: 'Season 3 Guide', blurb: 'The essentials for starting, scaling, and surviving Season 3',
+    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3'], updated: '2026-12-20',
+  },
+
   // ---------- Templates (hidden; copy these, don't link them) ----------
   { id: '_tool-template',  category: 'tools',  status: 'hidden', title: 'Tool template',  blurb: 'Starting point for a new tool',  path: 'tools/_template/',  icon: 'ui/flask' },
   { id: '_info-template',  category: 'info',   status: 'hidden', title: 'Info template',  blurb: 'Starting point for an info page', path: 'info/_template/', icon: 'ui/info' },
