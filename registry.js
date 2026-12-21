@@ -25,11 +25,6 @@ export const ENTRIES = [
     path: 'tools/ml-xp/', icon: 'stats/stat-exp-gain', badges: ['Estimated'], updated: '2026-12-05',
   },
   {
-    id: 'build-planner', category: 'tools', status: 'live',
-    title: 'Build Planner', blurb: 'Share Class Skills and Star Map builds with import & export',
-    path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-20',
-  },
-  {
     id: 'upgrade-costs', category: 'tools', status: 'soon',
     title: 'Upgrade Costs', blurb: 'Gold and materials for every slot, up to 11 items each',
     icon: 'features/feature-upgrade',
