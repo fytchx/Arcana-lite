@@ -25,6 +25,16 @@ export const ENTRIES = [
     path: 'tools/ml-xp/', icon: 'stats/stat-exp-gain', badges: ['Estimated'], updated: '2026-12-05',
   },
   {
+    id: 'build-planner', category: 'tools', status: 'live',
+    title: 'Build Planner', blurb: 'Share Class Skills and Star Map builds with import & export',
+    path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-20',
+  },
+  {
+    id: 'pet-planner', category: 'tools', status: 'live',
+    title: 'Pet Calculator', blurb: 'Essence costs, 95% refunds, team caps & Instinct checker',
+    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Estimated'], updated: '2026-12-20',
+  },
+  {
     id: 'upgrade-costs', category: 'tools', status: 'soon',
     title: 'Upgrade Costs', blurb: 'Gold and materials for every slot, up to 11 items each',
     icon: 'features/feature-upgrade',
@@ -51,7 +61,7 @@ export const ENTRIES = [
   {
     id: 'starting-a-new-season', category: 'guides', status: 'live',
     title: 'Starting Season 3', blurb: 'Choose a build, understand packs and Star Map, protect your resources',
-    path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-18',
+    path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-20',
   },
   {
     id: 'pets', category: 'guides', status: 'live',
