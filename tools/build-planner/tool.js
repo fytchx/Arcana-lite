@@ -314,6 +314,36 @@ function formatSkillLine(skill, rank) {
   return out;
 }
 
+function skillCapInfo(cs, sk, r, bonus) {
+  if (sk.ultimate || !r) return null;
+  const eff = r + bonus;
+  const nums = sk.numbers || [];
+  let minCapRank = Infinity;
+  let hasUncapped = false;
+  let capCount = 0;
+  for (const n of nums) {
+    let lim = null;
+    let base = 0;
+    if (typeof n.limit === 'number' && typeof n.per_rank === 'number') {
+      lim = n.limit;
+    } else if (n.shared && cs.limits?.[n.shared] && typeof n.per_rank === 'number') {
+      const sh = cs.limits[n.shared];
+      lim = sh.per_skill_limit ?? sh.cap;
+      base = sh.per_skill_limit ? 0 : (sh.base || 0);
+    }
+    if (lim !== null) {
+      capCount++;
+      const req = Math.ceil((lim - base) / n.per_rank);
+      if (req < minCapRank) minCapRank = req;
+    } else {
+      hasUncapped = true;
+    }
+  }
+  if (!capCount || eff < minCapRank) return null;
+  const wasteBase = !hasUncapped && eff > minCapRank ? Math.min(r - 1, eff - minCapRank) : 0;
+  return { capRank: minCapRank, hasUncapped, wasteBase, isPartial: hasUncapped };
+}
+
 function buildApp(root, { cs, sm }) {
   const state = {
     tab: 'skills',
@@ -416,6 +446,17 @@ function buildApp(root, { cs, sm }) {
           onclick: () => { ss.popupOpen = false; removePopup(); },
         }, '×')),
       effBonus ? h('div', { class: 'bp-pop-bonus' }, `+${effBonus} bonus ranks · counts as ${effRank}`) : null,
+      (() => {
+        const cap = skillCapInfo(cs, sk, r, effBonus);
+        if (!cap) return null;
+        if (cap.wasteBase > 0) {
+          return h('div', { class: 'bp-pop-cap is-waste' }, `⚠ Cap hit at rank ${cap.capRank} — ${cap.wasteBase} pt${cap.wasteBase > 1 ? 's' : ''} wasted`);
+        }
+        return h('div', { class: 'bp-pop-cap' },
+          cap.isPartial
+            ? `Capped stat maxed at rank ${cap.capRank} (other stat still scales)`
+            : `Capped at rank ${cap.capRank}${effBonus >= cap.capRank - 1 ? ' (1 pt caps it with ACS)' : ''}`);
+      })(),
       h('div', { class: 'bp-pop-desc' },
         h('span', { class: 'bp-pop-tag' }, r > 0 ? `Rank ${effRank}` : 'Each rank'),
         formatSkillLine(sk, effRank || 1)),
@@ -585,7 +626,12 @@ function buildApp(root, { cs, sm }) {
               },
                 h('div', { class: 'bp-skill-ic-wrap' },
                   skillImg(sk, 'bp-skill-ic'),
-                  effBonus ? h('span', { class: 'bp-bonus-pill' }, `+${effBonus}`) : null),
+                  effBonus ? h('span', { class: 'bp-bonus-pill' }, `+${effBonus}`) : null,
+                  (() => {
+                    const cap = skillCapInfo(cs, sk, r, effBonus);
+                    if (!cap) return null;
+                    return h('span', { class: 'bp-cap-pill' + (cap.wasteBase > 0 ? ' is-waste' : '') }, 'CAP');
+                  })()),
                 h('span', { class: 'bp-rank-pill' }, `${r}/${sk.max}`),
                 h('span', { class: 'bp-skill-name' }, sk.name)));
           })));

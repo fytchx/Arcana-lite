@@ -748,3 +748,31 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.bp-cap-pill {
+  position: absolute;
+  bottom: -4px;
+  left: -5px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #b45309;
+  border: 1px solid #fcd34d;
+  color: #fef3c7;
+  letter-spacing: 0.03em;
+}
+.bp-cap-pill.is-waste {
+  background: #b91c1c;
+  border-color: #fca5a5;
+  color: #fee2e2;
+}
+.bp-pop-cap {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fcd34d;
+}
+.bp-pop-cap.is-waste {
+  color: #fca5a5;
+}
