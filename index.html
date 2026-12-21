@@ -2,13 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Arcana</title>
+  <meta name="theme-color" content="#0C0A14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/arcana-app-192.png">
+  <link rel="apple-touch-icon" href="assets/arcana-app-192.png">
   <link rel="stylesheet" href="core/arcana.css?v=20261218d">
   <script type="module" src="core/home.js?v=20261218d"></script>
 </head>
 <body data-page="home">
   <div id="app"></div>
   <noscript>Arcana needs JavaScript turned on.</noscript>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
