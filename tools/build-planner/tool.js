@@ -1,14 +1,17 @@
 // ============================================================
-// Arcana Lite — Unified Season 3 Build Planner (Skills + Star Map)
+// Arcana Lite — Unified Season 3 Build Planner v2 (In-Game Art)
 // Uses official public planner JSONs stored in ../../data/
-// Supports selective export (Skills, Star Map, or both) with
-// empty-data checks, compact Arcana share URLs, JSON bundles,
-// and direct compatibility with IdleArc c2/m2 share strings.
+// Loads official public WebP spell & Star Map icons from idlearc.com
+// with graceful fallback if offline/blocked.
 // ============================================================
 import { mountPage } from '../../core/shell.js';
 import { h } from '../../core/ui.js';
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const LOCAL_SKILL_ART = '../../assets/skills/';
+const LOCAL_SEASON_ART = '../../assets/season/';
+const SKILL_ART_BASE = 'https://idlearc.com/static/images/classes/skills/';
+const SEASON_ART_BASE = 'https://idlearc.com/static/images/season/';
 
 const POWER_EFFECT_LABELS = {
   pt_attack: 'Attack Damage',
@@ -70,6 +73,46 @@ const FLAT_STATS = new Set([
   'strength', 'dexterity', 'intelligence',
 ]);
 
+function skillImg(skill, clsName) {
+  const el = h('img', {
+    class: clsName,
+    src: `${LOCAL_SKILL_ART}${skill.image}`,
+    alt: skill.name,
+    loading: 'lazy',
+    decoding: 'async',
+  });
+  let triedRemote = false;
+  el.addEventListener('error', () => {
+    if (!triedRemote) {
+      triedRemote = true;
+      el.src = `${SKILL_ART_BASE}${skill.image}`;
+    } else {
+      el.style.visibility = 'hidden';
+    }
+  });
+  return el;
+}
+
+function seasonImg(artName, clsName, alt = '') {
+  const el = h('img', {
+    class: clsName,
+    src: `${LOCAL_SEASON_ART}${artName}.webp`,
+    alt,
+    loading: 'lazy',
+    decoding: 'async',
+  });
+  let triedRemote = false;
+  el.addEventListener('error', () => {
+    if (!triedRemote) {
+      triedRemote = true;
+      el.src = `${SEASON_ART_BASE}${artName}.webp`;
+    } else {
+      el.style.display = 'none';
+    }
+  });
+  return el;
+}
+
 async function loadData() {
   const [csRes, smRes] = await Promise.all([
     fetch('../../data/class-skills-s3.json'),
@@ -92,7 +135,7 @@ function emptySkillsState(cs, cls = 'mage') {
   };
 }
 
-function emptyMapState(sm) {
+function emptyMapState() {
   return {
     level: 50,
     pack: 1,
@@ -100,7 +143,6 @@ function emptyMapState(sm) {
     chapter: 0,
     selectedCell: 0,
     beaconMode: false,
-    // chapterIndex -> { stars: number[], beacons: number[], power: string }
     plan: {},
   };
 }
@@ -181,7 +223,6 @@ function encodeMapM2(sm, ms) {
   for (let c = 0; c < sm.chapters.length; c++) {
     const p = ms.plan[c];
     if (!p || (!p.stars.length && !p.power && !p.beacons.length)) {
-      if (rows.length === 0) break;
       break;
     }
     const mask = [];
@@ -202,7 +243,7 @@ function decodeMapM2(sm, str) {
   const parts = clean.includes('~') ? clean.split('~') : clean.split(/[:|]/);
   if (parts[0] !== 'm2') return null;
   const [, , , level, pack, c, cell, face, , ...rows] = parts;
-  const ms = emptyMapState(sm);
+  const ms = emptyMapState();
   ms.level = Math.max(1, parseInt(level, 10) || 50);
   ms.pack = pack === '1' ? 1 : 0;
   ms.chapter = Math.max(0, Math.min(sm.chapters.length - 1, parseInt(c, 10) || 0));
@@ -265,13 +306,13 @@ function formatSkillLine(skill, rank) {
 
 function buildApp(root, { cs, sm }) {
   const state = {
-    tab: 'skills', // 'skills' | 'map' | 'share'
+    tab: 'skills',
     skills: emptySkillsState(cs, 'mage'),
-    map: emptyMapState(sm),
+    map: emptyMapState(),
     exportSkills: true,
     exportMap: true,
     shareOutput: '',
-    shareMsg: null, // { kind: 'ok'|'err', text: string }
+    shareMsg: null,
     importMsg: null,
   };
 
@@ -294,7 +335,7 @@ function buildApp(root, { cs, sm }) {
     const cur = ss.ranks[skill.id] || 0;
     if (cur >= skill.max) return 'Maxed';
     if (skillsPointsSpent(ss) >= skillsPointsBudget(cs, ss.level)) return 'No points left';
-    if (treePointsBelow(ss, tree, skill.tier) < skill.gate) return `Needs ${skill.gate} pts below`;
+    if (treePointsBelow(ss, tree, skill.tier) < skill.gate) return `Needs ${skill.gate} points below`;
     for (const reqId of (skill.needs || [])) {
       if ((ss.ranks[reqId] || 0) < 1) {
         const req = tree.skills.find(s => s.id === reqId);
@@ -312,8 +353,7 @@ function buildApp(root, { cs, sm }) {
     const ss = state.skills;
     const cur = ss.ranks[skill.id] || 0;
     if (delta > 0) {
-      const reason = canAddSkillPoint(ss, skill, tree);
-      if (reason) return;
+      if (canAddSkillPoint(ss, skill, tree)) return;
       ss.history.push({ ...ss.ranks });
       ss.ranks[skill.id] = cur + 1;
     } else if (delta < 0 && cur > 0) {
@@ -335,7 +375,7 @@ function buildApp(root, { cs, sm }) {
       const chStars = ch.stars[state.map.pack ? 1 : 0];
       const beaconSet = new Set(p.beacons || []);
       for (const cellIdx of (p.stars || [])) {
-        if (beaconSet.has(cellIdx)) continue; // Beacon gives up its own stat to double neighbours
+        if (beaconSet.has(cellIdx)) continue;
         const statKey = sm.keys[chStars[cellIdx]];
         if (!statKey) continue;
         const base = sm.star_value[statKey]?.[c] ?? 0;
@@ -421,10 +461,11 @@ function buildApp(root, { cs, sm }) {
           const tSkills = tree.skills.filter(s => s.tier === tNum);
           const gate = tSkills[0]?.gate ?? 0;
           const below = treePointsBelow(ss, tree, tNum);
+          const met = below >= gate;
           return h('div', { class: 'bp-tier' },
-            h('div', { class: 'bp-tier-label' },
-              h('span', {}, tNum === 4 ? 'Ultimate' : `Tier ${tNum}`),
-              h('span', {}, gate ? `${below}/${gate} pts` : 'Open')),
+            h('div', { class: 'bp-tier-label' + (met ? ' is-met' : '') },
+              h('span', {}, tNum === 4 ? '20 Points · Ultimate' : `Tier ${tNum}${gate ? ` · ${gate} Points` : ' · Any of 3'}`),
+              h('span', {}, gate ? `${below}/${gate}` : 'Open')),
             h('div', { class: 'bp-skills-row' },
               ...tSkills.map(sk => {
                 const r = ss.ranks[sk.id] || 0;
@@ -434,6 +475,7 @@ function buildApp(root, { cs, sm }) {
                   type: 'button',
                   class: 'bp-skill'
                     + (r > 0 ? ' is-learned' : '')
+                    + (sk.ultimate ? ' is-ult' : '')
                     + (ss.selectedSkill === sk.id ? ' is-selected' : '')
                     + (lockReason ? ' is-locked' : ''),
                   onclick: () => {
@@ -441,14 +483,18 @@ function buildApp(root, { cs, sm }) {
                     else { ss.selectedSkill = sk.id; render(); }
                   },
                 },
+                  h('div', { class: 'bp-skill-ic-wrap' },
+                    skillImg(sk, 'bp-skill-ic'),
+                    effBonus ? h('span', { class: 'bp-bonus-pill' }, `+${effBonus}`) : null),
+                  h('span', { class: 'bp-rank-pill' }, `${r}/${sk.max}`),
                   h('span', { class: 'bp-skill-name' }, sk.name),
-                  h('span', { class: 'bp-skill-meta' },
-                    h('span', {}, `${r}/${sk.max}`, effBonus ? h('span', { class: 'bp-bonus-tag' }, ` +${effBonus}`) : null),
-                    sk.ultimate ? h('span', { class: 'bp-ult-tag' }, 'ULT') : null));
+                  sk.ultimate ? h('span', { class: 'bp-ult-tag' }, 'ULT') : null);
               })));
         });
         return h('div', { class: 'bp-tree' },
-          h('div', { class: 'bp-tree-head' }, h('span', {}, tree.name), h('span', {}, `${treeTotal} pts`)),
+          h('div', { class: 'bp-tree-head' },
+            h('span', {}, tree.name),
+            h('span', { class: 'bp-tree-pts' }, `${treeTotal}`)),
           ...tiers);
       }));
 
@@ -462,9 +508,12 @@ function buildApp(root, { cs, sm }) {
       const addErr = canAddSkillPoint(ss, sk, tree);
       inspectorEl = h('div', { class: 'bp-inspector' },
         h('div', { class: 'bp-inspector-head' },
-          h('div', {},
-            h('strong', {}, `${sk.name} `),
-            h('small', { style: 'color:#c4b5fd' }, `${tree.name} · ${sk.ultimate ? 'Ultimate' : `Tier ${sk.tier}`} · ${r}/${sk.max}${effBonus ? ` (counts as ${effRank})` : ''}`)),
+          h('div', { class: 'bp-inspector-title' },
+            skillImg(sk, 'bp-inspector-ic'),
+            h('div', {},
+              h('div', {}, h('strong', {}, sk.name)),
+              h('small', { style: 'color:#c4b5fd' }, `${tree.name} · ${sk.ultimate ? 'Ultimate' : `Tier ${sk.tier}`} · Rank ${r}/${sk.max}`),
+              effBonus ? h('div', { class: 'bp-bonus-note' }, `+${effBonus} bonus ranks · counts as ${effRank}`) : null)),
           h('div', { class: 'bp-inspector-actions' },
             h('button', { type: 'button', class: 'bp-btn', disabled: r <= 0, onclick: () => tryAddSkill(sk, tree, -1) }, '−1'),
             h('button', { type: 'button', class: 'bp-btn is-primary', disabled: !!addErr, onclick: () => tryAddSkill(sk, tree, 1) }, '+1'),
@@ -478,7 +527,9 @@ function buildApp(root, { cs, sm }) {
                 render();
               },
             }, 'Max'))),
-        h('div', { style: 'font-size:0.86rem' }, formatSkillLine(sk, effRank || 1)),
+        h('div', { class: 'bp-effect-line' },
+          h('span', { class: 'bp-effect-label' }, r > 0 ? `Rank ${effRank}` : 'Each rank'),
+          formatSkillLine(sk, effRank || 1)),
         addErr && r < sk.max ? h('small', { style: 'color:#fde68a' }, addErr) : null,
         spent > 0 ? h('small', { style: 'color:#a9a2be' },
           `Respec cost in-game: ${spent} Rubies (ML 1–49) · ${spent * 2} (ML 50–99) · ${spent * 3} (ML 100+)`) : null);
@@ -531,11 +582,10 @@ function buildApp(root, { cs, sm }) {
       }, ms.beaconMode ? 'Beacon Mode ON' : `Beacons ${p.beacons.length}/3`),
       h('span', { class: 'bp-pill-stat' }, `${rem} left · ${totalSpent}/${ms.level}`));
 
-    // Compute SVG coordinates from shape.cells [row, col]
-    const padX = 28;
-    const padY = 26;
-    const stepX = 36;
-    const stepY = 38;
+    const padX = 30;
+    const padY = 28;
+    const stepX = 38;
+    const stepY = 40;
     let maxRow = 0;
     let maxCol = 0;
     for (const [r, c] of shape.cells) {
@@ -550,11 +600,22 @@ function buildApp(root, { cs, sm }) {
     };
 
     const svgNS = 'http://www.w3.org/2000/svg';
+    const xlinkNS = 'http://www.w3.org/1999/xlink';
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('class', 'bp-map-svg');
 
-    // Edges
+    // Clip path defs for circular node icons
+    const defs = document.createElementNS(svgNS, 'defs');
+    const clip = document.createElementNS(svgNS, 'clipPath');
+    clip.setAttribute('id', 'bp-node-clip');
+    clip.setAttribute('clipPathUnits', 'objectBoundingBox');
+    const cc = document.createElementNS(svgNS, 'circle');
+    cc.setAttribute('cx', '0.5'); cc.setAttribute('cy', '0.5'); cc.setAttribute('r', '0.5');
+    clip.appendChild(cc);
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+
     const drawn = new Set();
     for (let i = 0; i < shape.cells.length; i++) {
       const a = pos(i);
@@ -573,10 +634,10 @@ function buildApp(root, { cs, sm }) {
       }
     }
 
-    // Nodes
     for (let i = 0; i < shape.cells.length; i++) {
       const { x, y } = pos(i);
       const statKey = sm.keys[chStars[i]];
+      const artSlug = sm.art?.[statKey];
       const color = STAT_COLORS[statKey] || '#94a3b8';
       const isLit = starSet.has(i);
       const isBeacon = beaconSet.has(i);
@@ -608,41 +669,46 @@ function buildApp(root, { cs, sm }) {
 
       if (isBeacon) {
         const halo = document.createElementNS(svgNS, 'circle');
-        halo.setAttribute('cx', x); halo.setAttribute('cy', y); halo.setAttribute('r', 17);
-        halo.setAttribute('fill', 'none'); halo.setAttribute('stroke', '#fbbf24');
+        halo.setAttribute('cx', x); halo.setAttribute('cy', y); halo.setAttribute('r', 18);
+        halo.setAttribute('fill', 'rgba(251,191,36,0.12)'); halo.setAttribute('stroke', '#fbbf24');
         halo.setAttribute('stroke-width', '2'); halo.setAttribute('stroke-dasharray', '4 3');
         g.appendChild(halo);
       }
       if (isDoubled) {
         const ring = document.createElementNS(svgNS, 'circle');
-        ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 15);
-        ring.setAttribute('fill', 'rgba(251,191,36,0.18)'); ring.setAttribute('stroke', '#fde047');
-        ring.setAttribute('stroke-width', '1.5');
+        ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 16.5);
+        ring.setAttribute('fill', 'rgba(251,191,36,0.2)'); ring.setAttribute('stroke', '#fde047');
+        ring.setAttribute('stroke-width', '1.8');
         g.appendChild(ring);
       }
 
+      const r = isBeacon ? 13.5 : (isLit ? 12.5 : 10.5);
       const circ = document.createElementNS(svgNS, 'circle');
-      circ.setAttribute('cx', x); circ.setAttribute('cy', y);
-      circ.setAttribute('r', isBeacon ? 12 : (isLit ? 11 : 9));
-      circ.setAttribute('fill', isBeacon ? '#fbbf24' : (isLit ? color : '#1e1930'));
-      circ.setAttribute('stroke', isSel ? '#ffffff' : (isLit ? '#fef3c7' : color));
-      circ.setAttribute('stroke-width', isSel ? '2.5' : (isLit ? '1.8' : '1.2'));
-      circ.setAttribute('stroke-opacity', isLit ? '1' : '0.65');
+      circ.setAttribute('cx', x); circ.setAttribute('cy', y); circ.setAttribute('r', r);
+      circ.setAttribute('fill', isBeacon ? '#3b2b0a' : (isLit ? '#271e46' : '#141022'));
+      circ.setAttribute('stroke', isSel ? '#ffffff' : (isBeacon || isLit ? '#fbbf24' : color));
+      circ.setAttribute('stroke-width', isSel ? '2.6' : (isLit || isBeacon ? '2' : '1.3'));
+      circ.setAttribute('stroke-opacity', isLit || isBeacon ? '1' : '0.6');
       g.appendChild(circ);
 
-      const txt = document.createElementNS(svgNS, 'text');
-      txt.setAttribute('x', x); txt.setAttribute('y', y + 3.5);
-      txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('font-size', isBeacon ? '10' : '7.5');
-      txt.setAttribute('font-weight', '700');
-      txt.setAttribute('fill', isBeacon ? '#1a1204' : (isLit ? '#0b0814' : '#e2ddf7'));
-      txt.textContent = isBeacon ? 'B' : (shape.start.includes(i) ? '▲' : (shape.end.includes(i) ? '★' : ''));
-      g.appendChild(txt);
+      const imgSlug = isBeacon ? 'beacon' : artSlug;
+      if (imgSlug) {
+        const img = document.createElementNS(svgNS, 'image');
+        const ir = r * 1.45;
+        img.setAttribute('x', x - ir / 2);
+        img.setAttribute('y', y - ir / 2);
+        img.setAttribute('width', ir);
+        img.setAttribute('height', ir);
+        img.setAttribute('opacity', isLit || isBeacon ? '1' : '0.62');
+        img.setAttribute('clip-path', 'url(#bp-node-clip)');
+        img.setAttributeNS(xlinkNS, 'xlink:href', `${SEASON_ART_BASE}${imgSlug}.webp`);
+        img.setAttribute('href', `${SEASON_ART_BASE}${imgSlug}.webp`);
+        g.appendChild(img);
+      }
 
       svg.appendChild(g);
     }
 
-    // Crossing power deck for current chapter
     const rawDeck = ch.deck[ms.pack ? 1 : 0] || [];
     const deckButtons = rawDeck.map(baseKey => {
       const faceKey = `${baseKey}.${ms.face}`;
@@ -655,34 +721,43 @@ function buildApp(root, { cs, sm }) {
         class: 'bp-power' + (active ? ' is-active' : ''),
         onclick: () => { p.power = active ? '' : powerKey; render(); },
       },
-        h('strong', {}, pow.name),
-        h('small', {}, formatPowerEffect(pow.effects)));
+        pow.art ? seasonImg(pow.art, 'bp-power-ic', pow.name) : null,
+        h('div', {},
+          h('strong', {}, pow.name),
+          h('small', {}, formatPowerEffect(pow.effects))));
     }).filter(Boolean);
 
     const selIdx = Math.min(ms.selectedCell, shape.cells.length - 1);
     const selKey = sm.keys[chStars[selIdx]];
+    const selArt = sm.art?.[selKey];
     const selVal = sm.star_value[selKey]?.[chIdx] ?? 0;
     const selDoubled = starSet.has(selIdx) && !beaconSet.has(selIdx) && (shape.neighbours[selIdx] || []).some(n => beaconSet.has(n));
 
     const inspector = h('div', { class: 'bp-inspector' },
       h('div', { class: 'bp-inspector-head' },
-        h('div', {},
-          h('strong', {}, `${beaconSet.has(selIdx) ? 'Beacon (2× neighbours)' : formatStatName(sm, selKey)} `),
-          h('small', { style: `color:${FACE_COLORS[ms.face] || '#c4b5fd'}` },
-            beaconSet.has(selIdx) ? 'Doubles adjacent lit stars' : `+${selVal * (selDoubled ? 2 : 1)}${FLAT_STATS.has(selKey) ? '' : '%'}${selDoubled ? ' (2× Beacon)' : ''}`)),
+        h('div', { class: 'bp-inspector-title' },
+          seasonImg(beaconSet.has(selIdx) ? 'beacon' : (selArt || 'beacon'), 'bp-inspector-ic'),
+          h('div', {},
+            h('div', {}, h('strong', {}, beaconSet.has(selIdx) ? 'Beacon (2× neighbours)' : formatStatName(sm, selKey))),
+            h('small', { style: `color:${FACE_COLORS[ms.face] || '#c4b5fd'}` },
+              beaconSet.has(selIdx)
+                ? 'Doubles every lit star touching it'
+                : `+${selVal * (selDoubled ? 2 : 1)}${FLAT_STATS.has(selKey) ? '' : '%'}${selDoubled ? ' (doubled by Beacon)' : ''}`))),
         h('div', { class: 'bp-inspector-actions' },
           h('button', {
             type: 'button', class: 'bp-btn', disabled: chSpent === 0 && !p.beacons.length,
             onclick: () => { ms.plan[chIdx] = { stars: [], beacons: [], power: '' }; render(); },
           }, 'Clear Ch'))),
       h('small', { style: 'color:#a9a2be' },
-        `Chapter ${chIdx + 1} (${ch.kind}) · ${chSpent}/25 pts · Tap any star to toggle. Turn on Beacon Mode to place up to 3 non-touching Beacons.`),
+        `Chapter ${chIdx + 1} (${ch.kind}) · ${chSpent}/25 pts · Tap any star to toggle. Enable Beacon Mode to place up to 3 non-touching Beacons.`),
       h('div', { class: 'bp-deck' }, ...deckButtons));
 
     const { totals, powerTotals } = computeStarTotals();
     const totalRows = [
       ...Object.entries(totals).map(([k, v]) => h('div', { class: 'bp-total-row' },
-        h('span', {}, formatStatName(sm, k)),
+        h('span', { class: 'bp-total-label' },
+          sm.art?.[k] ? seasonImg(sm.art[k], 'bp-total-ic') : null,
+          formatStatName(sm, k)),
         h('strong', {}, `+${Number.isInteger(v) ? v : v.toFixed(2)}${FLAT_STATS.has(k) ? '' : '%'}`))),
       ...Object.entries(powerTotals).map(([k, v]) => h('div', { class: 'bp-total-row' },
         h('span', {}, POWER_EFFECT_LABELS[k] || k),
@@ -845,7 +920,6 @@ function buildApp(root, { cs, sm }) {
     root.replaceChildren(h('div', { class: 'bp-root' }, renderTabs(), content));
   }
 
-  // Auto-import #b=... link on initial load
   try {
     if (location.hash && location.hash.includes('b=')) {
       const bundle = decodeArcanaHash(location.hash);
