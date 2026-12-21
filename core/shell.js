@@ -14,6 +14,42 @@ export const url = rel => new URL(rel, ROOT).href;
 export const entryById = id => ENTRIES.find(e => e.id === id) || null;
 export const entryUrl = e => (e && e.path ? url(e.path) : null);
 
+let deferredInstallPrompt = null;
+const isStandaloneApp = () =>
+  window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.querySelectorAll('.a-install-btn').forEach(el => { el.hidden = isStandaloneApp(); });
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  document.querySelectorAll('.a-install-btn').forEach(el => { el.hidden = true; });
+});
+
+function installBtn() {
+  const btn = h('button', {
+    type: 'button',
+    class: 'a-icon-btn a-install-btn',
+    title: 'Install Arcana App',
+    'aria-label': 'Install Arcana App',
+    hidden: isStandaloneApp(),
+    onclick: async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        if (choice?.outcome === 'accepted') btn.hidden = true;
+        deferredInstallPrompt = null;
+      } else {
+        alert('To install Arcana: open your browser menu (⋮ or Share) and tap "Install app" or "Add to Home screen".');
+      }
+    },
+  }, icon('ui/download'));
+  return btn;
+}
+
 function header({ back = true } = {}) {
   const infoEntry = entryById('data-sources');
   const infoHref = infoEntry ? entryUrl(infoEntry) : url('info/data-sources/');
@@ -25,12 +61,15 @@ function header({ back = true } = {}) {
       h('div', { class: 'a-top-spacer' }),
       back
         ? h('a', { class: 'a-back', href: url('./') }, icon('ui/back'), 'Home')
-        : h('a', {
-            class: 'a-icon-btn',
-            href: infoHref,
-            title: infoEntry?.title || 'Info & data sources',
-            'aria-label': infoEntry?.title || 'Info & data sources',
-          }, icon('ui/info'))));
+        : [
+            installBtn(),
+            h('a', {
+              class: 'a-icon-btn',
+              href: infoHref,
+              title: infoEntry?.title || 'Info & data sources',
+              'aria-label': infoEntry?.title || 'Info & data sources',
+            }, icon('ui/info')),
+          ]));
 }
 const footer = () => h('footer', { class: 'a-foot' }, `${SITE.name} · ${SITE.season} · ${SITE.footer}`);
 
