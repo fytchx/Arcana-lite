@@ -11,16 +11,27 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/arcana-app-192.png">
   <link rel="apple-touch-icon" href="assets/arcana-app-192.png">
-  <link rel="stylesheet" href="core/arcana.css?v=20261218d">
-  <script type="module" src="core/home.js?v=20261218d"></script>
+  <link rel="stylesheet" href="core/arcana.css?v=20261220v2">
+  <script type="module" src="core/home.js?v=20261220v2"></script>
 </head>
 <body data-page="home">
   <div id="app"></div>
   <noscript>Arcana needs JavaScript turned on.</noscript>
   <script>
     if ('serviceWorker' in navigator) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!reloaded) {
+          reloaded = true;
+          window.location.reload();
+        }
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+          });
+        }).catch(() => {});
       });
     }
   </script>

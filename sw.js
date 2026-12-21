@@ -1,6 +1,6 @@
-// Minimal network-first Service Worker for Arcana Lite PWA installability.
-// Keeps GitHub Pages updates fresh while still falling back to cache offline.
-const CACHE = 'arcana-lite-v1';
+// Network-first Service Worker with HTTP cache bypass for Arcana Lite.
+// Bump CACHE whenever making breaking asset updates.
+const CACHE = 'arcana-lite-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -31,8 +31,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Always bypass browser HTTP cache so GitHub Pages updates show immediately
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
