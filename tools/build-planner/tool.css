@@ -1,60 +1,113 @@
-/* Arcana Lite — Unified Class Skills + Star Map Build Planner (v2 In-Game Polish) */
+/* Arcana Lite — Unified Class Skills + Star Map Build Planner (v3 Compact Mobile) */
 
 .bp-root {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+}
+
+/* Slim top bar when mountPage({ head: false }) */
+.bp-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.bp-mini-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #f5f2ff;
+}
+
+.bp-mini-sub {
+  font-size: 0.72rem;
+  color: #a9a2be;
+  font-weight: 600;
 }
 
 .bp-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-  background: rgba(15, 13, 28, 0.9);
-  border: 1px solid rgba(167, 139, 250, 0.2);
-  border-radius: 12px;
-  padding: 4px;
+  gap: 4px;
+  background: rgba(15, 13, 28, 0.92);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 10px;
+  padding: 3px;
 }
 
 .bp-tab {
   appearance: none;
   border: 0;
-  border-radius: 9px;
-  padding: 9px 8px;
+  border-radius: 7px;
+  padding: 6px 6px;
   background: transparent;
   color: #a9a2be;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: background 0.15s ease, color 0.15s ease;
+  gap: 5px;
 }
 
 .bp-tab.is-active {
   background: linear-gradient(135deg, #7c3aed, #9333ea);
   color: #fff;
-  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.35);
 }
 
 .bp-tab-dot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #34d399;
 }
 
+/* 5 Class Icon-Only Row */
+.bp-classes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.bp-cls-btn {
+  appearance: none;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 17, 36, 0.82);
+  color: #b4aec8;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.bp-cls-btn .a-ic {
+  width: 22px;
+  height: 22px;
+}
+
+.bp-cls-btn.is-active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.45), rgba(147, 51, 234, 0.35));
+  border-color: #fbbf24;
+  color: #fde68a;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+}
+
+/* Compact Controls Bar */
 .bp-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
   background: rgba(20, 17, 36, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -62,63 +115,57 @@
 .bp-field {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
+  gap: 5px;
+  font-size: 0.76rem;
   color: #b4aec8;
   font-weight: 600;
 }
 
 .bp-field input,
 .bp-field select {
-  background: rgba(10, 8, 18, 0.9);
+  background: rgba(10, 8, 18, 0.92);
   color: #f5f2ff;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  padding: 5px 8px;
+  border-radius: 7px;
+  padding: 4px 6px;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
 }
 
 .bp-field input[type="number"] {
-  width: 66px;
+  width: 52px;
 }
 
 .bp-pill-stat {
   margin-left: auto;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: rgba(251, 191, 36, 0.14);
   border: 1px solid rgba(251, 191, 36, 0.4);
   color: #fde68a;
 }
 
-.bp-classes {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
 .bp-btn {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9px;
-  padding: 7px 10px;
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.06);
   color: #f5f2ff;
   font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.76rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .bp-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .bp-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -135,73 +182,84 @@
   color: #fde68a;
 }
 
-/* ---- Class Skills 3-Tree In-Game Layout ---- */
-
-.bp-trees {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+.bp-btn.is-danger {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fecaca;
 }
 
-@media (max-width: 720px) {
-  .bp-trees {
-    grid-template-columns: 1fr;
-  }
-  .bp-classes {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .bp-pill-stat {
-    margin-left: 0;
-  }
+/* 3 Spec Sub-Tabs */
+.bp-spec-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: rgba(12, 10, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.bp-spec-tab {
+  appearance: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 4px;
+  background: transparent;
+  color: #a9a2be;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.bp-spec-tab.is-active {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+}
+
+.bp-spec-count {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2ddf7;
+}
+
+/* Single Active Spec Tree (Super Compact) */
+.bp-tree-wrap {
+  position: relative;
 }
 
 .bp-tree {
-  border-radius: 14px;
-  border: 1px solid rgba(167, 139, 250, 0.18);
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.2);
   background: linear-gradient(180deg, rgba(24, 20, 42, 0.92), rgba(14, 12, 26, 0.96));
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.bp-tree-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.bp-tree-pts {
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(251, 191, 36, 0.14);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  gap: 8px;
 }
 
 .bp-tier {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .bp-tier-label {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9e96b8;
+  color: #8f87aa;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
 }
 
 .bp-tier-label.is-met {
@@ -210,17 +268,29 @@
 
 .bp-skills-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-  gap: 7px;
-  justify-items: center;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.bp-skills-row.is-two {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 72%;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.bp-skill-cell {
+  position: relative;
+  display: flex;
+  justify-content: center;
 }
 
 .bp-skill {
   width: 100%;
   appearance: none;
   text-align: center;
-  padding: 7px 4px 6px;
-  border-radius: 12px;
+  padding: 6px 3px 5px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(10, 8, 18, 0.45);
   color: #f5f2ff;
@@ -228,17 +298,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  gap: 3px;
+  transition: transform 0.1s ease, border-color 0.15s ease;
 }
 
 .bp-skill:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .bp-skill.is-learned {
   border-color: rgba(251, 191, 36, 0.45);
-  background: rgba(251, 191, 36, 0.07);
+  background: rgba(251, 191, 36, 0.08);
 }
 
 .bp-skill.is-selected {
@@ -247,36 +317,35 @@
 }
 
 .bp-skill.is-locked .bp-skill-ic-wrap {
-  filter: grayscale(0.85) brightness(0.55);
+  filter: grayscale(0.85) brightness(0.5);
 }
 
 .bp-skill-ic-wrap {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.18);
   background: #141022;
-  overflow: visible;
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .bp-skill.is-learned .bp-skill-ic-wrap {
   border-color: #fbbf24;
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.42);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
 }
 
 .bp-skill.is-ult .bp-skill-ic-wrap {
   border-color: #a855f7;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
 }
 
 .bp-skill.is-ult.is-learned .bp-skill-ic-wrap {
   border-color: #fbbf24;
-  box-shadow: 0 0 16px rgba(251, 191, 36, 0.55), 0 0 6px rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.52), 0 0 6px rgba(168, 85, 247, 0.55);
 }
 
 .bp-skill-ic {
@@ -291,10 +360,10 @@
   position: absolute;
   top: -5px;
   right: -6px;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 800;
   line-height: 1;
-  padding: 2px 5px;
+  padding: 2px 4px;
   border-radius: 999px;
   background: #059669;
   border: 1px solid #6ee7b7;
@@ -302,10 +371,10 @@
 }
 
 .bp-rank-pill {
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 800;
   line-height: 1;
-  padding: 2px 6px;
+  padding: 1.5px 5px;
   border-radius: 999px;
   background: rgba(15, 13, 28, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -318,103 +387,129 @@
 }
 
 .bp-skill-name {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  line-height: 1.18;
+  line-height: 1.12;
   color: #ebe6ff;
 }
 
-.bp-ult-tag {
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #fbbf24;
-  font-weight: 800;
-}
-
-/* ---- Inspector Drawer ---- */
-
-.bp-inspector {
-  border-radius: 14px;
-  border: 1px solid rgba(167, 139, 250, 0.35);
-  background: linear-gradient(180deg, rgba(30, 25, 52, 0.96), rgba(18, 15, 34, 0.98));
-  padding: 12px;
+/* Floating Pop-Up Window Above the Selected Skill */
+.bp-pop {
+  position: fixed;
+  z-index: 60;
+  width: min(290px, calc(100vw - 20px));
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(22, 18, 38, 0.98);
+  padding: 9px 10px;
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 16px rgba(124, 58, 237, 0.25);
+  backdrop-filter: blur(6px);
+}
+
+.bp-pop-head {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-.bp-inspector-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.bp-inspector-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.bp-inspector-ic {
-  width: 46px;
-  height: 46px;
+.bp-pop-ic {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 2px solid #fbbf24;
+  border: 1.5px solid #fbbf24;
   object-fit: cover;
+  flex-shrink: 0;
   background: #141022;
+}
+
+.bp-pop-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.bp-pop-meta strong {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.bp-pop-meta small {
+  font-size: 0.7rem;
+  color: #c4b5fd;
+}
+
+.bp-pop-close {
+  appearance: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6d0ea;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
-.bp-inspector-actions {
-  display: flex;
-  gap: 6px;
+.bp-pop-desc {
+  font-size: 0.78rem;
+  line-height: 1.32;
+  color: #f3eeff;
 }
 
-.bp-bonus-note {
-  font-size: 0.74rem;
+.bp-pop-tag {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-right: 5px;
+}
+
+.bp-pop-bonus {
+  font-size: 0.7rem;
   font-weight: 700;
   color: #6ee7b7;
 }
 
-.bp-effect-line {
-  font-size: 0.87rem;
-  line-height: 1.4;
-  color: #f5f2ff;
+.bp-pop-warn {
+  font-size: 0.7rem;
+  color: #fde68a;
 }
 
-.bp-effect-label {
-  display: inline-block;
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #fbbf24;
-  margin-right: 6px;
+.bp-pop-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
 }
 
-/* ---- Star Map Authentic Backdrop + Icons ---- */
+.bp-respec-line {
+  font-size: 0.7rem;
+  color: #9e96b8;
+  text-align: center;
+  padding: 2px 4px;
+}
 
+/* ---- Star Map ---- */
 .bp-map-wrap {
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid rgba(167, 139, 250, 0.25);
   background:
     radial-gradient(circle at 50% 45%, rgba(66, 57, 119, 0.48), rgba(14, 11, 26, 0.92)),
     #140f24 url('../../assets/season/starmap-backdrop.webp'), url('https://idlearc.com/static/images/season/starmap-backdrop.webp') center/cover;
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.55);
 }
 
 .bp-map-svg {
   width: 100%;
-  max-width: 460px;
+  max-width: 440px;
   height: auto;
   display: block;
   touch-action: manipulation;
@@ -435,11 +530,44 @@
   filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.7));
 }
 
+.bp-inspector {
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  background: linear-gradient(180deg, rgba(30, 25, 52, 0.95), rgba(18, 15, 34, 0.98));
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bp-inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bp-inspector-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bp-inspector-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid #fbbf24;
+  object-fit: cover;
+  background: #141022;
+  flex-shrink: 0;
+}
+
 .bp-deck {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  width: 100%;
+  gap: 5px;
 }
 
 @media (max-width: 560px) {
@@ -450,21 +578,21 @@
 
 .bp-power {
   text-align: left;
-  padding: 9px 10px;
-  border-radius: 10px;
+  padding: 7px 8px;
+  border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(12, 10, 20, 0.78);
   color: #f5f2ff;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .bp-power-ic {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   object-fit: cover;
   flex-shrink: 0;
   background: #1b1630;
@@ -473,80 +601,78 @@
 .bp-power.is-active {
   border-color: #fbbf24;
   background: rgba(251, 191, 36, 0.16);
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
 }
 
 .bp-power small {
   color: #b4aec8;
-  font-size: 0.73rem;
+  font-size: 0.7rem;
   display: block;
 }
 
 .bp-totals {
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(20, 17, 36, 0.85);
-  padding: 12px;
+  padding: 9px 10px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 7px 12px;
-  font-size: 0.82rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 5px 10px;
+  font-size: 0.78rem;
 }
 
 .bp-total-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bp-total-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .bp-total-ic {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 .bp-total-row strong {
   color: #ddd6fe;
 }
 
-/* ---- Share / Import Cards ---- */
-
+/* ---- Share / Import ---- */
 .bp-share-card {
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(20, 17, 36, 0.88);
-  padding: 14px;
+  padding: 11px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .bp-share-card h3 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.9rem;
 }
 
 .bp-checks {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bp-check-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(12, 10, 20, 0.6);
   cursor: pointer;
@@ -557,20 +683,20 @@
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
 .bp-check-row input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   accent-color: #8b5cf6;
 }
 
 .bp-status {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
 }
 
@@ -585,10 +711,10 @@
 }
 
 .bp-msg {
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 0.84rem;
-  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  line-height: 1.35;
 }
 
 .bp-msg.is-err {
@@ -605,14 +731,14 @@
 
 .bp-textarea {
   width: 100%;
-  min-height: 86px;
-  border-radius: 10px;
+  min-height: 76px;
+  border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(12, 10, 20, 0.75);
   color: #f5f2ff;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.76rem;
-  padding: 9px;
+  font-size: 0.74rem;
+  padding: 8px;
   resize: vertical;
   box-sizing: border-box;
 }
@@ -620,5 +746,5 @@
 .bp-actions-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }

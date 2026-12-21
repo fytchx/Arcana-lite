@@ -1,17 +1,24 @@
 // ============================================================
-// Arcana Lite — Unified Season 3 Build Planner v2 (In-Game Art)
-// Uses official public planner JSONs stored in ../../data/
-// Loads official public WebP spell & Star Map icons from idlearc.com
-// with graceful fallback if offline/blocked.
+// Arcana Lite — Unified Season 3 Build Planner v3 (Compact Mobile)
+// - Slim header (head: false)
+// - 5 icon-only class buttons in a single neat row
+// - 3 spec tabs per class (one tree visible at a time)
+// - Infinite points in Class Skills while enforcing all in-game
+//   tier gates, prerequisites, and 1-Ultimate-per-tree rules
+// - Floating popup positioned above the tapped skill with -1/+1/Max
+// - Double-tap to add +1, plus Undo and Reset All
+// - Selective Share / Import (Arcana #b=, JSON, IdleArc c2/m2)
 // ============================================================
 import { mountPage } from '../../core/shell.js';
-import { h } from '../../core/ui.js';
+import { h, icon } from '../../core/ui.js';
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const LOCAL_SKILL_ART = '../../assets/skills/';
 const LOCAL_SEASON_ART = '../../assets/season/';
 const SKILL_ART_BASE = 'https://idlearc.com/static/images/classes/skills/';
 const SEASON_ART_BASE = 'https://idlearc.com/static/images/season/';
+
+const CLASS_ORDER = ['warrior', 'archer', 'mage', 'rogue', 'druid'];
 
 const POWER_EFFECT_LABELS = {
   pt_attack: 'Attack Damage',
@@ -124,13 +131,13 @@ async function loadData() {
 }
 
 function emptySkillsState(cs, cls = 'mage') {
-  const firstId = cs.classes[cls].trees[0].skills[0].id;
   return {
     cls,
-    level: 100,
+    treeIndex: 0,
     bonus: 0,
     ranks: {},
-    selectedSkill: firstId,
+    selectedSkill: null, // popup stays closed until user taps a skill
+    popupOpen: false,
     history: [],
   };
 }
@@ -158,8 +165,9 @@ function skillsPointsSpent(ss) {
   return Object.values(ss.ranks).reduce((a, b) => a + (b || 0), 0);
 }
 
-function skillsPointsBudget(cs, level) {
-  return 1 + Math.floor(Math.max(0, level - 1) / cs.levels_per_point);
+function minLevelForSkills(cs, spent) {
+  if (spent <= 1) return 1;
+  return 1 + (spent - 1) * cs.levels_per_point;
 }
 
 function mapPointsSpent(ms) {
@@ -188,23 +196,27 @@ function formatPowerEffect(effects = {}) {
 }
 
 function encodeSkillsC2(cs, ss) {
+  const spent = skillsPointsSpent(ss);
+  const lv = minLevelForSkills(cs, spent);
   const pairs = Object.entries(ss.ranks)
     .filter(([, r]) => r > 0)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([id, r]) => `${id}.${r}`);
-  return ['c2', cs.revision, ss.level, ss.cls, ss.bonus, ss.selectedSkill || cs.classes[ss.cls].trees[0].skills[0].id, ...pairs].join('~');
+  const focus = ss.selectedSkill || cs.classes[ss.cls].trees[ss.treeIndex || 0].skills[0].id;
+  return ['c2', cs.revision, lv, ss.cls, ss.bonus, focus, ...pairs].join('~');
 }
 
 function decodeSkillsC2(cs, str) {
   const clean = str.trim().replace(/^.*#/, '').replace(/^.*=/, '');
   const parts = clean.includes('~') ? clean.split('~') : clean.split(/[:|]/);
   if (parts[0] !== 'c2') return null;
-  const [, , level, cls, bonus, skill, ...pairs] = parts;
+  const [, , , cls, bonus, skill, ...pairs] = parts;
   if (!cs.classes[cls]) throw new Error(`Unknown class "${cls}"`);
   const s = emptySkillsState(cs, cls);
-  s.level = Math.max(1, parseInt(level, 10) || 1);
   s.bonus = Math.max(0, parseInt(bonus, 10) || 0);
-  s.selectedSkill = skill || s.selectedSkill;
+  s.selectedSkill = skill || null;
+  const ti = cs.classes[cls].trees.findIndex(t => t.skills.some(k => k.id === skill));
+  if (ti >= 0) s.treeIndex = ti;
   for (const p of pairs) {
     const [id, r] = p.split('.');
     const rk = parseInt(r, 10);
@@ -222,9 +234,7 @@ function encodeMapM2(sm, ms) {
   const rows = [];
   for (let c = 0; c < sm.chapters.length; c++) {
     const p = ms.plan[c];
-    if (!p || (!p.stars.length && !p.power && !p.beacons.length)) {
-      break;
-    }
+    if (!p || (!p.stars.length && !p.power && !p.beacons.length)) break;
     const mask = [];
     for (const i of p.stars) {
       const bi = Math.floor(i / 6);
@@ -316,6 +326,24 @@ function buildApp(root, { cs, sm }) {
     importMsg: null,
   };
 
+  let activePopEl = null;
+
+  function removePopup() {
+    if (activePopEl) {
+      activePopEl.remove();
+      activePopEl = null;
+    }
+  }
+
+  // Close popup when tapping outside
+  document.addEventListener('click', (e) => {
+    if (!state.skills.popupOpen || !activePopEl) return;
+    if (activePopEl.contains(e.target)) return;
+    if (e.target.closest?.('.bp-skill')) return;
+    state.skills.popupOpen = false;
+    removePopup();
+  });
+
   function findSkillById(ss, id) {
     const clsObj = cs.classes[ss.cls];
     for (let ti = 0; ti < clsObj.trees.length; ti++) {
@@ -334,8 +362,7 @@ function buildApp(root, { cs, sm }) {
   function canAddSkillPoint(ss, skill, tree) {
     const cur = ss.ranks[skill.id] || 0;
     if (cur >= skill.max) return 'Maxed';
-    if (skillsPointsSpent(ss) >= skillsPointsBudget(cs, ss.level)) return 'No points left';
-    if (treePointsBelow(ss, tree, skill.tier) < skill.gate) return `Needs ${skill.gate} points below`;
+    if (treePointsBelow(ss, tree, skill.tier) < skill.gate) return `Needs ${skill.gate} points in lower tiers`;
     for (const reqId of (skill.needs || [])) {
       if ((ss.ranks[reqId] || 0) < 1) {
         const req = tree.skills.find(s => s.id === reqId);
@@ -362,6 +389,66 @@ function buildApp(root, { cs, sm }) {
       else ss.ranks[skill.id] = cur - 1;
     }
     render();
+  }
+
+  function showSkillPopup() {
+    removePopup();
+    if (state.tab !== 'skills' || !state.skills.popupOpen || !state.skills.selectedSkill) return;
+    const anchor = root.querySelector(`[data-skill-id="${state.skills.selectedSkill}"]`);
+    const found = findSkillById(state.skills, state.skills.selectedSkill);
+    if (!anchor || !found) return;
+
+    const { skill: sk, tree } = found;
+    const ss = state.skills;
+    const r = ss.ranks[sk.id] || 0;
+    const effBonus = (r > 0 && !sk.ultimate && ss.bonus > 0) ? ss.bonus : 0;
+    const effRank = r + effBonus;
+    const addErr = canAddSkillPoint(ss, sk, tree);
+
+    const pop = h('div', { class: 'bp-pop', role: 'dialog' },
+      h('div', { class: 'bp-pop-head' },
+        skillImg(sk, 'bp-pop-ic'),
+        h('div', { class: 'bp-pop-meta' },
+          h('strong', {}, sk.name),
+          h('small', {}, `${tree.name} · ${sk.ultimate ? 'Ultimate' : `T${sk.tier}`} · ${r}/${sk.max}`)),
+        h('button', {
+          type: 'button', class: 'bp-pop-close', 'aria-label': 'Close',
+          onclick: () => { ss.popupOpen = false; removePopup(); },
+        }, '×')),
+      effBonus ? h('div', { class: 'bp-pop-bonus' }, `+${effBonus} bonus ranks · counts as ${effRank}`) : null,
+      h('div', { class: 'bp-pop-desc' },
+        h('span', { class: 'bp-pop-tag' }, r > 0 ? `Rank ${effRank}` : 'Each rank'),
+        formatSkillLine(sk, effRank || 1)),
+      addErr && r < sk.max ? h('div', { class: 'bp-pop-warn' }, addErr) : null,
+      h('div', { class: 'bp-pop-actions' },
+        h('button', { type: 'button', class: 'bp-btn', disabled: r <= 0, onclick: () => tryAddSkill(sk, tree, -1) }, '−1'),
+        h('button', { type: 'button', class: 'bp-btn is-primary', disabled: !!addErr, onclick: () => tryAddSkill(sk, tree, 1) }, '+1'),
+        h('button', {
+          type: 'button', class: 'bp-btn', disabled: !!addErr,
+          onclick: () => {
+            while (!canAddSkillPoint(ss, sk, tree)) {
+              ss.history.push({ ...ss.ranks });
+              ss.ranks[sk.id] = (ss.ranks[sk.id] || 0) + 1;
+            }
+            render();
+          },
+        }, 'Max')));
+
+    document.body.appendChild(pop);
+    activePopEl = pop;
+
+    // Position cleanly above the tapped skill (flip below if near top edge)
+    const ar = anchor.getBoundingClientRect();
+    const pr = pop.getBoundingClientRect();
+    const pad = 10;
+    let left = ar.left + ar.width / 2 - pr.width / 2;
+    left = Math.max(pad, Math.min(window.innerWidth - pr.width - pad, left));
+    let top = ar.top - pr.height - 8;
+    if (top < pad) {
+      top = Math.min(window.innerHeight - pr.height - pad, ar.bottom + 8);
+    }
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
   }
 
   function computeStarTotals() {
@@ -397,46 +484,36 @@ function buildApp(root, { cs, sm }) {
     const mk = (id, label, hasData) => h('button', {
       class: 'bp-tab' + (state.tab === id ? ' is-active' : ''),
       type: 'button',
-      onclick: () => { state.tab = id; render(); },
+      onclick: () => { state.tab = id; state.skills.popupOpen = false; render(); },
     }, label, hasData ? h('span', { class: 'bp-tab-dot', title: 'Has data' }) : null);
     return h('div', { class: 'bp-tabs' },
-      mk('skills', 'Class Skills', sSpent > 0),
+      mk('skills', 'Skills', sSpent > 0),
       mk('map', 'Star Map', mSpent > 0),
-      mk('share', 'Share / Import', false));
+      mk('share', 'Share', false));
   }
 
   function renderSkillsTab() {
     const ss = state.skills;
-    const budget = skillsPointsBudget(cs, ss.level);
     const spent = skillsPointsSpent(ss);
-    const rem = budget - spent;
     const clsObj = cs.classes[ss.cls];
+    const order = CLASS_ORDER.filter(k => cs.classes[k]);
 
+    // Neat single row: icon ONLY (no text)
     const clsBtns = h('div', { class: 'bp-classes' },
-      ...Object.keys(cs.classes).map(k => h('button', {
+      ...order.map(k => h('button', {
         type: 'button',
-        class: 'bp-btn' + (ss.cls === k ? ' is-active' : ''),
+        class: 'bp-cls-btn' + (ss.cls === k ? ' is-active' : ''),
+        title: cs.classes[k].name,
+        'aria-label': cs.classes[k].name,
         onclick: () => {
-          state.skills = {
-            ...emptySkillsState(cs, k),
-            level: ss.level,
-            bonus: ss.bonus,
-          };
+          state.skills = { ...emptySkillsState(cs, k), bonus: ss.bonus };
           render();
         },
-      }, cs.classes[k].name)));
+      }, icon(`classes/class-${k}`))));
 
+    // Ultra-compact control bar: +All Skills, Undo, Reset All, ∞ pts spent
     const bar = h('div', { class: 'bp-bar' },
-      h('label', { class: 'bp-field' }, 'Lv',
-        h('input', {
-          type: 'number', min: 1, max: cs.max_level || 9999, value: ss.level,
-          onchange: (e) => {
-            ss.level = Math.max(1, parseInt(e.target.value, 10) || 1);
-            state.map.level = ss.level;
-            render();
-          },
-        })),
-      h('label', { class: 'bp-field' }, '+All Skills',
+      h('label', { class: 'bp-field' }, '+All',
         h('input', {
           type: 'number', min: 0, max: 50, value: ss.bonus,
           onchange: (e) => {
@@ -449,93 +526,80 @@ function buildApp(root, { cs, sm }) {
         onclick: () => { ss.ranks = ss.history.pop() || {}; render(); },
       }, 'Undo'),
       h('button', {
-        type: 'button', class: 'bp-btn', disabled: spent === 0,
-        onclick: () => { ss.history.push({ ...ss.ranks }); ss.ranks = {}; render(); },
-      }, 'Reset'),
-      h('span', { class: 'bp-pill-stat' }, `${rem} left · ${spent}/${budget}`));
+        type: 'button', class: 'bp-btn is-danger', disabled: spent === 0,
+        onclick: () => {
+          ss.history.push({ ...ss.ranks });
+          ss.ranks = {};
+          ss.popupOpen = false;
+          render();
+        },
+      }, 'Reset All'),
+      h('span', { class: 'bp-pill-stat' }, `${spent} pts · ∞`));
 
-    const treesEl = h('div', { class: 'bp-trees' },
-      ...clsObj.trees.map((tree) => {
-        const treeTotal = tree.skills.reduce((a, s) => a + (ss.ranks[s.id] || 0), 0);
-        const tiers = [1, 2, 3, 4].map(tNum => {
-          const tSkills = tree.skills.filter(s => s.tier === tNum);
-          const gate = tSkills[0]?.gate ?? 0;
-          const below = treePointsBelow(ss, tree, tNum);
-          const met = below >= gate;
-          return h('div', { class: 'bp-tier' },
-            h('div', { class: 'bp-tier-label' + (met ? ' is-met' : '') },
-              h('span', {}, tNum === 4 ? '20 Points · Ultimate' : `Tier ${tNum}${gate ? ` · ${gate} Points` : ' · Any of 3'}`),
-              h('span', {}, gate ? `${below}/${gate}` : 'Open')),
-            h('div', { class: 'bp-skills-row' },
-              ...tSkills.map(sk => {
-                const r = ss.ranks[sk.id] || 0;
-                const effBonus = (r > 0 && !sk.ultimate && ss.bonus > 0) ? ss.bonus : 0;
-                const lockReason = r === 0 ? canAddSkillPoint(ss, sk, tree) : null;
-                return h('button', {
-                  type: 'button',
-                  class: 'bp-skill'
-                    + (r > 0 ? ' is-learned' : '')
-                    + (sk.ultimate ? ' is-ult' : '')
-                    + (ss.selectedSkill === sk.id ? ' is-selected' : '')
-                    + (lockReason ? ' is-locked' : ''),
-                  onclick: () => {
-                    if (ss.selectedSkill === sk.id && !lockReason) tryAddSkill(sk, tree, 1);
-                    else { ss.selectedSkill = sk.id; render(); }
-                  },
-                },
-                  h('div', { class: 'bp-skill-ic-wrap' },
-                    skillImg(sk, 'bp-skill-ic'),
-                    effBonus ? h('span', { class: 'bp-bonus-pill' }, `+${effBonus}`) : null),
-                  h('span', { class: 'bp-rank-pill' }, `${r}/${sk.max}`),
-                  h('span', { class: 'bp-skill-name' }, sk.name),
-                  sk.ultimate ? h('span', { class: 'bp-ult-tag' }, 'ULT') : null);
-              })));
-        });
-        return h('div', { class: 'bp-tree' },
-          h('div', { class: 'bp-tree-head' },
-            h('span', {}, tree.name),
-            h('span', { class: 'bp-tree-pts' }, `${treeTotal}`)),
-          ...tiers);
+    // 3 Spec Tabs (one visible at a time)
+    const specTabs = h('div', { class: 'bp-spec-tabs' },
+      ...clsObj.trees.map((tree, ti) => {
+        const tPts = tree.skills.reduce((a, s) => a + (ss.ranks[s.id] || 0), 0);
+        return h('button', {
+          type: 'button',
+          class: 'bp-spec-tab' + (ss.treeIndex === ti ? ' is-active' : ''),
+          onclick: () => { ss.treeIndex = ti; ss.popupOpen = false; render(); },
+        }, tree.name, tPts > 0 ? h('span', { class: 'bp-spec-count' }, String(tPts)) : null);
       }));
 
-    const found = findSkillById(ss, ss.selectedSkill) || findSkillById(ss, clsObj.trees[0].skills[0].id);
-    let inspectorEl = null;
-    if (found) {
-      const { skill: sk, tree } = found;
-      const r = ss.ranks[sk.id] || 0;
-      const effBonus = (r > 0 && !sk.ultimate && ss.bonus > 0) ? ss.bonus : 0;
-      const effRank = r + effBonus;
-      const addErr = canAddSkillPoint(ss, sk, tree);
-      inspectorEl = h('div', { class: 'bp-inspector' },
-        h('div', { class: 'bp-inspector-head' },
-          h('div', { class: 'bp-inspector-title' },
-            skillImg(sk, 'bp-inspector-ic'),
-            h('div', {},
-              h('div', {}, h('strong', {}, sk.name)),
-              h('small', { style: 'color:#c4b5fd' }, `${tree.name} · ${sk.ultimate ? 'Ultimate' : `Tier ${sk.tier}`} · Rank ${r}/${sk.max}`),
-              effBonus ? h('div', { class: 'bp-bonus-note' }, `+${effBonus} bonus ranks · counts as ${effRank}`) : null)),
-          h('div', { class: 'bp-inspector-actions' },
-            h('button', { type: 'button', class: 'bp-btn', disabled: r <= 0, onclick: () => tryAddSkill(sk, tree, -1) }, '−1'),
-            h('button', { type: 'button', class: 'bp-btn is-primary', disabled: !!addErr, onclick: () => tryAddSkill(sk, tree, 1) }, '+1'),
-            h('button', {
-              type: 'button', class: 'bp-btn', disabled: !!addErr,
-              onclick: () => {
-                while (!canAddSkillPoint(ss, sk, tree)) {
-                  ss.history.push({ ...ss.ranks });
-                  ss.ranks[sk.id] = (ss.ranks[sk.id] || 0) + 1;
-                }
-                render();
+    const activeTree = clsObj.trees[ss.treeIndex] || clsObj.trees[0];
+    const tiers = [1, 2, 3, 4].map(tNum => {
+      const tSkills = activeTree.skills.filter(s => s.tier === tNum);
+      const gate = tSkills[0]?.gate ?? 0;
+      const below = treePointsBelow(ss, activeTree, tNum);
+      const met = below >= gate;
+      return h('div', { class: 'bp-tier' },
+        h('div', { class: 'bp-tier-label' + (met ? ' is-met' : '') },
+          h('span', {}, tNum === 4 ? 'Ultimate · 20 pts' : `Tier ${tNum}${gate ? ` · ${gate} pts` : ''}`),
+          h('span', {}, gate ? `${below}/${gate}` : 'Open')),
+        h('div', { class: 'bp-skills-row' + (tSkills.length === 2 ? ' is-two' : '') },
+          ...tSkills.map(sk => {
+            const r = ss.ranks[sk.id] || 0;
+            const effBonus = (r > 0 && !sk.ultimate && ss.bonus > 0) ? ss.bonus : 0;
+            const lockReason = r === 0 ? canAddSkillPoint(ss, sk, activeTree) : null;
+            return h('div', { class: 'bp-skill-cell' },
+              h('button', {
+                type: 'button',
+                'data-skill-id': sk.id,
+                class: 'bp-skill'
+                  + (r > 0 ? ' is-learned' : '')
+                  + (sk.ultimate ? ' is-ult' : '')
+                  + (ss.selectedSkill === sk.id && ss.popupOpen ? ' is-selected' : '')
+                  + (lockReason ? ' is-locked' : ''),
+                onclick: (e) => {
+                  e.stopPropagation();
+                  // Double-tap on same skill adds +1 (keeps popup open)
+                  if (ss.selectedSkill === sk.id && ss.popupOpen) {
+                    if (!canAddSkillPoint(ss, sk, activeTree)) tryAddSkill(sk, activeTree, 1);
+                  } else {
+                    ss.selectedSkill = sk.id;
+                    ss.popupOpen = true;
+                    render();
+                  }
+                },
               },
-            }, 'Max'))),
-        h('div', { class: 'bp-effect-line' },
-          h('span', { class: 'bp-effect-label' }, r > 0 ? `Rank ${effRank}` : 'Each rank'),
-          formatSkillLine(sk, effRank || 1)),
-        addErr && r < sk.max ? h('small', { style: 'color:#fde68a' }, addErr) : null,
-        spent > 0 ? h('small', { style: 'color:#a9a2be' },
-          `Respec cost in-game: ${spent} Rubies (ML 1–49) · ${spent * 2} (ML 50–99) · ${spent * 3} (ML 100+)`) : null);
-    }
+                h('div', { class: 'bp-skill-ic-wrap' },
+                  skillImg(sk, 'bp-skill-ic'),
+                  effBonus ? h('span', { class: 'bp-bonus-pill' }, `+${effBonus}`) : null),
+                h('span', { class: 'bp-rank-pill' }, `${r}/${sk.max}`),
+                h('span', { class: 'bp-skill-name' }, sk.name)));
+          })));
+    });
 
-    return h('div', { class: 'bp-root' }, clsBtns, bar, inspectorEl, treesEl);
+    const treeWrap = h('div', { class: 'bp-tree-wrap' },
+      h('div', { class: 'bp-tree' }, ...tiers));
+
+    const respecNote = spent > 0
+      ? h('div', { class: 'bp-respec-line' },
+          `Min Lv ${minLevelForSkills(cs, spent)} · Respec: ${spent} / ${spent * 2} / ${spent * 3} Rubies (ML 1 / 50 / 100+)`)
+      : h('div', { class: 'bp-respec-line' }, 'Tap a skill for details & +/− · Tap again to +1');
+
+    return h('div', { class: 'bp-root' }, clsBtns, bar, specTabs, treeWrap, respecNote);
   }
 
   function renderMapTab() {
@@ -556,11 +620,7 @@ function buildApp(root, { cs, sm }) {
       h('label', { class: 'bp-field' }, 'Lv',
         h('input', {
           type: 'number', min: 1, max: sm.max_level || 2000, value: ms.level,
-          onchange: (e) => {
-            ms.level = Math.max(1, parseInt(e.target.value, 10) || 1);
-            state.skills.level = ms.level;
-            render();
-          },
+          onchange: (e) => { ms.level = Math.max(1, parseInt(e.target.value, 10) || 1); render(); },
         })),
       h('label', { class: 'bp-field' }, 'Ch',
         h('select', {
@@ -579,11 +639,11 @@ function buildApp(root, { cs, sm }) {
       h('button', {
         type: 'button', class: 'bp-btn' + (ms.beaconMode ? ' is-warn' : ''),
         onclick: () => { ms.beaconMode = !ms.beaconMode; render(); },
-      }, ms.beaconMode ? 'Beacon Mode ON' : `Beacons ${p.beacons.length}/3`),
-      h('span', { class: 'bp-pill-stat' }, `${rem} left · ${totalSpent}/${ms.level}`));
+      }, ms.beaconMode ? 'Beacon ON' : `B ${p.beacons.length}/3`),
+      h('span', { class: 'bp-pill-stat' }, `${rem} left`));
 
-    const padX = 30;
-    const padY = 28;
+    const padX = 28;
+    const padY = 26;
     const stepX = 38;
     const stepY = 40;
     let maxRow = 0;
@@ -605,7 +665,6 @@ function buildApp(root, { cs, sm }) {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('class', 'bp-map-svg');
 
-    // Clip path defs for circular node icons
     const defs = document.createElementNS(svgNS, 'defs');
     const clip = document.createElementNS(svgNS, 'clipPath');
     clip.setAttribute('id', 'bp-node-clip');
@@ -625,10 +684,8 @@ function buildApp(root, { cs, sm }) {
         drawn.add(key);
         const b = pos(j);
         const line = document.createElementNS(svgNS, 'line');
-        line.setAttribute('x1', a.x);
-        line.setAttribute('y1', a.y);
-        line.setAttribute('x2', b.x);
-        line.setAttribute('y2', b.y);
+        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
         line.setAttribute('class', 'bp-edge' + (starSet.has(i) && starSet.has(j) ? ' is-lit' : ''));
         svg.appendChild(line);
       }
@@ -649,9 +706,8 @@ function buildApp(root, { cs, sm }) {
       g.addEventListener('click', () => {
         ms.selectedCell = i;
         if (ms.beaconMode) {
-          if (isBeacon) {
-            p.beacons = p.beacons.filter(x => x !== i);
-          } else {
+          if (isBeacon) p.beacons = p.beacons.filter(x => x !== i);
+          else {
             const touchesBeacon = (shape.neighbours[i] || []).some(n => beaconSet.has(n));
             if (!touchesBeacon && p.beacons.length < (sm.beacons_per_chapter || 3)) {
               p.beacons.push(i);
@@ -695,17 +751,14 @@ function buildApp(root, { cs, sm }) {
       if (imgSlug) {
         const img = document.createElementNS(svgNS, 'image');
         const ir = r * 1.45;
-        img.setAttribute('x', x - ir / 2);
-        img.setAttribute('y', y - ir / 2);
-        img.setAttribute('width', ir);
-        img.setAttribute('height', ir);
+        img.setAttribute('x', x - ir / 2); img.setAttribute('y', y - ir / 2);
+        img.setAttribute('width', ir); img.setAttribute('height', ir);
         img.setAttribute('opacity', isLit || isBeacon ? '1' : '0.62');
         img.setAttribute('clip-path', 'url(#bp-node-clip)');
         img.setAttributeNS(xlinkNS, 'xlink:href', `${SEASON_ART_BASE}${imgSlug}.webp`);
         img.setAttribute('href', `${SEASON_ART_BASE}${imgSlug}.webp`);
         g.appendChild(img);
       }
-
       svg.appendChild(g);
     }
 
@@ -722,9 +775,7 @@ function buildApp(root, { cs, sm }) {
         onclick: () => { p.power = active ? '' : powerKey; render(); },
       },
         pow.art ? seasonImg(pow.art, 'bp-power-ic', pow.name) : null,
-        h('div', {},
-          h('strong', {}, pow.name),
-          h('small', {}, formatPowerEffect(pow.effects))));
+        h('div', {}, h('strong', {}, pow.name), h('small', {}, formatPowerEffect(pow.effects))));
     }).filter(Boolean);
 
     const selIdx = Math.min(ms.selectedCell, shape.cells.length - 1);
@@ -740,24 +791,17 @@ function buildApp(root, { cs, sm }) {
           h('div', {},
             h('div', {}, h('strong', {}, beaconSet.has(selIdx) ? 'Beacon (2× neighbours)' : formatStatName(sm, selKey))),
             h('small', { style: `color:${FACE_COLORS[ms.face] || '#c4b5fd'}` },
-              beaconSet.has(selIdx)
-                ? 'Doubles every lit star touching it'
-                : `+${selVal * (selDoubled ? 2 : 1)}${FLAT_STATS.has(selKey) ? '' : '%'}${selDoubled ? ' (doubled by Beacon)' : ''}`))),
-        h('div', { class: 'bp-inspector-actions' },
-          h('button', {
-            type: 'button', class: 'bp-btn', disabled: chSpent === 0 && !p.beacons.length,
-            onclick: () => { ms.plan[chIdx] = { stars: [], beacons: [], power: '' }; render(); },
-          }, 'Clear Ch'))),
-      h('small', { style: 'color:#a9a2be' },
-        `Chapter ${chIdx + 1} (${ch.kind}) · ${chSpent}/25 pts · Tap any star to toggle. Enable Beacon Mode to place up to 3 non-touching Beacons.`),
+              beaconSet.has(selIdx) ? 'Doubles touching lit stars' : `+${selVal * (selDoubled ? 2 : 1)}${FLAT_STATS.has(selKey) ? '' : '%'}${selDoubled ? ' (2×)' : ''}`))),
+        h('button', {
+          type: 'button', class: 'bp-btn is-danger', disabled: chSpent === 0 && !p.beacons.length,
+          onclick: () => { ms.plan[chIdx] = { stars: [], beacons: [], power: '' }; render(); },
+        }, 'Clear Ch')),
       h('div', { class: 'bp-deck' }, ...deckButtons));
 
     const { totals, powerTotals } = computeStarTotals();
     const totalRows = [
       ...Object.entries(totals).map(([k, v]) => h('div', { class: 'bp-total-row' },
-        h('span', { class: 'bp-total-label' },
-          sm.art?.[k] ? seasonImg(sm.art[k], 'bp-total-ic') : null,
-          formatStatName(sm, k)),
+        h('span', { class: 'bp-total-label' }, sm.art?.[k] ? seasonImg(sm.art[k], 'bp-total-ic') : null, formatStatName(sm, k)),
         h('strong', {}, `+${Number.isInteger(v) ? v : v.toFixed(2)}${FLAT_STATS.has(k) ? '' : '%'}`))),
       ...Object.entries(powerTotals).map(([k, v]) => h('div', { class: 'bp-total-row' },
         h('span', {}, POWER_EFFECT_LABELS[k] || k),
@@ -791,10 +835,10 @@ function buildApp(root, { cs, sm }) {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(txt).then(
         () => { state.shareMsg = { kind: 'ok', text: okLabel }; render(); },
-        () => { state.shareMsg = { kind: 'ok', text: `${okLabel} (copy from the box below).` }; render(); },
+        () => { state.shareMsg = { kind: 'ok', text: `${okLabel} (copy from box below).` }; render(); },
       );
     } else {
-      state.shareMsg = { kind: 'ok', text: `${okLabel} (copy from the box below).` };
+      state.shareMsg = { kind: 'ok', text: `${okLabel} (copy from box below).` };
       render();
     }
   }
@@ -862,15 +906,15 @@ function buildApp(root, { cs, sm }) {
             if (state.exportMap) lines.push(encodeMapM2(sm, state.map));
             const raw = lines.join('\n');
             state.shareOutput = raw;
-            copyText(raw, 'IdleArc-compatible code copied!');
+            copyText(raw, 'IdleArc code copied!');
           },
-        }, 'Copy IdleArc Code')),
+        }, 'IdleArc Code')),
       state.shareMsg ? h('div', { class: 'bp-msg ' + (state.shareMsg.kind === 'err' ? 'is-err' : 'is-ok') }, state.shareMsg.text) : null,
       state.shareOutput ? h('textarea', { class: 'bp-textarea', readonly: true, value: state.shareOutput }) : null);
 
     const importInput = h('textarea', {
       class: 'bp-textarea',
-      placeholder: 'Paste an Arcana share link (#b=...), JSON bundle, or IdleArc c2 / m2 build code...',
+      placeholder: 'Paste Arcana link (#b=...), JSON bundle, or IdleArc c2 / m2 code...',
     });
 
     const importCard = h('div', { class: 'bp-share-card' },
@@ -914,10 +958,17 @@ function buildApp(root, { cs, sm }) {
   }
 
   function render() {
+    removePopup();
+    const miniHead = h('div', { class: 'bp-mini-head' },
+      h('span', { class: 'bp-mini-title' }, 'Build Planner'),
+      h('span', { class: 'bp-mini-sub' }, 'Season 3'));
     const content = state.tab === 'skills'
       ? renderSkillsTab()
       : (state.tab === 'map' ? renderMapTab() : renderShareTab());
-    root.replaceChildren(h('div', { class: 'bp-root' }, renderTabs(), content));
+    root.replaceChildren(h('div', { class: 'bp-root' }, miniHead, renderTabs(), content));
+    if (state.tab === 'skills' && state.skills.popupOpen) {
+      requestAnimationFrame(showSkillPopup);
+    }
   }
 
   try {
@@ -935,7 +986,7 @@ function buildApp(root, { cs, sm }) {
   render();
 }
 
-const { body } = mountPage();
+const { body } = mountPage({ head: false });
 body.replaceChildren(h('div', { class: 'a-note' }, 'Loading Season 3 Class Skills & Star Map data…'));
 loadData()
   .then(data => buildApp(body, data))
