@@ -35,14 +35,9 @@ export const ENTRIES = [
     path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Estimated'], updated: '2026-12-20',
   },
   {
-    id: 'upgrade-costs', category: 'tools', status: 'soon',
-    title: 'Upgrade Costs', blurb: 'Gold and materials for every slot, up to 11 items each',
-    icon: 'features/feature-upgrade',
-  },
-  {
-    id: 'pathfinder', category: 'tools', status: 'soon',
-    title: 'Pathfinder', blurb: 'Step through an item’s upgrade path, biome by biome',
-    icon: 'ui/compare',
+    id: 'pathfinder', category: 'tools', status: 'live',
+    title: 'Pathfinder', blurb: 'All-in-one upgrade costs, pity math, shortfall tracker & biome farming route',
+    path: 'tools/pathfinder/', icon: 'ui/compare', badges: ['Season 3', 'New'], updated: '2026-12-22',
   },
 
   // ---------- Info ----------
