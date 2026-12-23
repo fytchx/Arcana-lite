@@ -1,34 +1,40 @@
-# Arcana Lite — Development Notes
+# Arcana — Development Notes
 
-These notes are practical context for contributors and AI tools. They are not a rigid ruleset; the owner controls what is merged and released.
+These notes are practical context for contributors and AI tools. The owner controls scope and releases.
 
 ## Current repository
 
-- `main` is the current source of truth and the intended public release branch.
-- The repository is a static, mobile-first companion site. Keep tools browser-only unless the owner explicitly approves a backend or external runtime dependency.
-- The current site uses `registry.js`, the shared `core/` shell, and independent pages under `tools/`, `info/`, and `guides/`.
-- The old `test` branch is based on an earlier architecture and has diverged from `main`. Do not use it as a staging base until it has been deliberately reconciled with the current registry-based site.
-- Start new feature branches from the latest `main` and target `main` with a focused pull request.
+- `main` is the source of truth and the working branch for the current restoration.
+- The owner has explicitly directed that current work proceed directly on `main`. Do not create feature branches, staging branches or PRs for this task.
+- The repository is a static, mobile-first companion site. Keep tools browser-only; no accounts, database, private profile storage or runtime authenticated game API.
+- The current architecture uses `registry.js`, the shared `core/` shell, and independent pages under `tools/`, `info/` and `guides/`.
+- The old `test` branch is based on an earlier architecture and has diverged. Do not use it.
+- Pathfinder and Item Upgrade Calculator share one destination with separate tabs and separate homepage actions. Build Planner remains separate and untouched during upgrade-tool restoration.
 
 ## Before changing a tool or guide
 
-- Read `START-HERE.md`, `README.md`, and the relevant tool/data documentation.
-- Check `fytchx/IdleArc-Hub` for current decisions and verified source data when working on IdleArc mechanics.
-- Keep official verified data, player-tested observations, estimates, and strategic recommendations clearly distinguished.
-- Do not invent missing values or mechanics. Record unknowns and their source/version.
-- Keep the app lightweight and usable on Android phone screens.
-
-## Checks and compatibility
-
-- Run `npm run check` after changes; inspect `package.json` for any additional relevant tests.
-- Check the actual affected browser flow at phone width, not only the data or calculation code.
-- Preserve existing share/import compatibility and local saved data unless a migration is explicitly planned and tested.
-- Do not silently replace newer pages, tools, or assets with content from an older branch.
+- Read `START-HERE.md`, `README.md` and `docs/BUILD-PLAN.md`.
+- Check `fytchx/IdleArc-Hub`: START-HERE.md, context/PROJECT-STATE.md, CATALOG.md, then the relevant verified data and raw intake.
+- Inspect current source and tests before relying on historical notes.
+- Keep verified game data, owner-confirmed values, player-tested observations, derived calculations and estimates distinct.
+- Do not invent missing values, recipes, monster mappings, pity boundaries, refund rules or formulas.
 - Keep raw captures and private identifiers out of the public repository. Export only reviewed, sanitized static data.
+- Do not modify Build Planner as part of Pathfinder/Upgrade Calculator restoration.
 
-## Release boundary
+## Checks and mobile QA
 
-- A passing check is evidence of validation, not release approval.
-- The owner explicitly authorizes merges and public releases.
-- Before claiming a GitHub Pages deployment, verify the repository's actual Pages configuration and latest deployment status.
-- Never deploy Arcana Next, change Railway data, or publish Fandom edits as part of an Arcana Lite change unless separately authorized.
+Run:
+
+```bash
+npm test
+npm run check
+```
+
+Then test the affected browser flow at phone width. Check the actual selectors, tabs, calculations, share/import compatibility where relevant, touch targets and horizontal overflow. A passing automated check does not replace browser QA.
+
+## Main and release boundary
+
+- Commit focused, reviewed changes directly to `main` as the owner requested.
+- Do not create a PR or switch to a feature branch for this restoration.
+- A push to `main` may trigger GitHub Pages deployment. Check the matching workflow/deployment before claiming the public site updated successfully.
+- Do not modify or deploy private Arcana Next, change Railway data, or publish Fandom edits as part of Arcana Lite work.
