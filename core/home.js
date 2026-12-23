@@ -22,9 +22,9 @@ const liveTools = getItems('tools', s => s === 'live' || (showHidden && s === 'h
 const soonTools = getItems('tools', s => s === 'soon');
 const liveGuides = getItems('guides', s => s === 'live' || (showHidden && s === 'hidden'));
 
-// Tools: 1 featured spotlight on top, remaining live tools as thin wide rows below.
-const featuredTool = liveTools.find(e => e.featured) || liveTools[0] || null;
-const secondaryTools = featuredTool ? liveTools.filter(e => e !== featuredTool) : [];
+// Pathfinder and the Item Upgrade Calculator are equal actions sharing one destination.
+const upgradeTools = liveTools.filter(e => e.id === 'pathfinder' || e.id === 'upgrade-calculator');
+const secondaryTools = liveTools.filter(e => e.id !== 'pathfinder' && e.id !== 'upgrade-calculator');
 
 // Guides: 2 featured cards side-by-side on top, remaining live guides as thin wide rows below.
 const markedFeaturedGuides = liveGuides.filter(e => e.featured).slice(0, 2);
@@ -125,12 +125,28 @@ const soonBtn = soonTools.length
       `Coming soon (${soonTools.length})`)
   : null;
 
+function compactToolCard(e, tab) {
+  return h('a', {
+    class: 'ah-card',
+    href: entryUrl(e) + '?tab=' + tab,
+    style: e.accent ? `--tile:${e.accent}` : null,
+  },
+    h('div', { class: 'ah-card-top' },
+      h('div', { class: 'ah-card-ic' }, icon(e.icon || 'ui/compare')),
+      h('span', { class: 'ah-card-go', 'aria-hidden': 'true' }, icon('ui/chevron'))),
+    h('div', { class: 'ah-card-copy' },
+      h('h3', {}, e.title),
+      h('p', {}, e.blurb || '')),
+    h('div', { class: 'ah-card-meta' }, e.meta || SITE.season));
+}
+
 const toolsSection = h('section', { class: 'ah-sec', 'aria-labelledby': 'sec-tools' },
   h('div', { class: 'ah-sec-head' },
     h('h2', { id: 'sec-tools' }, 'Tools'),
     soonBtn),
-  featuredTool
-    ? featuredToolCard(featuredTool)
+  upgradeTools.length
+    ? h('div', { class: 'ah-grid' },
+        ...upgradeTools.map(e => compactToolCard(e, e.id === 'upgrade-calculator' ? 'calculator' : 'pathfinder')))
     : h('div', { class: 'ah-empty' }, 'No live tools yet.'),
   secondaryTools.length
     ? h('div', { class: 'ah-list' }, ...secondaryTools.map(thinRow))

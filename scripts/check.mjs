@@ -20,7 +20,7 @@ for (const e of ENTRIES) {
   const html = path.join(ROOT, e.path, 'index.html');
   if (!fs.existsSync(html)) { errors.push(`${e.id}: ${e.path}index.html not found`); continue; }
   const page = fs.readFileSync(html, 'utf8').match(/data-page="([^"]+)"/)?.[1];
-  if (page !== e.id) errors.push(`${e.id}: ${e.path}index.html has data-page="${page}"`);
+  if (page !== (e.pageId || e.id)) errors.push(`${e.id}: ${e.path}index.html has data-page="${page}"`);
 }
 if (errors.length) { console.error('✗ ' + errors.join('\n✗ ')); process.exit(1); }
 console.log(`✓ ${ENTRIES.length} registry entries OK`);
