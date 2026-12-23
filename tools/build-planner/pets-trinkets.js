@@ -184,7 +184,7 @@ export function renderPetTab(h, data, team, onChange) {
   return h("div", { class: "bp-extra-root" },
     h("div", { class: "bp-extra-summary" },
       h("strong", {}, "Season 3 Pet Team"),
-      h("span", {}, "4 slots · 5 mutation positions per pet · Nature mutations shown at Rank 1")),
+      h("span", {}, "4 slots · 5 mutation positions per pet · Codex mutation values shown at Rank 1")),
     h("div", { class: "bp-extra-rules" },
       `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature; the editor checks the four normal mutation slots.`),
     ...cards,
