@@ -34,12 +34,12 @@ Structured data extracted from the December 23, 2026 in-game Codex screenshots f
 Work has started on `feature/pet-trinket-planner` from the current `main` head. It is not merged or deployed.
 
 - Adds Pets and Trinkets as separate Build Planner tabs. Trinkets remain distinct from the 11 normal equipment slots.
-- Pet team state contains four slots, species, Nature, Instinct, an optional team rank for Elder/Runt's Luck checks, up to four normal mutations selected from the full Codex mutation pool, and a transferable Signature selection (the fifth mutation position). Nature changes mutation find frequency; it does not restrict which mutations can be selected.
+- Pet team state contains four slots, species, Nature, Instinct, an optional pet-rank input for Elder/Runt's Luck checks, up to four normal mutations selected from the full Codex mutation pool, and a transferable Signature selection (the fifth mutation position). Nature changes mutation find frequency; it does not restrict which mutations can be selected.
 - The editor checks duplicate Instincts, the two-pet mutation cap, element conditions for Lone Wolf / One Blood / Rainbow Pact, Purebred, Twin Soul, Specialist, and strict highest/lowest rank conditions when all four ranks are entered.
-- The editor exposes all 22 Codex-listed mutation options, showing each Rank-1 value and its source Nature. It does not extrapolate mutation rank scaling. Specialist is only fully confirmed when all four normal mutation slots match the pet's Nature because the Codex data does not classify a Signature by Nature.
+- The editor exposes all 22 Codex-listed mutation options on every pet, showing each Rank-1 value and its source Nature. It also shows live Kin/Rainbow counts. It does not extrapolate mutation rank scaling. Specialist is only fully confirmed when all four normal mutation slots match the pet's Nature because the Codex data does not classify a Signature by Nature; otherwise the check stays explicitly incomplete.
 - Trinket state contains three separate slots, Codex trinket selection, quality tier, and side-line selections. Slot 3 is marked as unlocking at ML 185. The editor records choices but does not calculate combat effects.
 - Pet and Trinket state are included in the existing optional `pets` and `equip` share sections, preserving the compact `#b2` format and partial-import behavior.
 - Ameba remains visibly marked as prior-planner data, not confirmed in the current Codex capture. Updraft's obscured percentage remains flagged for verification.
 - No account/login features or backend were added.
 
-The feature branch requires CI and phone-width browser review before it is considered ready. Do not merge or publish without owner approval.
+The feature branch requires CI passed on implementation commit `ea4bdd051722a89576fa53670b445eadd001cb40` (run [51324798357](https://github.com/fytchx/Arcana-lite/actions/runs/51324798357)); phone-width browser review is still required before it is considered ready. Do not merge or publish without owner approval.
