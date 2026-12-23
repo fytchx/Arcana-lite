@@ -3,7 +3,7 @@
 
 export function emptyPetTeam(data) {
   return { slots: Array.from({ length: data.basics.teamSize }, () => ({
-    petId: "", nature: data.natures[0]?.name || "", instinct: "", rank: "", mutations: [], signaturePetId: ""
+    petId: "", nature: "", instinct: "", rank: "", mutations: [], signaturePetId: ""
   })) };
 }
 
@@ -144,7 +144,7 @@ export function renderPetTab(h, data, team, onChange) {
   const warnings = petTeamWarnings(data, team);
   const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}${p.sourceVerified.startsWith("prior_") ? " · unverified" : ""}` }))];
   const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
-  const natureOptions = data.natures.map(n => ({ value: n.name, label: n.name }));
+  const natureOptions = [{ value: "", label: "Choose Nature…" }, ...data.natures.map(n => ({ value: n.name, label: n.name }))];
   const instinctOptions = [{ value: "", label: "No Instinct" }, ...data.instincts.map(x => ({ value: x.name, label: x.name }))];
   const signatureOptions = [{ value: "", label: "Use own Signature" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name}: ${p.signature.name}` }))];
   const cards = team.slots.map((slot, i) => {
