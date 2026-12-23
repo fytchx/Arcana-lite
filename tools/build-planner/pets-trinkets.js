@@ -16,13 +16,20 @@ export function sanitizePetTeam(data, raw) {
   const petIds = new Set(data.pets.map(p => p.id));
   const natures = new Set(data.natures.map(n => n.name));
   const instincts = new Set(data.instincts.map(x => x.name));
+  const mutationNames = new Set(data.natures.flatMap(n => n.rank1Mutations.map(m => m.name)));
   return {
     slots: empty.slots.map((base, i) => {
       const slot = raw.slots[i] || {};
       const petId = petIds.has(slot.petId) ? slot.petId : "";
       const nature = natures.has(slot.nature) ? slot.nature : base.nature;
-      const mutationNames = new Set(data.natures.find(n => n.name === nature)?.rank1Mutations.map(m => m.name) || []);
-      const mutations = [...new Set((Array.isArray(slot.mutations) ? slot.mutations : []).filter(x => mutationNames.has(x)))].slice(0, 4);
+      const rawMutations = Array.isArray(slot.mutations) ? slot.mutations : [];
+      const used = new Set();
+      const mutations = Array.from({ length: 4 }, (_, index) => {
+        const name = rawMutations[index];
+        if (!mutationNames.has(name) || used.has(name)) return "";
+        used.add(name);
+        return name;
+      });
       const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined ? "" : Math.max(0, Math.floor(Number(slot.rank) || 0));
       return {
         petId,
@@ -64,7 +71,7 @@ export function petTeamWarnings(data, team) {
   const uniqueElements = new Set(elements).size;
   const instincts = slots.map(s => s.instinct).filter(Boolean);
   const mutationCounts = {};
-  for (const s of slots) for (const m of s.mutations) mutationCounts[m] = (mutationCounts[m] || 0) + 1;
+  for (const s of slots) for (const m of s.mutations.filter(Boolean)) mutationCounts[m] = (mutationCounts[m] || 0) + 1;
   for (const [name, count] of Object.entries(mutationCounts)) {
     if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: selected on ${count} pets; team cap is ${data.basics.mutationCapPerTeam}.`);
   }
@@ -76,9 +83,10 @@ export function petTeamWarnings(data, team) {
     if (!s.petId || !s.instinct) return;
     const pet = data.pets.find(p => p.id === s.petId);
     const sameElement = elements.filter(e => e === pet.element).length;
-    const hasBond = s.mutations.some(name => {
-      const n = data.natures.find(x => x.name === s.nature);
-      return n?.rank1Mutations.some(m => m.name === name && (m.type === "kin" || m.type === "rainbow"));
+    const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
+    const hasBond = s.mutations.filter(Boolean).some(name => {
+      const mutation = allMutations.find(m => m.name === name);
+      return mutation?.type === "kin" || mutation?.type === "rainbow";
     });
     const ownSig = s.signaturePetId === s.petId;
     const rankValues = slots.map(x => x.rank).filter(x => x !== "");
@@ -89,7 +97,10 @@ export function petTeamWarnings(data, team) {
     if (s.instinct === "Rainbow Pact") active = pets.length === data.basics.teamSize && uniqueElements === data.basics.teamSize;
     if (s.instinct === "Purebred") active = !hasBond;
     if (s.instinct === "Twin Soul") active = ownSig;
-    if (s.instinct === "Specialist") active = s.mutations.length === 4;
+    if (s.instinct === "Specialist") {
+      const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
+      active = s.mutations.filter(Boolean).filter(name => allMutations.find(m => m.name === name)?.nature === s.nature).length === 4;
+    }
     if (s.instinct === "Elder" || s.instinct === "Runt's Luck") {
       if (rank === "" || rankValues.length !== data.basics.teamSize) active = null;
       else {
@@ -104,7 +115,7 @@ export function petTeamWarnings(data, team) {
 }
 
 export function hasPetTeamData(team) {
-  return Boolean(team?.slots?.some(s => s.petId || s.instinct || s.rank !== "" || s.mutations?.length || s.signaturePetId));
+  return Boolean(team?.slots?.some(s => s.petId || s.instinct || s.rank !== "" || s.mutations?.some(Boolean) || s.signaturePetId));
 }
 
 export function hasTrinketData(loadout) {
@@ -119,13 +130,12 @@ export function renderPetTab(h, data, team, onChange) {
   };
   const warnings = petTeamWarnings(data, team);
   const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}${p.sourceVerified.startsWith("prior_") ? " · unverified" : ""}` }))];
+  const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
   const natureOptions = data.natures.map(n => ({ value: n.name, label: n.name }));
   const instinctOptions = INSTINCTS.map(x => ({ value: x, label: x || "No Instinct" }));
   const signatureOptions = [{ value: "", label: "Use own Signature" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name}: ${p.signature.name}` }))];
   const cards = team.slots.map((slot, i) => {
     const pet = data.pets.find(p => p.id === slot.petId);
-    const nature = data.natures.find(n => n.name === slot.nature);
-    const mutations = nature?.rank1Mutations || [];
     const teamPets = team.slots.map(s => data.pets.find(p => p.id === s.petId)).filter(Boolean);
     const kinCount = pet ? teamPets.filter(p => p.element === pet.element).length : 0;
     const rainbowCount = new Set(teamPets.map(p => p.element)).size;
@@ -139,23 +149,29 @@ export function renderPetTab(h, data, team, onChange) {
           h("select", { value: slot.petId, onchange: e => update(i, { petId: e.target.value, signaturePetId: slot.signaturePetId || e.target.value }) },
             ...petOptions.map(o => h("option", { value: o.value, selected: o.value === slot.petId }, o.label)))),
         h("label", { class: "bp-extra-field" }, "Nature",
-          h("select", { value: slot.nature, onchange: e => update(i, { nature: e.target.value, mutations: [] }) },
+          h("select", { value: slot.nature, onchange: e => update(i, { nature: e.target.value }) },
             ...natureOptions.map(o => h("option", { value: o.value, selected: o.value === slot.nature }, o.label)))),
         h("label", { class: "bp-extra-field" }, "Instinct",
           h("select", { value: slot.instinct, onchange: e => update(i, { instinct: e.target.value }) },
             ...instinctOptions.map(o => h("option", { value: o.value, selected: o.value === slot.instinct }, o.label)))),
         h("label", { class: "bp-extra-field" }, "Team rank (for rank Instincts)",
           h("input", { type: "number", min: 0, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(0, Math.floor(Number(e.target.value) || 0)) }) }))),
-      h("div", { class: "bp-extra-subhead" }, "Mutations · up to 4 normal + 1 Signature"),
-      h("div", { class: "bp-mutation-grid" }, ...mutations.map(m => {
-        const checked = slot.mutations.includes(m.name);
-        return h("label", { class: "bp-mutation-option" },
-          h("input", { type: "checkbox", checked, onchange: e => {
-            const next = e.target.checked ? [...slot.mutations, m.name].slice(0, 4) : slot.mutations.filter(x => x !== m.name);
+      h("div", { class: "bp-extra-subhead" }, "Normal mutations · choose up to 4"),
+      h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: 4 }, (_, mutationIndex) => {
+        const selected = slot.mutations[mutationIndex] || "";
+        const usedElsewhere = new Set(slot.mutations.filter((name, index) => name && index !== mutationIndex));
+        return h("label", { class: "bp-extra-field" }, `Mutation ${mutationIndex + 1}`,
+          h("select", { value: selected, onchange: e => {
+            const next = [...slot.mutations];
+            next[mutationIndex] = e.target.value;
             update(i, { mutations: next });
-          }}),
-          h("span", {}, `${m.name} · +${m.valuePct}%`),
-          h("small", {}, m.type === "standard" ? "Standard" : m.type === "kin" ? `Kin · ${kinCount || "—"} matching` : `Rainbow · ${rainbowCount} elements`));
+          }},
+            h("option", { value: "" }, "No mutation"),
+            ...allMutations.map(m => h("option", {
+              value: m.name,
+              selected: selected === m.name,
+              disabled: usedElsewhere.has(m.name)
+            }, `${m.name} · +${m.valuePct}% · ${m.nature}`))));
       })),
       h("label", { class: "bp-extra-field" }, "Signature (transferable)",
         h("select", { value: slot.signaturePetId || slot.petId, onchange: e => update(i, { signaturePetId: e.target.value }) },
@@ -170,7 +186,7 @@ export function renderPetTab(h, data, team, onChange) {
       h("strong", {}, "Season 3 Pet Team"),
       h("span", {}, "4 slots · 5 mutation positions per pet · Nature mutations shown at Rank 1")),
     h("div", { class: "bp-extra-rules" },
-      `Nature mutations appear twice as often for matching Nature. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist is checked only when four Nature mutations are selected.`),
+      `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature; the editor checks the four normal mutation slots.`),
     ...cards,
     warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
 }
