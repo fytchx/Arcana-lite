@@ -22,11 +22,11 @@ export function bytesToB64Url(bytes) {
   const b64 = typeof btoa === 'function'
     ? btoa(bin)
     : Buffer.from(bytes).toString('base64');
-  return b64.replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export function b64UrlToBytes(str) {
-  if (typeof str !== 'string' || !/^[A-Za-z0-9\\-_]+$/.test(str)) {
+  if (typeof str !== 'string' || !/^[A-Za-z0-9\-_]+$/.test(str)) {
     throw new Error('Invalid Base64URL share code. Check that the entire code was copied.');
   }
 
