@@ -201,7 +201,8 @@ export function renderTrinketTab(h, data, loadout, onChange) {
         h("strong", {}, trinket.name),
         h("span", {}, trinket.effect),
         h("span", {}, `${trinket.worksInBoss ? "Works in Boss" : "Does not work in Boss"} · ${trinket.chosenOnly ? "Chosen-only" : "Not marked chosen-only"}`),
-        h("span", {}, trinket.family + " · " + trinket.focus)) : null,
+        h("span", {}, trinket.family + " · " + trinket.focus),
+        trinket.verifyValue ? h("span", { class: "bp-extra-warning" }, `Verify value: ${trinket.verifyValue}`) : null) : null,
       h("div", { class: "bp-extra-subhead" }, `Arcforged side lines · choose up to ${quality.sideLines}`),
       ...Array.from({ length: quality.sideLines }, (_, n) => h("label", { class: "bp-extra-field" }, `Side line ${n + 1}`,
         h("select", { value: selectedLines[n] || "", onchange: e => {
