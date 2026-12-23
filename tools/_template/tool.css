@@ -1,0 +1,5 @@
+/* Styles for this tool only. Loaded after core/arcana.css, so anything here wins.
+   Override any design token for just this page, e.g.:
+     :root { --accent: #36C2D4; --maxw: 960px; }
+   (or set `accent` on the entry in registry.js, which also tints its Home tile).
+   Use your own class prefix (e.g. .tpl-*) for custom elements. */

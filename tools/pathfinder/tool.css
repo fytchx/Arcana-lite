@@ -1,0 +1,472 @@
+/* Pathfinder + Upgrade Costs — unified tool styles (prefix: .pf-) */
+:root {
+  --maxw: 980px;
+}
+
+.pf-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pf-tabs {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.pf-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #9aa4b2);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pf-tab:hover {
+  color: var(--text, #eef2f7);
+}
+
+.pf-tab.is-active {
+  background: var(--accent, #36c2d4);
+  color: #0b1118;
+}
+
+.pf-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pf-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pf-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pf-btn-accent {
+  border-color: rgba(54, 194, 212, 0.45);
+  background: rgba(54, 194, 212, 0.14);
+  color: #8eeeff;
+}
+
+.pf-btn-sm {
+  font-size: 0.78rem;
+  padding: 5px 9px;
+  border-radius: 7px;
+}
+
+.pf-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pf-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pf-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .pf-grid-2,
+  .pf-grid-3,
+  .pf-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pf-field label,
+.pf-field > span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted, #9aa4b2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pf-select,
+.pf-input,
+.pf-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text, #eef2f7);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.pf-textarea {
+  min-height: 110px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+}
+
+.pf-slot-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pf-slot-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pf-slot-pill.is-active {
+  border-color: var(--accent, #36c2d4);
+  background: rgba(54, 194, 212, 0.18);
+  color: #ffffff;
+}
+
+.pf-slot-pill small {
+  color: var(--muted, #9aa4b2);
+  font-size: 0.72rem;
+}
+
+.pf-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 0.86rem;
+}
+
+.pf-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pf-check input {
+  accent-color: var(--accent, #36c2d4);
+  width: 15px;
+  height: 15px;
+}
+
+.pf-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pf-kpi {
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+
+.pf-kpi-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #9aa4b2);
+}
+
+.pf-kpi-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.pf-kpi-sub {
+  font-size: 0.74rem;
+  color: var(--muted, #9aa4b2);
+  margin-top: 2px;
+}
+
+.pf-mat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 8px;
+}
+
+.pf-mat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pf-mat-card:hover {
+  border-color: rgba(54, 194, 212, 0.45);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.pf-mat-card.is-done {
+  opacity: 0.62;
+  border-color: rgba(74, 222, 128, 0.28);
+}
+
+.pf-mat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pf-mat-name {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.pf-mat-qty {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.pf-mat-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--muted, #9aa4b2);
+  gap: 6px;
+}
+
+.pf-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pf-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent, #36c2d4);
+}
+
+.pf-bar.is-done > i {
+  background: #4ade80;
+}
+
+.pf-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted, #b5c0cf);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pf-badge-warn {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.pf-badge-ok {
+  background: rgba(74, 222, 128, 0.16);
+  color: #86efac;
+}
+
+.pf-badge-accent {
+  background: rgba(54, 194, 212, 0.16);
+  color: #7ee9f8;
+}
+
+.pf-biome-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.pf-biome-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pf-biome-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pf-monster-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.85rem;
+}
+
+.pf-chip {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 0.76rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pf-chip:hover {
+  border-color: var(--accent, #36c2d4);
+}
+
+.pf-section-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-muted {
+  color: var(--muted, #9aa4b2);
+  font-size: 0.84rem;
+}
+
+.pf-owned-input {
+  width: 72px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text, #eef2f7);
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-step-table-wrap {
+  overflow-x: auto;
+}
+
+.pf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.pf-table th,
+.pf-table td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  vertical-align: top;
+}
+
+.pf-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #9aa4b2);
+}
+
+.pf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 14, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 90;
+}
+
+.pf-modal {
+  width: min(640px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #121822;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+.pf-status-msg {
+  font-size: 0.82rem;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(54, 194, 212, 0.12);
+  color: #9ff0ff;
+}
+
+.pf-status-msg.is-err {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fecaca;
+}

@@ -1,0 +1,54 @@
+/* ============================================================
+   Arcana design tokens — the ONE place the whole site's look lives.
+   Change a value here and every page follows.
+   A page can override any of these for itself (see a tool's tool.css),
+   and the registry's `accent` field tints a single page automatically.
+   ============================================================ */
+:root {
+  /* Surfaces */
+  --bg: #0C0A14;            /* page background */
+  --bg-glow: #2A0F45;       /* purple haze at the top of every page */
+  --card: #17131F;          /* cards, panels */
+  --card-2: #1F1A2B;        /* raised elements inside cards (inputs, chips) */
+  --line: #2C2540;          /* hairline borders */
+
+  /* Brand */
+  --accent: #B026FF;        /* buttons, highlights (the "Sign in" purple) */
+  --accent-ink: #CF8BFF;    /* accent-colored text that must read on --card */
+  --on-accent: #FFFFFF;     /* text sitting on an --accent fill */
+
+  /* Text */
+  --text: #EEEAF6;
+  --muted: #A49CB8;
+  --faint: #6E6684;
+
+  /* Status */
+  --good: #5FD68A;
+  --warn: #FFC163;
+  --bad: #FF7A7A;
+  --info: #7FB2FF;
+
+  /* IdleArc class colors */
+  --c-warrior: #F04445;
+  --c-archer: #48A950;
+  --c-mage: #B32ACD;
+  --c-rogue: #7A46D5;
+  --c-druid: #D4A057;
+
+  /* Shape */
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 22px;
+  --gap: 14px;
+  --pad: 16px;
+  --maxw: 760px;            /* reading/content width */
+
+  /* Type */
+  --font-h: 'Exo 2', system-ui, sans-serif;     /* headings, card titles */
+  --font-b: 'Rajdhani', system-ui, sans-serif;  /* body */
+  --font-num: 'Exo 2', system-ui, sans-serif;   /* big numbers in results */
+  --wordmark-spacing: .42em;
+
+  /* Effects */
+  --glow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 40px -12px color-mix(in srgb, var(--accent) 55%, transparent);
+}

@@ -1,0 +1,334 @@
+/* Extends ../../core/arcana.css tokens — matches main Arcana Lite look 100% */
+:root {
+  --accent: var(--c-mage);
+  --accent-ink: #E39AF5;
+}
+
+.m-gate {
+  min-height: calc(100vh - 60px);
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+}
+
+.m-gate-card {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+}
+
+.m-gate-card .a-input {
+  font-family: var(--font-b);
+  font-size: 16px;
+  min-height: 44px;
+}
+
+.m-gate-stay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.m-gate-err {
+  color: var(--bad);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Sticky 40px Notes Bar tucked neatly under sticky Arcana header */
+.m-notes-shell {
+  position: sticky;
+  top: 50px;
+  z-index: 15;
+  background: color-mix(in srgb, var(--bg) 94%, var(--card));
+  border-bottom: 1px solid var(--line);
+}
+
+.m-notes-bar {
+  height: 40px;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.m-nb {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.m-nb:hover { border-color: var(--accent); }
+.m-toggle { margin-right: auto; }
+.m-lock { color: var(--muted); }
+
+.m-author {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.m-pill {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 9px;
+  font-family: var(--font-h);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.m-pill.active {
+  background: color-mix(in srgb, var(--accent) 28%, var(--card-2));
+  color: var(--text);
+}
+
+.m-notes-drawer {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 10px var(--pad) 12px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  max-height: 62vh;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.m-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.m-chip {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.m-chip.active {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 18%, var(--card));
+}
+
+.m-note-form { display: grid; gap: 6px; }
+.m-input-wrap { position: relative; }
+.m-note-form textarea {
+  width: 100%;
+  resize: vertical;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  padding: 8px 10px;
+  font-family: var(--font-b);
+  font-size: 15px;
+}
+
+.m-tag-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  z-index: 30;
+  background: var(--card-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  display: grid;
+  overflow: hidden;
+}
+
+.m-tag-opt {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.m-tag-opt:last-child { border-bottom: 0; }
+.m-tag-opt:hover { background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+
+.m-note-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.m-sm-btn { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.m-notes-list { display: grid; gap: 6px; }
+
+.m-note-card {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  display: grid;
+  gap: 3px;
+}
+.m-note-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.m-note-author { font-weight: 700; color: var(--accent-ink); }
+.m-note-body { font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
+.m-tag-link { color: var(--good); font-weight: 700; cursor: pointer; }
+.m-note-del { border: 0; background: transparent; color: var(--faint); font-size: 11.5px; cursor: pointer; }
+.m-note-del:hover { color: var(--bad); }
+
+/* Main Playbook Layout */
+.m-main { display: grid; gap: 14px; }
+.m-toc { padding: 12px 16px; }
+.m-toc ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 4px 14px;
+}
+.m-toc a { color: var(--accent-ink); font-weight: 600; font-size: 15px; }
+
+.m-sections { display: grid; gap: 14px; }
+.m-section {
+  scroll-margin-top: 98px;
+  transition: border-color 0.2s;
+}
+.m-section.flash { border-color: var(--good); }
+.m-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.m-sec-head h2 { margin: 0; font-size: 19px; }
+.m-sec-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--faint);
+}
+.m-section ul, .m-section ol { margin: 4px 0; padding-left: 20px; }
+.m-section li { margin: 4px 0; line-height: 1.45; }
+.m-section code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--accent-ink);
+}
+.m-muted { color: var(--muted); font-size: 15px; }
+
+/* Mock Skill Tree Grid */
+.m-trees-grid {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 680px) {
+  .m-trees-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.m-tree {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-2);
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.m-tree-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-h);
+  font-weight: 700;
+  font-size: 15px;
+}
+.m-skill {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  padding: 6px 8px;
+  opacity: 0.55;
+  display: grid;
+  gap: 2px;
+}
+.m-skill.active {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+.m-skill.ult.active {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, var(--card));
+}
+.m-skill-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-h);
+  font-size: 13px;
+  font-weight: 700;
+}
+.m-rank {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.m-skill.active .m-rank { color: var(--accent-ink); }
+.m-skill.ult.active .m-rank { color: var(--warn); }
+.m-skill-desc { font-size: 12px; color: var(--muted); line-height: 1.28; }
+
+/* Same-DPS Calculator */
+.m-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (min-width: 600px) {
+  .m-calc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.m-num { min-height: 40px; padding: 6px 10px; font-size: 15px; }
+.m-calc-out {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .m-calc-out { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.m-eq-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card-2);
+  padding: 9px 10px;
+}
+.m-eq-card small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.m-eq-card strong { font-family: var(--font-num); font-size: 20px; font-weight: 800; color: var(--accent-ink); }

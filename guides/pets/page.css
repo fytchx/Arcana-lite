@@ -1,0 +1,9 @@
+/* Styles for the Season 3 Pets Guide only. Loaded after core/arcana.css. */
+.a-table td,
+.a-table th {
+  white-space: nowrap;
+}
+.a-table td:last-child,
+.a-table th:last-child {
+  white-space: normal;
+}
