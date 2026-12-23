@@ -28,7 +28,7 @@ export function sanitizePetTeam(data, raw) {
         return name;
       });
       const rankValue = Number(slot.rank);
-      const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined || !Number.isFinite(rankValue) || rankValue < 1 ? "" : Math.floor(rankValue);
+      const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined || !Number.isFinite(rankValue) || rankValue < 0 ? "" : Math.floor(rankValue);
       return {
         petId,
         nature,
@@ -168,8 +168,8 @@ export function renderPetTab(h, data, team, onChange) {
         h("label", { class: "bp-extra-field" }, "Instinct",
           h("select", { value: slot.instinct, onchange: e => update(i, { instinct: e.target.value }) },
             ...instinctOptions.map(o => h("option", { value: o.value, selected: o.value === slot.instinct }, o.label)))),
-        h("label", { class: "bp-extra-field" }, "Pet rank (for rank Instincts)",
-          h("input", { type: "number", min: 1, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(1, Math.floor(Number(e.target.value) || 1)) }) }))),
+        h("label", { class: "bp-extra-field" }, "Pet rank (enter observed rank)",
+          h("input", { type: "number", min: 0, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(0, Math.floor(Number(e.target.value) || 0)) }) }))),
       h("div", { class: "bp-extra-subhead" }, "Normal mutations · choose up to 4"),
       h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: 4 }, (_, mutationIndex) => {
         const selected = slot.mutations[mutationIndex] || "";
