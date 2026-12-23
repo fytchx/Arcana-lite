@@ -35,6 +35,7 @@ This is the working product and implementation plan for the next Arcana Lite too
 - Make every workflow understandable on a phone without requiring landscape orientation.
 - Preserve Arcana Lite's current visual identity and lightweight static hosting.
 - Reuse existing data, artwork, shell components and working calculation logic where appropriate, after auditing their provenance and compatibility.
+- Keep all IdleArc game values and reference catalogs outside application code. Tools should consume versioned data files through generic loaders/engines; adding a game-data update should not require editing UI or calculation logic.
 
 ### Non-goals
 
@@ -221,9 +222,9 @@ Keep the Season 2 material schedule intact as the confirmed baseline. Season 3 o
 
 ### 3.7 External endpoint/configuration source integration
 
-The owner has a separate endpoint/configuration capture toolchain available for collecting IdleArc endpoints and config data (including the AetherLens / `aetherlens-vault` workstream). Use it as a source and update aid, not as a runtime dependency of Arcana Lite.
+The owner has a separate endpoint/configuration capture toolchain available for collecting IdleArc endpoints and config data. Consult its endpoint definitions and config schemas, and use the AetherLens / Mage Observer collector and `aetherlens-vault` capture archive where appropriate. Use these as source and update aids, not runtime dependencies of Arcana Lite.
 
-Arcana Lite remains a static GitHub Pages application. The intended flow is: capture endpoint/config data externally → review and normalize the relevant response → export a sanitized, versioned static JSON dataset into Arcana Lite → validate it → commit it on a feature branch. Do not make public browsers call authenticated game endpoints or the capture vault, and do not place tokens, credentials, account identifiers or private player captures in the public repository. The exact export/import contract and automation can be designed during the data-pipeline phase after inspecting the endpoint/config tool's current schema.
+Arcana Lite remains a static GitHub Pages application. The intended flow is: capture endpoint/config data externally → review and normalize the relevant response → export a sanitized, versioned static JSON dataset into Arcana Lite → validate it → commit it on a feature branch. Do not make public browsers call authenticated game endpoints or the capture vault, and do not place tokens, credentials, account identifiers or private player captures in the public repository. The exact export/import contract and automation can be designed during the data-pipeline phase after inspecting the current endpoint definitions, config schema and vault export format. The import step should map source fields to stable Arcana dataset IDs and retain provenance.
 
 ## 4. Build Planner expansion
 
