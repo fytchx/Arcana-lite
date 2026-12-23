@@ -54,6 +54,19 @@ test('Pet team warnings enforce duplicate Instincts and mutation cap', () => {
   assert.ok(warnings.some(x => x.includes('each Instinct counts once')));
 });
 
+test('Transferred duplicate Signatures count toward the two-pet mutation cap', () => {
+  const team = emptyPetTeam(petsData);
+  for (let i = 0; i < 3; i++) {
+    team.slots[i] = {
+      petId: ['crow', 'piglet', 'batella'][i], nature: 'Fierce', instinct: '',
+      rank: '', mutations: [], signaturePetId: 'crow'
+    };
+  }
+  const signatureName = petsData.pets.find(p => p.id === 'crow').signature.name;
+  const warnings = petTeamWarnings(petsData, team);
+  assert.ok(warnings.some(x => x.includes(signatureName) && x.includes('team cap')));
+});
+
 test('Trinket loadout has three separate slots and validates trinkets, quality, and side-line limits', () => {
   const empty = emptyTrinketLoadout();
   assert.equal(empty.slots.length, 3);
