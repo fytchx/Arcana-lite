@@ -1,0 +1,92 @@
+{
+  "_meta": {
+    "trust": "verified",
+    "realm": "seasonal",
+    "season": 3,
+    "captured": "2026-12-23",
+    "source": "Live Season 3 play session (sanitized; personal identifiers and request bodies omitted)",
+    "notes": "Verified response values only. Request parameter shapes and awaken > 0 costs remain open to verify."
+  },
+  "attackDamagePipeline": {
+    "stages": [
+      "base = weapon + jewelryFlat + starFlat",
+      "stageA = base * (1 + additivePctSum / 100)",
+      "final = stageA * multiplicativeProduct + postBaseFlat"
+    ],
+    "observedExample": {
+      "baseMin": 687,
+      "baseMax": 974,
+      "additivePctSum": 249.59,
+      "additiveMultiplier": 3.4959,
+      "stageAMin": 2402,
+      "stageAMax": 3405,
+      "multiplicativeProduct": 13.2875,
+      "postBaseFlat": {
+        "runeFlat": 71,
+        "guildFlat": 152
+      },
+      "finalMin": 34880,
+      "finalMax": 48203
+    }
+  },
+  "forgeSnapshot": {
+    "forgeSetTier": 4,
+    "forgeSetTierPeak": 4,
+    "tracks": [
+      { "track": "weapon_1", "level": 7, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0.9, "freePicks": 0, "upgradeLevelGold": 511, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 6.26, "to": 6.6 } },
+      { "track": "shield", "level": 5, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 1, "upgradeLevelGold": 411, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": null },
+      { "track": "torch", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 4.73, "to": 5 } },
+      { "track": "helmet", "level": 15, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 911, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 3.18, "to": 3.3 } },
+      { "track": "chest_armor", "level": 0, "maxLevel": 24, "tier": 5, "tierName": "Legendary", "pity": 0, "freePicks": 0, "upgradeLevelGold": 363, "upgradeTierGold": 6563, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 4.49, "to": 4.7 } },
+      { "track": "boots", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 1, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 11.64, "to": 12.2 } },
+      { "track": "gloves", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 3.27, "to": 3.4 } },
+      { "track": "belt", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 7.06, "to": 7.4 } },
+      { "track": "amulet", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 5.81, "to": 6.1 } },
+      { "track": "ring_1", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 5, "to": 5.3 } },
+      { "track": "ring_2", "level": 0, "maxLevel": 19, "tier": 4, "tierName": "Epic", "pity": 0, "freePicks": 0, "upgradeLevelGold": 161, "upgradeTierGold": 3125, "upgradeAwakenGold": 0, "dropEnhNext": { "from": 5.22, "to": 5.5 } }
+    ]
+  },
+  "craftingRules": {
+    "reforgeItemsConsumed": 3,
+    "affixLockConsumedByRerollAll": true,
+    "changeAffixConsumesLocks": false,
+    "retypeDropBonusPreservesValue": true,
+    "fillEmptySlotFlow": ["fill-empty-slot", "reroll-options (optional)", "select-affix"]
+  },
+  "gemsObservedCosts": {
+    "singleFuseGold": 500,
+    "bulkFuseGoldPerFuse": 500,
+    "socketUnlockGoldObserved": 27627
+  },
+  "guildBossConfig": {
+    "fightDurationSec": 30,
+    "retryEnabled": true,
+    "retryCostArcstone": 15,
+    "poolArcstoneRewards": {
+      "1": 250,
+      "2": 200,
+      "3": 150,
+      "participant": 100
+    }
+  },
+  "winterFestival2026": {
+    "christmasShelf": { "opensAt": "2026-12-23T00:00:00Z", "closesAt": "2027-01-06T00:00:00Z" },
+    "newYearShelf": { "opensAt": "2026-12-30T00:00:00Z", "closesAt": "2027-01-06T00:00:00Z" },
+    "shopArcstonePrices": {
+      "bundle": { "price": 10000, "value": 16800, "forSale": true },
+      "fireworks": { "price": 1200, "forSale": false },
+      "northernLights": { "listAt": 20000, "forSale": false }
+    }
+  },
+  "apiQuirks": {
+    "errorCodeContainsSuccessStrings": true,
+    "forgeAwakenCostsGetStatus": 405,
+    "unauthenticated401Endpoints": [
+      "/api/materials",
+      "/api/convergence",
+      "/api/trinkets",
+      "/api/talismans",
+      "/api/profile"
+    ]
+  }
+}
