@@ -99,7 +99,8 @@ export function petTeamWarnings(data, team) {
     if (s.instinct === "Twin Soul") active = ownSig;
     if (s.instinct === "Specialist") {
       const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
-      active = s.mutations.filter(Boolean).filter(name => allMutations.find(m => m.name === name)?.nature === s.nature).length === 4;
+      const matchingNormal = s.mutations.filter(Boolean).filter(name => allMutations.find(m => m.name === name)?.nature === s.nature).length;
+      active = matchingNormal === 4 ? true : null;
     }
     if (s.instinct === "Elder" || s.instinct === "Runt's Luck") {
       if (rank === "" || rankValues.length !== data.basics.teamSize) active = null;
@@ -110,6 +111,7 @@ export function petTeamWarnings(data, team) {
     }
     if (active === false) warnings.push(`Slot ${i + 1}: ${s.instinct} condition is not met.`);
     if (active === null && (s.instinct === "Elder" || s.instinct === "Runt's Luck")) warnings.push(`Slot ${i + 1}: enter all four team ranks to check ${s.instinct}.`);
+    if (active === null && s.instinct === "Specialist") warnings.push(`Slot ${i + 1}: Specialist cannot be fully checked because the Codex data does not classify a Signature by Nature.`);
   });
   return warnings;
 }
@@ -186,7 +188,7 @@ export function renderPetTab(h, data, team, onChange) {
       h("strong", {}, "Season 3 Pet Team"),
       h("span", {}, "4 slots · 5 mutation positions per pet · Codex mutation values shown at Rank 1")),
     h("div", { class: "bp-extra-rules" },
-      `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature; the editor checks the four normal mutation slots.`),
+      `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature. The editor checks the four normal slots; the Codex does not classify Signature Nature, so some cases remain unverified.`),
     ...cards,
     warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
 }
