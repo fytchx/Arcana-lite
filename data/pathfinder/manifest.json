@@ -93,7 +93,7 @@
   "evidence": {
     "baseMaterialCosts": "Owner-confirmed; values preserved exactly from the existing recipe dataset.",
     "recipeSuccessChance": "Preserved from each recipe's existing fail field.",
-    "pityAttempts": "Not present in the current dataset; not modeled.",
+    "pityAttempts": "The owner-confirmed schedule increases with rarity and rank, but exact per-recipe threshold values are not present in this exported recipe snapshot; not modeled.",
     "failureRefund": "No verified recipe-specific refund model is present; no refund assumption is applied.",
     "beyondA30": "Unverified and excluded."
   },

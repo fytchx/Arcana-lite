@@ -10,7 +10,7 @@ const { body } = mountPage();
 const params = new URLSearchParams(location.search);
 let activeTab = params.get("tab") === "calculator" ? "calculator" : "pathfinder";
 let data = null;
-const pathfinder = { tier: 1, rank: 1, awakened: false, awakeningRank: 1 };
+const pathfinder = { tier: 1, rank: 1, awakened: true, awakeningRank: 1 };
 const calculator = { startTier: 1, startRank: 0, targetTier: 4, targetRank: 0, quantity: 1 };
 const number = value => Math.round(Number(value) || 0).toLocaleString("en-US");
 const percent = value => value === null ? "Chance unavailable" : (Math.round(value * 10) / 10).toLocaleString("en-US") + "% success";
@@ -68,21 +68,32 @@ function materialGroups(entries) {
 function renderPathfinder() {
   const tier = pathfinder.awakened ? 6 : pathfinder.tier;
   const tierOptions = getTierOptions(data.recipes).map(item => ({ value: item.id, label: "T" + item.id + " · " + item.name }));
-  const awakeningRanks = getAwakeningRankOptions(data.recipes);
+  const awakeningOptions = getAwakeningRankOptions(data.recipes).map(value => ({ value, label: "A" + value }));
+  const selectorValue = pathfinder.awakened ? pathfinder.awakeningRank : pathfinder.tier;
+  const selectorOptions = pathfinder.awakened ? awakeningOptions : tierOptions;
+  const selectorLabel = pathfinder.awakened ? "Awakening" : "Rarity";
   const maxRank = pathfinder.awakened ? getAwakeningMaxLevel(data.recipes, pathfinder.awakeningRank) : getTierMaxRank(data.recipes, tier);
   pathfinder.rank = Math.max(0, Math.min(maxRank, pathfinder.rank));
   const controls = h("section", { class: "up-panel" },
     h("div", { class: "up-panel-title" }, "Select progression"),
     h("div", { class: "up-controls" },
-      selectField("Rarity", tier, tierOptions, value => { pathfinder.tier = value; pathfinder.rank = Math.min(pathfinder.rank, getTierMaxRank(data.recipes, value)); render(); }, pathfinder.awakened),
+      selectField(selectorLabel, selectorValue, selectorOptions, value => {
+        if (pathfinder.awakened) {
+          pathfinder.awakeningRank = value;
+          pathfinder.rank = Math.min(pathfinder.rank, getAwakeningMaxLevel(data.recipes, value));
+        } else {
+          pathfinder.tier = value;
+          pathfinder.rank = Math.min(pathfinder.rank, getTierMaxRank(data.recipes, value));
+        }
+        render();
+      }),
       selectField("Rank", pathfinder.rank, rankOptions(maxRank), value => { pathfinder.rank = value; render(); })
     ),
     h("div", { class: "up-toggle-row" },
       h("label", { class: "up-check" },
-        h("input", { type: "checkbox", checked: pathfinder.awakened, onchange: event => { pathfinder.awakened = event.target.checked; if (pathfinder.awakened) pathfinder.tier = 6; pathfinder.rank = 0; render(); } }),
+        h("input", { type: "checkbox", checked: pathfinder.awakened, onchange: event => { pathfinder.awakened = event.target.checked; pathfinder.rank = 1; render(); } }),
         "Awakened"
-      ),
-      pathfinder.awakened ? selectField("Awakening", pathfinder.awakeningRank, awakeningRanks.map(value => ({ value, label: "A" + value })), value => { pathfinder.awakeningRank = value; pathfinder.rank = Math.min(pathfinder.rank, getAwakeningMaxLevel(data.recipes, value)); render(); }) : null
+      )
     ),
     h("label", { class: "up-slider-field" },
       h("span", { class: "up-rank-value" }, "Rank +" + pathfinder.rank),
