@@ -7,72 +7,76 @@ export const SITE = {
   tagline: 'A companion for IdleArc',
   season: 'Season 3',
   launchUtc: '2026-12-18T20:00:00Z', // 12:00 PM PST / 20:00 UTC
-  intro: 'Tools and guides for IdleArc, made by players for players.',
+  intro: 'Focused tools and guides for IdleArc Season 3.',
   footer: 'Unofficial fan project. Not affiliated with IdleArc.',
 };
 
 export const CATEGORIES = [
-  { id: 'tools',  title: 'Tools',  blurb: 'Calculators and planners',          icon: 'ui/calculator', open: true },
-  { id: 'guides', title: 'Guides', blurb: 'How to play and progress',          icon: 'ui/book', open: true },
-  { id: 'info',   title: 'Info',   blurb: 'Reference, data and game systems',  icon: 'ui/info', headerOnly: true },
+  { id: 'tools',  title: 'Tools',  blurb: 'Calculators and planners',         icon: 'ui/calculator', open: true },
+  { id: 'guides', title: 'Guides', blurb: 'How to play and progress',         icon: 'ui/book', open: true },
+  { id: 'info',   title: 'Info',   blurb: 'About Arcana and Season 3 status', icon: 'ui/info', headerOnly: true },
 ];
 
 export const ENTRIES = [
   // ---------- Tools ----------
   {
-    id: 'ml-xp', category: 'tools', status: 'live',
-    title: 'Monster Level XP', blurb: 'XP, kills and time between two Monster Levels',
-    path: 'tools/ml-xp/', icon: 'stats/stat-exp-gain', badges: ['Estimated'], updated: '2026-12-05',
+    id: 'pathfinder', category: 'tools', status: 'live', featured: true,
+    title: 'Pathfinder', blurb: 'All-in-one upgrade costs, pity math, shortfall tracker & biome farming route',
+    meta: 'Season 3 · Verified tool',
+    path: 'tools/pathfinder/', icon: 'ui/compare', badges: ['Season 3'], updated: '2026-12-22',
   },
   {
     id: 'build-planner', category: 'tools', status: 'live',
-    title: 'Build Planner', blurb: 'Share Class Skills and Star Map builds with import & export',
+    title: 'Build Planner', blurb: 'Class Skills and Star Map planner with share, import & export',
+    meta: 'Skill tree · Star Map',
     path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-20',
   },
   {
-    id: 'pet-planner', category: 'tools', status: 'live',
-    title: 'Pet Calculator', blurb: 'Essence costs, 95% refunds, team caps & Instinct checker',
-    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Estimated'], updated: '2026-12-20',
+    id: 'ml-xp', category: 'tools', status: 'soon',
+    title: 'Monster Level XP', blurb: 'XP, kills, and time estimates between Monster Levels',
+    path: 'tools/ml-xp/', icon: 'stats/stat-exp-gain', badges: ['Researching'], updated: '2026-12-05',
   },
   {
-    id: 'pathfinder', category: 'tools', status: 'live',
-    title: 'Pathfinder', blurb: 'All-in-one upgrade costs, pity math, shortfall tracker & biome farming route',
-    path: 'tools/pathfinder/', icon: 'ui/compare', badges: ['Season 3', 'New'], updated: '2026-12-22',
+    id: 'pet-planner', category: 'tools', status: 'soon',
+    title: 'Pet Calculator', blurb: 'Essence costs, refunds, team caps, and Instinct checker',
+    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Researching'], updated: '2026-12-20',
   },
 
   // ---------- Info ----------
   {
     id: 'data-sources', category: 'info', status: 'live',
-    title: 'Data & accuracy', blurb: 'Which game version each tool uses and how much to trust it',
-    path: 'info/data-sources/', icon: 'ui/shield', updated: '2026-12-18',
+    title: 'About Arcana', blurb: 'What is live for Season 3, what is being researched, and how to help',
+    path: 'info/data-sources/', icon: 'ui/info', updated: '2026-12-22',
   },
   {
-    id: 'season-3-reference', category: 'info', status: 'live',
+    id: 'season-3-reference', category: 'info', status: 'hidden',
     title: 'Season 3 Quick Reference', blurb: 'Packs, Star Map, Pet Evolutions, Trinkets, Guild Hall and balance changes',
     path: 'info/season-3-reference/', icon: 'ui/layers', badges: ['Snapshot'], updated: '2026-12-18',
   },
 
   // ---------- Guides ----------
   {
-    id: 'starting-a-new-season', category: 'guides', status: 'hidden',
-    title: 'Starting Season 3', blurb: 'Choose a build, understand packs and Star Map, protect your resources',
-    path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-20',
+    id: 'season-3', category: 'guides', status: 'live', featured: true,
+    title: 'Season 3 Guide', blurb: 'The essentials for starting, scaling, and surviving Season 3',
+    meta: 'Season 3 · Expanding',
+    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3'], updated: '2026-12-21',
   },
   {
-    id: 'pets', category: 'guides', status: 'live',
+    id: 'pets', category: 'guides', status: 'live', featured: true,
     title: 'Season 3 Pets Guide', blurb: 'All 29 pets, Signatures, Natures, Instincts, team caps & Star Map math',
+    meta: 'Season 3 · Pets reference',
     path: 'guides/pets/', icon: 'features/feature-pet-lab', badges: ['Season 3'], updated: '2026-12-20',
   },
   {
     id: 'mage-s3', category: 'guides', status: 'live',
-    title: 'S3 Mage Playbook', blurb: 'Mock skill trees, DPS equivalence math, pack scaling & collab notes',
-    path: 'private/mage-s3/', icon: 'ui/lock', accent: '#B32ACD', badges: ['Private'], updated: '2026-12-18',
+    title: 'S3 Mage Playbook', blurb: 'Mock skill trees, DPS equivalence math, and pack scaling notes',
+    meta: 'In progress',
+    path: 'private/mage-s3/', icon: 'features/feature-season', accent: '#B32ACD', badges: ['In progress'], updated: '2026-12-22',
   },
-
   {
-    id: 'season-3', category: 'guides', status: 'live',
-    title: 'Season 3 Guide', blurb: 'The essentials for starting, scaling, and surviving Season 3',
-    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3', 'Updated'], updated: '2026-12-21',
+    id: 'starting-a-new-season', category: 'guides', status: 'hidden',
+    title: 'Starting Season 3', blurb: 'Choose a build, understand packs and Star Map, protect your resources',
+    path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-20',
   },
 
   // ---------- Templates (hidden; copy these, don't link them) ----------

@@ -29,12 +29,80 @@ window.addEventListener('appinstalled', () => {
   document.querySelectorAll('.a-install-btn').forEach(el => { el.hidden = true; });
 });
 
+let activeOverlayClose = null;
+
+/** Lightweight centered modal overlay. Closes on backdrop tap, Escape, or close button. */
+export function openOverlay({ title, subtitle, content, triggerEl, label } = {}) {
+  if (activeOverlayClose) activeOverlayClose();
+
+  const prevOverflow = document.body.style.overflow;
+  let closed = false;
+
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    overlay.classList.remove('is-open');
+    document.removeEventListener('keydown', onKey);
+    document.body.style.overflow = prevOverflow;
+    activeOverlayClose = null;
+    const remove = () => overlay.remove();
+    overlay.addEventListener('transitionend', remove, { once: true });
+    setTimeout(remove, 200);
+    if (triggerEl && typeof triggerEl.focus === 'function') triggerEl.focus();
+  };
+
+  const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    }
+  };
+
+  const closeBtn = h('button', {
+    type: 'button',
+    class: 'a-modal-close',
+    'aria-label': 'Close window',
+    onclick: close,
+  }, icon('ui/close'));
+
+  const modal = h('div', {
+    class: 'a-modal',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-label': label || title || 'Details',
+    onclick: (e) => e.stopPropagation(),
+  },
+    h('div', { class: 'a-modal-head' },
+      h('div', { class: 'a-modal-titles' },
+        title ? h('h2', {}, title) : null,
+        subtitle ? h('p', {}, subtitle) : null),
+      closeBtn),
+    h('div', { class: 'a-modal-body' }, content));
+
+  const overlay = h('div', {
+    class: 'a-overlay',
+    onclick: (e) => { if (e.target === overlay) close(); },
+  }, modal);
+
+  document.body.append(overlay);
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', onKey);
+  activeOverlayClose = close;
+
+  requestAnimationFrame(() => {
+    overlay.classList.add('is-open');
+    closeBtn.focus();
+  });
+
+  return close;
+}
+
 function installBtn() {
   const btn = h('button', {
     type: 'button',
     class: 'a-icon-btn a-install-btn',
-    title: 'Install Arcana App',
-    'aria-label': 'Install Arcana App',
+    title: 'Install Arcana',
+    'aria-label': 'Install Arcana',
     hidden: isStandaloneApp(),
     onclick: async () => {
       if (deferredInstallPrompt) {
@@ -43,7 +111,14 @@ function installBtn() {
         if (choice?.outcome === 'accepted') btn.hidden = true;
         deferredInstallPrompt = null;
       } else {
-        alert('To install Arcana: open your browser menu (⋮ or Share) and tap "Install app" or "Add to Home screen".');
+        openOverlay({
+          title: 'Install Arcana',
+          subtitle: 'Keep Arcana one tap away on your home screen.',
+          triggerEl: btn,
+          content: h('div', { class: 'a-modal-steps' },
+            h('p', {}, 'Open your browser menu (Share on Safari, or ⋮ on Chrome/Edge) and choose ', h('strong', {}, 'Add to Home Screen'), ' or ', h('strong', {}, 'Install app'), '.'),
+            h('p', { class: 'a-modal-hint' }, 'Tap anywhere outside this window to close.')),
+        });
       }
     },
   }, icon('ui/download'));
@@ -61,15 +136,14 @@ function header({ back = true } = {}) {
       h('div', { class: 'a-top-spacer' }),
       back
         ? h('a', { class: 'a-back', href: url('./') }, icon('ui/back'), 'Home')
-        : [
+        : h('div', { class: 'a-top-actions' },
             installBtn(),
             h('a', {
               class: 'a-icon-btn',
               href: infoHref,
-              title: infoEntry?.title || 'Info & data sources',
-              'aria-label': infoEntry?.title || 'Info & data sources',
-            }, icon('ui/info')),
-          ]));
+              title: infoEntry?.title || 'About Arcana',
+              'aria-label': infoEntry?.title || 'About Arcana',
+            }, icon('ui/info')))));
 }
 const footer = () => h('footer', { class: 'a-foot' }, `${SITE.name} · ${SITE.season} · ${SITE.footer}`);
 

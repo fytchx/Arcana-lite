@@ -1,31 +1,26 @@
-> Every number on Arcana comes from somewhere. This page says where, and how much to trust it.
+> Arcana is an unofficial, player-made companion for IdleArc Season 3 — focused on clean guides and verified tools.
 
-## Current game data
+## What's live right now
 
-- **Latest client config:** **config 2026-11-13-009** (Android client 1.3.16, captured November 20, 2026 — end of Season 2).
-- **Season 3 snapshot:** Official patch notes and live planners captured **December 17, 2026** (Season 3 launches **December 18, 2026 at 20:00 UTC / 12:00 PM PST**).
-- Tools will be rechecked against live Season 3 numbers once launch data is captured in `data/`.
+- **[[pathfinder|Pathfinder]]** — Verified all-in-one Season 3 planner covering upgrade costs, pity math, shortfall tracking, and biome farming routes.
+- **[[build-planner|Build Planner]]** — Class Skills and Star Map planner with build sharing, import, and export.
+- **[[season-3|Season 3 Guide]]** — Core tips for starting, scaling, and progressing through Season 3. This guide will continue expanding as the season evolves.
+- **[[pets|Season 3 Pets Guide]]** — Complete reference for pets, Signatures, Natures, Instincts, and team setups.
+- **[[mage-s3|S3 Mage Playbook]]** — Mock skill trees, DPS equivalence math, and pack scaling notes *(in progress)*.
 
-## Trust labels
+## Tools under research
 
-| Label | Meaning |
-| --- | --- |
-| Config | Read straight from the game's own config for that version. |
-| Verified | Checked against live in-game tests or official sources by hand. |
-| Snapshot | Pulled from dated official patch notes or planners; recheck after patches. |
-| Estimated | Fitted from screenshots or player reports. Close, not exact. |
-| Model | Our reading of how game values combine. Plausible, not confirmed. |
+Season 2 numbers are no longer reliable after the Season 3 changes, so these remaining tools are temporarily paused while they are rechecked and updated:
 
-## Tool & page status
+- **Monster Level XP** — XP, kills, and time estimates between Monster Levels.
+- **Pet Calculator** — Essence costs, refunds, team caps, and Instinct checks.
 
-| Page | Data source | Status |
-| --- | --- | --- |
-| [[ml-xp|Monster Level XP]] | XP curve from player screenshots; biome unlocks from config 2026-11-13-009 | Estimated |
-| Upgrade Costs | Pending Season 3 launch & recipe workbook review | Soon |
-| Pathfinder | Pending Season 3 launch & recipe data | Soon |
-| [[starting-a-new-season|Starting Season 3]] | Dec 17 patch notes & planners + player strategy (Rogue AD) | Snapshot |
-| [[season-3-reference|Season 3 Quick Reference]] | Dec 17 official patch notes & planners | Snapshot |
+As each tool is confirmed accurate for Season 3, it will return to the home page.
 
-## Spotted something wrong?
+## Feedback & screenshots
 
-Tell Zane in guild chat, with a screenshot if you can. Screenshots of XP bars, pack fights, and upgrade costs are what make these tools accurate after launch.
+Spotted something off or want to help verify Season 3 numbers? Share a screenshot in guild chat with Zane — in-game screenshots of upgrades, pets, and progression help keep every guide and tool accurate.
+
+## Note
+
+Arcana is an unofficial fan project and is not affiliated with IdleArc.

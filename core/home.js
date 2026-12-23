@@ -1,6 +1,6 @@
-// Home page: hero + search + open category sections built from registry.js.
-// You shouldn't need to edit this to add pages; edit registry.js instead.
-import { SITE, CATEGORIES, ENTRIES, header, footer, url, entryUrl, badge } from './shell.js';
+// Home page: compact Season 3 hub driven directly by registry.js.
+// Visibility and featured slots are controlled manually via `status` and `featured`.
+import { SITE, ENTRIES, header, footer, url, entryUrl, openOverlay } from './shell.js';
 import { h, icon } from './ui.js';
 
 const showHidden = new URLSearchParams(location.search).has('all');
@@ -11,135 +11,145 @@ document.head.append(
   h('meta', { name: 'theme-color', content: '#0C0A14' })
 );
 
-function searchKey(e) {
-  return `${e.title} ${e.blurb || ''} ${e.category} ${(e.badges || []).join(' ')}`.toLowerCase();
+function getItems(category, statusFilter) {
+  return ENTRIES.filter(e =>
+    e.category === category &&
+    (statusFilter ? statusFilter(e.status) : true)
+  );
 }
 
-function liveTile(e) {
+const liveTools = getItems('tools', s => s === 'live' || (showHidden && s === 'hidden'));
+const soonTools = getItems('tools', s => s === 'soon');
+const liveGuides = getItems('guides', s => s === 'live' || (showHidden && s === 'hidden'));
+
+// Tools: 1 featured spotlight on top, remaining live tools as thin wide rows below.
+const featuredTool = liveTools.find(e => e.featured) || liveTools[0] || null;
+const secondaryTools = featuredTool ? liveTools.filter(e => e !== featuredTool) : [];
+
+// Guides: 2 featured cards side-by-side on top, remaining live guides as thin wide rows below.
+const markedFeaturedGuides = liveGuides.filter(e => e.featured).slice(0, 2);
+const featuredGuides = markedFeaturedGuides.length
+  ? markedFeaturedGuides
+  : liveGuides.slice(0, 2);
+const featuredGuideSet = new Set(featuredGuides);
+const otherGuides = liveGuides.filter(e => !featuredGuideSet.has(e));
+
+function openComingSoon(triggerEl) {
+  const list = h('div', { class: 'a-soon-list' },
+    ...soonTools.map(tool =>
+      h('div', { class: 'a-soon-row' },
+        h('div', { class: 'a-soon-row-top' },
+          h('strong', {}, tool.title)),
+        h('p', {}, tool.blurb || ''))));
+
+  openOverlay({
+    title: 'Coming soon',
+    subtitle: 'These tools are paused while Season 3 numbers are being researched.',
+    triggerEl,
+    label: 'Upcoming tools',
+    content: [
+      list,
+      h('p', { class: 'a-modal-hint' }, 'Tap outside this window to close.'),
+    ],
+  });
+}
+
+function featuredToolCard(e) {
   return h('a', {
-    class: 'a-tile',
+    class: 'ah-feature',
     href: entryUrl(e),
     style: e.accent ? `--tile:${e.accent}` : null,
-    'data-search': searchKey(e),
   },
-    h('div', { class: 'a-tile-ic' }, icon(e.icon || 'ui/spark')),
-    h('div', { class: 'a-tile-body' },
-      h('div', { class: 'a-tile-head' },
-        h('strong', {}, e.title),
-        ...(e.status === 'hidden' ? [badge('Hidden')] : []),
-        ...(e.badges || []).map(badge)),
-      h('small', {}, e.blurb || '')),
-    h('span', { class: 'a-tile-go' }, icon('ui/chevron')));
+    h('div', { class: 'ah-feature-main' },
+      h('div', { class: 'ah-feature-ic' }, icon(e.icon || 'ui/compare')),
+      h('div', { class: 'ah-feature-copy' },
+        h('div', { class: 'ah-kicker' }, e.meta || SITE.season),
+        h('h3', {}, e.title),
+        h('p', {}, e.blurb || ''))),
+    h('div', { class: 'ah-feature-action' },
+      h('span', { class: 'ah-cta' },
+        `Open ${e.title}`,
+        icon('ui/chevron'))));
 }
 
-function soonCard(e) {
-  return h('div', {
-    class: 'a-soon-card',
+function compactGuideCard(e) {
+  const metaText = e.status === 'hidden'
+    ? 'Hidden draft'
+    : (e.meta || SITE.season);
+
+  return h('a', {
+    class: 'ah-card',
+    href: entryUrl(e),
     style: e.accent ? `--tile:${e.accent}` : null,
-    'data-search': searchKey(e),
   },
-    h('div', { class: 'a-soon-top' },
-      h('span', { class: 'a-soon-ic' }, icon(e.icon || 'ui/spark')),
-      badge('Soon')),
-    h('strong', {}, e.title),
-    h('small', {}, e.blurb || ''));
+    h('div', { class: 'ah-card-top' },
+      h('div', { class: 'ah-card-ic' }, icon(e.icon || 'ui/book')),
+      h('span', { class: 'ah-card-go', 'aria-hidden': 'true' }, icon('ui/chevron'))),
+    h('div', { class: 'ah-card-copy' },
+      h('h3', {}, e.title),
+      h('p', {}, e.blurb || '')),
+    h('div', { class: 'ah-card-meta' }, metaText));
 }
 
-function section(c) {
-  const items = ENTRIES.filter(e => e.category === c.id && (showHidden || e.status !== 'hidden'));
-  const liveItems = items.filter(e => e.status !== 'soon');
-  const soonItems = items.filter(e => e.status === 'soon');
-  const isSearchOnly = !!c.headerOnly && !showHidden;
+function thinRow(e) {
+  const metaText = e.status === 'hidden'
+    ? 'Hidden draft'
+    : (e.meta || '');
 
-  return h('section', {
-    class: 'a-sec' + (isSearchOnly ? ' is-search-only' : ''),
-    'data-cat': c.id,
-    hidden: isSearchOnly,
+  return h('a', {
+    class: 'ah-row',
+    href: entryUrl(e),
+    style: e.accent ? `--tile:${e.accent}` : null,
   },
-    h('div', { class: 'a-sec-head' },
-      h('span', { class: 'a-sec-ic' }, icon(c.icon)),
-      h('h2', {}, c.title),
-      h('span', { class: 'a-sec-count', title: `${liveItems.length} live` }, String(liveItems.length))),
-    liveItems.length ? h('div', { class: 'a-sec-list' }, ...liveItems.map(liveTile)) : null,
-    soonItems.length ? h('div', { class: 'a-soon-grid' }, ...soonItems.map(soonCard)) : null,
-    !items.length ? h('div', { class: 'a-note' }, 'Nothing here yet.') : null);
+    h('div', { class: 'ah-row-ic' }, icon(e.icon || 'ui/book')),
+    h('div', { class: 'ah-row-copy' },
+      h('div', { class: 'ah-row-head' },
+        h('strong', {}, e.title),
+        metaText ? h('span', { class: 'ah-row-meta' }, metaText) : null),
+      h('p', {}, e.blurb || '')),
+    h('span', { class: 'ah-row-go', 'aria-hidden': 'true' }, icon('ui/chevron')));
 }
 
-const toolCount = ENTRIES.filter(e => e.category === 'tools' && e.status === 'live').length;
-const guideCount = ENTRIES.filter(e => e.category === 'guides' && e.status === 'live').length;
-const soonCount = ENTRIES.filter(e => e.status === 'soon').length;
-const fallbackMeta = [
-  `${toolCount} ${toolCount === 1 ? 'tool' : 'tools'}`,
-  `${guideCount} ${guideCount === 1 ? 'guide' : 'guides'}`,
-  ...(soonCount ? [`${soonCount} soon`] : []),
-].join(' · ');
-
-const heroMeta = h('span', { class: 'a-hero-meta' }, fallbackMeta);
-const launchTs = SITE.launchUtc ? Date.parse(SITE.launchUtc) : NaN;
-
-function updateCountdown() {
-  if (!Number.isFinite(launchTs)) return;
-  const diff = launchTs - Date.now();
-  if (diff <= 0) {
-    heroMeta.textContent = fallbackMeta;
-    return;
-  }
-  const mins = Math.ceil(diff / 60000);
-  const hrs = Math.floor(mins / 60);
-  const rem = mins % 60;
-  heroMeta.textContent = hrs > 0 ? `Launches in ${hrs}h ${rem}m` : `Launches in ${rem}m`;
-}
-
-if (Number.isFinite(launchTs) && launchTs > Date.now()) {
-  updateCountdown();
-  const timer = setInterval(() => {
-    updateCountdown();
-    if (Date.now() >= launchTs) clearInterval(timer);
-  }, 30000);
-}
-
-const hero = h('section', { class: 'a-hero' },
-  h('div', { class: 'a-hero-top' },
-    h('span', { class: 'a-hero-pill' }, SITE.season),
-    heroMeta),
+const intro = h('section', { class: 'ah-intro' },
+  h('div', { class: 'ah-eyebrow' }, SITE.season),
   h('h1', {}, SITE.tagline),
   h('p', {}, SITE.intro));
 
-const search = h('input', {
-  class: 'a-input a-search-input',
-  type: 'search',
-  placeholder: 'Search tools, guides & info',
-  'aria-label': 'Search tools, guides and info',
-});
-const searchWrap = h('div', { class: 'a-search-wrap' },
-  h('span', { class: 'a-search-ic', 'aria-hidden': 'true' }, icon('ui/search')),
-  search);
+const soonBtn = soonTools.length
+  ? h('button', {
+      type: 'button',
+      class: 'ah-soon-btn',
+      onclick: (ev) => openComingSoon(ev.currentTarget),
+    },
+      icon('ui/clock'),
+      `Coming soon (${soonTools.length})`)
+  : null;
 
-const emptyState = h('div', { class: 'a-note', hidden: true }, 'No matching tools, guides, or info pages.');
-const sections = h('div', { class: 'a-sections' }, ...CATEGORIES.map(section), emptyState);
+const toolsSection = h('section', { class: 'ah-sec', 'aria-labelledby': 'sec-tools' },
+  h('div', { class: 'ah-sec-head' },
+    h('h2', { id: 'sec-tools' }, 'Tools'),
+    soonBtn),
+  featuredTool
+    ? featuredToolCard(featuredTool)
+    : h('div', { class: 'ah-empty' }, 'No live tools yet.'),
+  secondaryTools.length
+    ? h('div', { class: 'ah-list' }, ...secondaryTools.map(thinRow))
+    : null);
 
-search.addEventListener('input', () => {
-  const q = search.value.trim().toLowerCase();
-  let totalHits = 0;
-  sections.querySelectorAll('.a-sec').forEach(sec => {
-    const searchOnly = sec.classList.contains('is-search-only');
-    let hits = 0;
-    sec.querySelectorAll('[data-search]').forEach(el => {
-      const ok = !q || el.dataset.search.includes(q);
-      el.hidden = !ok;
-      if (ok) hits++;
-    });
-    const soonGrid = sec.querySelector('.a-soon-grid');
-    if (soonGrid) soonGrid.hidden = ![...soonGrid.querySelectorAll('[data-search]')].some(el => !el.hidden);
-    const liveList = sec.querySelector('.a-sec-list');
-    if (liveList) liveList.hidden = ![...liveList.querySelectorAll('[data-search]')].some(el => !el.hidden);
-    sec.hidden = q ? !hits : searchOnly;
-    if (!sec.hidden) totalHits += hits;
-  });
-  emptyState.hidden = !q || totalHits > 0;
-});
+const guidesCountLabel = `${liveGuides.length} ${liveGuides.length === 1 ? 'guide' : 'guides'}`;
+
+const guidesSection = h('section', { class: 'ah-sec', 'aria-labelledby': 'sec-guides' },
+  h('div', { class: 'ah-sec-head' },
+    h('h2', { id: 'sec-guides' }, 'Guides'),
+    h('span', { class: 'ah-sec-meta' }, guidesCountLabel)),
+  featuredGuides.length
+    ? h('div', { class: 'ah-grid' }, ...featuredGuides.map(compactGuideCard))
+    : h('div', { class: 'ah-empty' }, 'No live guides yet.'),
+  otherGuides.length
+    ? h('div', { class: 'ah-list' }, ...otherGuides.map(thinRow))
+    : null);
 
 document.getElementById('app').replaceChildren(
   header({ back: false }),
-  h('main', { class: 'a-main a-stack' }, hero, searchWrap, sections),
+  h('main', { class: 'a-main ah-main' }, intro, toolsSection, guidesSection),
   footer());
