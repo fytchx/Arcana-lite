@@ -89,6 +89,7 @@ export function petTeamWarnings(data, team) {
     if (s.instinct === "Rainbow Pact") active = pets.length === data.basics.teamSize && uniqueElements === data.basics.teamSize;
     if (s.instinct === "Purebred") active = !hasBond;
     if (s.instinct === "Twin Soul") active = ownSig;
+    if (s.instinct === "Specialist") active = s.mutations.length === 4;
     if (s.instinct === "Elder" || s.instinct === "Runt's Luck") {
       if (rank === "" || rankValues.length !== data.basics.teamSize) active = null;
       else {
