@@ -29,7 +29,8 @@
   },
   "classIdentityIcons": {
     "status": "not-found-as-standalone-image-assets",
-    "note": "No standalone class portrait/identity image files were found in the 1.4.5 Flutter image asset tree. Do not substitute skill icons or combat attack sprites."
+    "note": "No standalone class portrait/identity image files were found in the 1.4.5 Flutter image asset tree. Do not substitute skill icons or combat attack sprites.",
+    "arcanaLiteExisting": "Five original class identity SVGs already exist at assets/icons/classes/: class-warrior.svg, class-rogue.svg, class-mage.svg, class-archer.svg and class-druid.svg. These are custom Arcana icons, not APK-extracted game art."
   },
   "duplicates": {
     "duplicateGroups": 12,
