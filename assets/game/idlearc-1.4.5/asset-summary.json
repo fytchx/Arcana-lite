@@ -1,0 +1,42 @@
+{
+  "source": {
+    "app": "IdleArc",
+    "version": "1.4.5",
+    "versionCode": 202,
+    "packageName": "com.mikhaelstudio.idlearc",
+    "archive": "IdleArc-1.4.5-split-apks.zip",
+    "sourceApk": "base.apk",
+    "baseApkSha256": "8d88078ed6fdc4b848ec82e1243c4f8983718e82bb8db1b201e46c15be7f3427"
+  },
+  "extraction": {
+    "selectedFiles": 779,
+    "selectedBytes": 18852638,
+    "bundle": "IdleArc-1.4.5-ArcanaLite-Core-Assets.zip",
+    "bundleSha256": "7e038ba8bac639e78de25acc859f98c49c32dc65a214f37f7078ae0e14abf249"
+  },
+  "counts": {
+    "items_and_skins_materials_gems": 476,
+    "pets_and_pet_art": 31,
+    "class_skill_icons": 150,
+    "general_game_icons": 122
+  },
+  "classSkillCounts": {
+    "archer": 30,
+    "druid": 30,
+    "mage": 30,
+    "rogue": 30,
+    "warrior": 30
+  },
+  "classIdentityIcons": {
+    "status": "not-found-as-standalone-image-assets",
+    "note": "No standalone class portrait/identity image files were found in the 1.4.5 Flutter image asset tree. Do not substitute skill icons or combat attack sprites.",
+    "arcanaLiteExisting": "Five original class identity SVGs already exist at assets/icons/classes/: class-warrior.svg, class-rogue.svg, class-mage.svg, class-archer.svg and class-druid.svg. These are custom Arcana icons, not APK-extracted game art."
+  },
+  "duplicates": {
+    "duplicateGroups": 12,
+    "duplicateFileCopies": 13,
+    "policy": "Original file paths retained; exact duplicate groups and SHA-256 hashes are documented in the detailed bundle asset-manifest.json."
+  },
+  "layout": "Extract the bundle into assets/game/idlearc-1.4.5/. It contains images/, asset-manifest.json, README.md and preview.html.",
+  "provenance": "Original bytes extracted from the user-provided 1.4.5 split APK archive. The package's Android density splits contained no additional game artwork."
+}

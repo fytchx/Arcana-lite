@@ -1,0 +1,129 @@
+{
+  "name": "Arcana Lite RPG Icon Set",
+  "version": "1.0.0",
+  "format": "SVG",
+  "style": "24x24 outline; currentColor stroke; transparent background",
+  "colorCustomizable": true,
+  "icons": [
+    {
+      "name": "sword",
+      "file": "sword.svg",
+      "path": "assets/icons/rpg/sword.svg"
+    },
+    {
+      "name": "greatsword",
+      "file": "greatsword.svg",
+      "path": "assets/icons/rpg/greatsword.svg"
+    },
+    {
+      "name": "dual-blades",
+      "file": "dual-blades.svg",
+      "path": "assets/icons/rpg/dual-blades.svg"
+    },
+    {
+      "name": "shield",
+      "file": "shield.svg",
+      "path": "assets/icons/rpg/shield.svg"
+    },
+    {
+      "name": "helmet",
+      "file": "helmet.svg",
+      "path": "assets/icons/rpg/helmet.svg"
+    },
+    {
+      "name": "chestplate",
+      "file": "chestplate.svg",
+      "path": "assets/icons/rpg/chestplate.svg"
+    },
+    {
+      "name": "boots",
+      "file": "boots.svg",
+      "path": "assets/icons/rpg/boots.svg"
+    },
+    {
+      "name": "ring",
+      "file": "ring.svg",
+      "path": "assets/icons/rpg/ring.svg"
+    },
+    {
+      "name": "amulet",
+      "file": "amulet.svg",
+      "path": "assets/icons/rpg/amulet.svg"
+    },
+    {
+      "name": "spell-tome",
+      "file": "spell-tome.svg",
+      "path": "assets/icons/rpg/spell-tome.svg"
+    },
+    {
+      "name": "scroll",
+      "file": "scroll.svg",
+      "path": "assets/icons/rpg/scroll.svg"
+    },
+    {
+      "name": "unequipped",
+      "file": "unequipped.svg",
+      "path": "assets/icons/rpg/unequipped.svg"
+    },
+    {
+      "name": "flame",
+      "file": "flame.svg",
+      "path": "assets/icons/rpg/flame.svg"
+    },
+    {
+      "name": "lightning",
+      "file": "lightning.svg",
+      "path": "assets/icons/rpg/lightning.svg"
+    },
+    {
+      "name": "frost",
+      "file": "frost.svg",
+      "path": "assets/icons/rpg/frost.svg"
+    },
+    {
+      "name": "poison",
+      "file": "poison.svg",
+      "path": "assets/icons/rpg/poison.svg"
+    },
+    {
+      "name": "skull",
+      "file": "skull.svg",
+      "path": "assets/icons/rpg/skull.svg"
+    },
+    {
+      "name": "target",
+      "file": "target.svg",
+      "path": "assets/icons/rpg/target.svg"
+    },
+    {
+      "name": "heart",
+      "file": "heart.svg",
+      "path": "assets/icons/rpg/heart.svg"
+    },
+    {
+      "name": "mana",
+      "file": "mana.svg",
+      "path": "assets/icons/rpg/mana.svg"
+    },
+    {
+      "name": "paw",
+      "file": "paw.svg",
+      "path": "assets/icons/rpg/paw.svg"
+    },
+    {
+      "name": "potion",
+      "file": "potion.svg",
+      "path": "assets/icons/rpg/potion.svg"
+    },
+    {
+      "name": "anvil",
+      "file": "anvil.svg",
+      "path": "assets/icons/rpg/anvil.svg"
+    },
+    {
+      "name": "rune",
+      "file": "rune.svg",
+      "path": "assets/icons/rpg/rune.svg"
+    }
+  ]
+}
