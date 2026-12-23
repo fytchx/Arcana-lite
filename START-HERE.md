@@ -5,6 +5,10 @@
 **Updated:** 2026-12-23  
 **Purpose:** authoritative orientation for AI sessions and contributors. Read this before changing code or data.
 
+## Mandatory AI project instructions
+
+Before substantial work, read [docs/AI-PROJECT-INSTRUCTIONS.md](docs/AI-PROJECT-INSTRUCTIONS.md). It defines the Arcana Lite project boundary, mandatory IdleArc-Hub research sequence, evidence labels, Build Planner preservation boundary, repository authorization rules and validation expectations.
+
 ## 1. Current product direction
 
 Arcana is a lightweight, static, mobile-first companion site for IdleArc. The current product includes:
