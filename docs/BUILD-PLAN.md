@@ -289,8 +289,6 @@ Prefer a single comfortable text area with a concise hint over a complex form bu
 
 ### 4.5 Star Board tab
 
-### 4.5 Star Board tab
-
 The current planner has a functioning Star Map v18 interface and calculations, including chapter selection, Solo/Pack mode, face selection, star cells, beacons, powers and total stat output.
 
 Polish the existing experience:
@@ -445,19 +443,19 @@ Do not implement everything in one large change. Use small reviewable phases and
 - Once data is available, build four empty/selectable pet slots in a 2×2 grid with pet, nature and five mutation selections.
 - Verify current values and duplicate-selection rules before adding selector behavior.
 
-### Phase 7 — Star Board polish
+### Phase 6 — Star Board polish
 
 - Review current mobile UI.
 - Implement targeted layout/readability/touch improvements.
 - Preserve and regression-test Star Map v18 calculations and imports.
 
-### Phase 8 — Endpoint/config data pipeline
+### Phase 7 — Endpoint/config data pipeline
 - Inspect the current endpoint/config capture tool schema and identify a safe export format for Arcana Lite.
 - Define a reviewable import/normalization step that produces sanitized, versioned static JSON datasets.
 - Validate incoming captures so malformed/incomplete data cannot overwrite a known-good dataset.
 - Keep credentials and private player data out of the public repository; do not add a runtime API dependency.
 
-### Phase 9 — Homepage integration and full QA
+### Phase 8 — Homepage integration and full QA
 - Present Upgrade Calculator and Pathfinder together in one Upgrade Tools feature box.
 - Keep Build Planner entry clear and consistent with the existing homepage.
 - Test all tools, share links, partial imports, legacy codes, local persistence and static hosting.
@@ -465,7 +463,7 @@ Do not implement everything in one large change. Use small reviewable phases and
 - Test on Android phone widths and desktop.
 - Verify there are no broken internal links, missing assets, console errors or whole-page overflow.
 
-### Phase 10 — Owner review and release
+### Phase 9 — Owner review and release
 - Provide a concise implementation summary, screenshots and test results.
 - Create/review PRs against the correct current base.
 - Do not merge or publish until the owner explicitly approves.
