@@ -21,7 +21,7 @@ test('Pet team defaults to four empty slots and accepts five mutation positions 
   });
   assert.equal(team.slots[0].petId, 'crow');
   assert.equal(team.slots[0].signaturePetId, 'diablo', 'Signatures can be transferred');
-  assert.equal(team.slots[0].mutations.length, 2);
+  assert.equal(team.slots[0].mutations.filter(Boolean).length, 2);
   assert.equal(team.slots.length, 4);
   assert.equal(hasPetTeamData(team), true);
 });
