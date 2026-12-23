@@ -84,7 +84,7 @@ export function petTeamWarnings(data, team) {
     const rankValues = slots.map(x => x.rank).filter(x => x !== "");
     const rank = s.rank;
     let active = null;
-    if (s.instinct === "Lone Wolf") active = sameElement === 1;
+    if (s.instinct === "Lone Wolf") active = pets.length === data.basics.teamSize && sameElement === 1;
     if (s.instinct === "One Blood") active = pets.length === data.basics.teamSize && uniqueElements === 1;
     if (s.instinct === "Rainbow Pact") active = pets.length === data.basics.teamSize && uniqueElements === data.basics.teamSize;
     if (s.instinct === "Purebred") active = !hasBond;
@@ -167,7 +167,7 @@ export function renderPetTab(h, data, team, onChange) {
       h("strong", {}, "Season 3 Pet Team"),
       h("span", {}, "4 slots · 5 mutation positions per pet · Nature mutations shown at Rank 1")),
     h("div", { class: "bp-extra-rules" },
-      `Nature mutations appear twice as often for matching Nature. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements.`),
+      `Nature mutations appear twice as often for matching Nature. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist is checked only when four Nature mutations are selected.`),
     ...cards,
     warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
 }
