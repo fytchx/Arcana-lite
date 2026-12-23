@@ -6,6 +6,7 @@ Home shows three expandable categories (**Tools**, **Info**, **Guides**) built a
 
 ## Start here
 
+- [Current Build Plan](docs/BUILD-PLAN.md) — owner-approved product direction and implementation brief for the Upgrade Tools page and expanded Build Planner. Planning only; inspect current source and follow its data gates before coding.
 - [AI handoff: Arcana Lite + Season 3](docs/AI-HANDOFF-SEASON-3.md) — architecture, game context, editing guidance and safe integration instructions.
 - [Season 3 reference](docs/SEASON-3-REFERENCE.md) — mechanics, class skills, balance changes, provenance and what still needs testing.
 - [Starting Season 3 guide](guides/starting-a-new-season/content.md) — editable Markdown guide in the Guides category.
@@ -21,8 +22,7 @@ Home shows three expandable categories (**Tools**, **Info**, **Guides**) built a
 - guides/ — static Markdown guides.
 - assets/ — Arcana logo, app icons and line icons.
 - data/ — static JSON used by tools when needed.
-- scripts/ — page scaffolding and repository checks.
-
+  
 ## Add a page
 
 Run the page generator where available, for example:
