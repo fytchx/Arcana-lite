@@ -5,7 +5,7 @@
 **Prepared branch:** feature/season-3-guide-handoff  
 **Purpose:** give an AI with no prior IdleArc or Arcana context enough project and game context to integrate and maintain the Season 3 guide without damaging the existing static site.
 
-Read this file first when continuing the Season 3 integration. Then read the Season 3 reference, the guide at guides/starting-a-new-season/content.md, and the repository README.
+Read [docs/BUILD-PLAN.md](BUILD-PLAN.md) first for the current owner-approved product direction when working on the Upgrade Tools page or Build Planner. Then read this handoff for repository architecture, source discipline and release boundaries. For Season 3 guide work, also read the Season 3 reference, the guide at guides/starting-a-new-season/content.md, and the repository README.
 
 ## 1. What Arcana Lite is
 
