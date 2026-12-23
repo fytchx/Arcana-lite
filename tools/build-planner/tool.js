@@ -1,24 +1,49 @@
 // ============================================================
 // Arcana Lite — Unified Season 3 Build Planner v3 (Compact Mobile)
-// - Slim header (head: false)
+// - Slim header with compact Share / Import button
 // - 5 icon-only class buttons in a single neat row
 // - 3 spec tabs per class (one tree visible at a time)
 // - Infinite points in Class Skills while enforcing all in-game
 //   tier gates, prerequisites, and 1-Ultimate-per-tree rules
 // - Floating popup positioned above the tapped skill with -1/+1/Max
 // - Double-tap to add +1, plus Undo and Reset All
-// - Selective Share / Import (Arcana #b=, JSON, IdleArc c2/m2)
+// - Local auto-save + compact v2 #b2= sharing (with legacy #b=, JSON, c2/m2 import)
 // ============================================================
-import { mountPage } from '../../core/shell.js';
-import { h, icon } from '../../core/ui.js';
+import { mountPage, openOverlay } from '../../core/shell.js';
+import { h, icon, store } from '../../core/ui.js';
+import {
+  CLASS_ORDER,
+  MAX_NOTES_BYTES,
+  chapterPointsSpent,
+  emptyMapState,
+  emptySkillsState,
+  hasMapData,
+  hasNotesData,
+  hasSkillsData,
+  mapPointsSpent,
+  mergeImportedBuild,
+  minLevelForSkills,
+  sanitizeMap,
+  sanitizeNotes,
+  sanitizeOptionalSection,
+  sanitizeSkills,
+  serializeMap,
+  serializeSkills,
+  skillsPointsSpent,
+} from './schema.js';
+import {
+  buildJsonV2Payload,
+  decodeShareInput,
+  encodeMapM2,
+  encodeSkillsC2,
+  encodeV2Link,
+} from './share.js';
 
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const LOCAL_SKILL_ART = '../../assets/skills/';
 const LOCAL_SEASON_ART = '../../assets/season/';
 const SKILL_ART_BASE = 'https://idlearc.com/static/images/classes/skills/';
 const SEASON_ART_BASE = 'https://idlearc.com/static/images/season/';
-
-const CLASS_ORDER = ['warrior', 'archer', 'mage', 'rogue', 'druid'];
+const STORAGE_KEY = 'build-planner-v2';
 
 const POWER_EFFECT_LABELS = {
   pt_attack: 'Attack Damage',
@@ -130,58 +155,11 @@ async function loadData() {
   return { cs, sm };
 }
 
-function emptySkillsState(cs, cls = 'mage') {
-  return {
-    cls,
-    treeIndex: 0,
-    bonus: 0,
-    ranks: {},
-    selectedSkill: null, // popup stays closed until user taps a skill
-    popupOpen: false,
-    history: [],
-  };
-}
-
-function emptyMapState() {
-  return {
-    level: 50,
-    pack: 1,
-    face: 'attack',
-    chapter: 0,
-    selectedCell: 0,
-    beaconMode: false,
-    plan: {},
-  };
-}
-
 function getChapterPlan(ms, idx) {
   if (!ms.plan[idx]) {
     ms.plan[idx] = { stars: [], beacons: [], power: '' };
   }
   return ms.plan[idx];
-}
-
-function skillsPointsSpent(ss) {
-  return Object.values(ss.ranks).reduce((a, b) => a + (b || 0), 0);
-}
-
-function minLevelForSkills(cs, spent) {
-  if (spent <= 1) return 1;
-  return 1 + (spent - 1) * cs.levels_per_point;
-}
-
-function mapPointsSpent(ms) {
-  let total = 0;
-  for (const p of Object.values(ms.plan)) {
-    total += (p.stars?.length || 0) + (p.power ? 1 : 0);
-  }
-  return total;
-}
-
-function chapterPointsSpent(ms, idx) {
-  const p = ms.plan[idx];
-  if (!p) return 0;
-  return (p.stars?.length || 0) + (p.power ? 1 : 0);
 }
 
 function formatStatName(sm, key) {
@@ -195,107 +173,7 @@ function formatPowerEffect(effects = {}) {
     .join(' · ');
 }
 
-function encodeSkillsC2(cs, ss) {
-  const spent = skillsPointsSpent(ss);
-  const lv = minLevelForSkills(cs, spent);
-  const pairs = Object.entries(ss.ranks)
-    .filter(([, r]) => r > 0)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([id, r]) => `${id}.${r}`);
-  const focus = ss.selectedSkill || cs.classes[ss.cls].trees[ss.treeIndex || 0].skills[0].id;
-  return ['c2', cs.revision, lv, ss.cls, ss.bonus, focus, ...pairs].join('~');
-}
-
-function decodeSkillsC2(cs, str) {
-  const clean = str.trim().replace(/^.*#/, '').replace(/^.*=/, '');
-  const parts = clean.includes('~') ? clean.split('~') : clean.split(/[:|]/);
-  if (parts[0] !== 'c2') return null;
-  const [, , , cls, bonus, skill, ...pairs] = parts;
-  if (!cs.classes[cls]) throw new Error(`Unknown class "${cls}"`);
-  const s = emptySkillsState(cs, cls);
-  s.bonus = Math.max(0, parseInt(bonus, 10) || 0);
-  s.selectedSkill = skill || null;
-  const ti = cs.classes[cls].trees.findIndex(t => t.skills.some(k => k.id === skill));
-  if (ti >= 0) s.treeIndex = ti;
-  for (const p of pairs) {
-    const [id, r] = p.split('.');
-    const rk = parseInt(r, 10);
-    if (id && rk > 0) s.ranks[id] = rk;
-  }
-  return s;
-}
-
-function starCardsList(sm) {
-  return ['', ...Object.keys(sm.powers).sort()];
-}
-
-function encodeMapM2(sm, ms) {
-  const cards = starCardsList(sm);
-  const rows = [];
-  for (let c = 0; c < sm.chapters.length; c++) {
-    const p = ms.plan[c];
-    if (!p || (!p.stars.length && !p.power && !p.beacons.length)) break;
-    const mask = [];
-    for (const i of p.stars) {
-      const bi = Math.floor(i / 6);
-      mask[bi] = (mask[bi] || 0) | (1 << (i % 6));
-    }
-    const stars = Array.from({ length: mask.length }, (_, i) => B64[mask[i] || 0]).join('');
-    const powerIdx = Math.max(0, cards.indexOf(p.power || ''));
-    const beacons = [...p.beacons].sort((a, b) => a - b).map(i => B64[i]).join('');
-    rows.push(`${stars}.${B64[powerIdx]}${beacons}`);
-  }
-  return ['m2', sm.revision, sm.layout, ms.level, ms.pack ? 1 : 0, ms.chapter, ms.selectedCell || 0, ms.face, '0', ...rows].join('~');
-}
-
-function decodeMapM2(sm, str) {
-  const clean = str.trim().replace(/^.*#/, '').replace(/^.*=/, '');
-  const parts = clean.includes('~') ? clean.split('~') : clean.split(/[:|]/);
-  if (parts[0] !== 'm2') return null;
-  const [, , , level, pack, c, cell, face, , ...rows] = parts;
-  const ms = emptyMapState();
-  ms.level = Math.max(1, parseInt(level, 10) || 50);
-  ms.pack = pack === '1' ? 1 : 0;
-  ms.chapter = Math.max(0, Math.min(sm.chapters.length - 1, parseInt(c, 10) || 0));
-  ms.selectedCell = Math.max(0, parseInt(cell, 10) || 0);
-  ms.face = sm.faces.includes(face) ? face : 'attack';
-  const cards = starCardsList(sm);
-  rows.forEach((row, idx) => {
-    if (!row || idx >= sm.chapters.length) return;
-    const [maskStr = '', extras = ''] = row.split('.');
-    const stars = [];
-    for (let bi = 0; bi < maskStr.length; bi++) {
-      const val = B64.indexOf(maskStr[bi]);
-      if (val < 0) continue;
-      for (let bit = 0; bit < 6; bit++) {
-        if (val & (1 << bit)) stars.push(bi * 6 + bit);
-      }
-    }
-    const power = extras.length > 0 ? (cards[B64.indexOf(extras[0])] || '') : '';
-    const beacons = [];
-    for (let i = 1; i < extras.length; i++) {
-      const idxCell = B64.indexOf(extras[i]);
-      if (idxCell >= 0) beacons.push(idxCell);
-    }
-    ms.plan[idx] = { stars, beacons, power };
-  });
-  return ms;
-}
-
-function encodeArcanaHash(payload) {
-  const json = JSON.stringify(payload);
-  const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `${location.origin}${location.pathname}#b=${b64}`;
-}
-
-function decodeArcanaHash(raw) {
-  const m = raw.match(/#?b=([A-Za-z0-9\-_]+)/);
-  if (!m) return null;
-  const norm = m[1].replace(/-/g, '+').replace(/_/g, '/');
-  const padded = norm + '='.repeat((4 - (norm.length % 4)) % 4);
-  const json = decodeURIComponent(escape(atob(padded)));
-  return JSON.parse(json);
-}
+// Legacy & v2 share encoders/decoders live in ./share.js
 
 function formatSkillLine(skill, rank) {
   let out = skill.line || '';
@@ -345,16 +223,39 @@ function skillCapInfo(cs, sk, r, bonus) {
 }
 
 function buildApp(root, { cs, sm }) {
+  const db = store(STORAGE_KEY);
+  const saved = db.get({});
+
   const state = {
-    tab: 'skills',
+    tab: saved.tab === 'map' ? 'map' : 'skills',
     skills: emptySkillsState(cs, 'mage'),
     map: emptyMapState(),
+    equip: sanitizeOptionalSection(saved.equip),
+    pets: sanitizeOptionalSection(saved.pets),
+    notes: sanitizeNotes(saved.notes),
+    notice: null,
     exportSkills: true,
     exportMap: true,
-    shareOutput: '',
-    shareMsg: null,
-    importMsg: null,
+    exportNotes: false,
   };
+
+  try {
+    if (saved.skills) state.skills = sanitizeSkills(cs, saved.skills);
+  } catch { /* fallback to default skills */ }
+  try {
+    if (saved.map) state.map = sanitizeMap(sm, saved.map);
+  } catch { /* fallback to default map */ }
+
+  function persist() {
+    db.set({
+      tab: state.tab,
+      skills: serializeSkills(state.skills),
+      map: serializeMap(state.map),
+      equip: state.equip,
+      pets: state.pets,
+      notes: state.notes,
+    });
+  }
 
   let activePopEl = null;
 
@@ -525,12 +426,11 @@ function buildApp(root, { cs, sm }) {
     const mk = (id, label, hasData) => h('button', {
       class: 'bp-tab' + (state.tab === id ? ' is-active' : ''),
       type: 'button',
-      onclick: () => { state.tab = id; state.skills.popupOpen = false; render(); },
+      onclick: () => { state.tab = id; state.skills.popupOpen = false; persist(); render(); },
     }, label, hasData ? h('span', { class: 'bp-tab-dot', title: 'Has data' }) : null);
     return h('div', { class: 'bp-tabs' },
       mk('skills', 'Skills', sSpent > 0),
-      mk('map', 'Star Map', mSpent > 0),
-      mk('share', 'Share', false));
+      mk('map', 'Star Board', mSpent > 0));
   }
 
   function renderSkillsTab() {
@@ -803,6 +703,7 @@ function buildApp(root, { cs, sm }) {
         img.setAttribute('clip-path', 'url(#bp-node-clip)');
         img.setAttributeNS(xlinkNS, 'xlink:href', `${SEASON_ART_BASE}${imgSlug}.webp`);
         img.setAttribute('href', `${SEASON_ART_BASE}${imgSlug}.webp`);
+        img.addEventListener('error', () => { img.remove(); }, { once: true });
         g.appendChild(img);
       }
       svg.appendChild(g);
@@ -861,179 +762,262 @@ function buildApp(root, { cs, sm }) {
       totalRows.length ? h('div', { class: 'bp-totals' }, ...totalRows) : null);
   }
 
-  function validateExport() {
-    const sHas = skillsPointsSpent(state.skills) > 0;
-    const mHas = mapPointsSpent(state.map) > 0;
-    if (!state.exportSkills && !state.exportMap) {
-      return 'Check at least one planner (Class Skills or Star Map) to export.';
-    }
-    const missing = [];
-    if (state.exportSkills && !sHas) missing.push('Class Skills');
-    if (state.exportMap && !mHas) missing.push('Star Map');
-    if (missing.length) {
-      const names = missing.join(' and ');
-      return `${names} ${missing.length > 1 ? 'have' : 'has'} no data entered yet. Go back and add at least 1 point, or uncheck ${missing.length > 1 ? 'them' : 'it'} above to continue.`;
-    }
-    return null;
+  function buildSelectedSections() {
+    const sections = {};
+    if (state.exportSkills) sections.skills = hasSkillsData(state.skills) ? state.skills : null;
+    if (state.exportMap) sections.map = hasMapData(state.map) ? state.map : null;
+    if (state.exportNotes) sections.notes = sanitizeNotes(state.notes);
+    return sections;
   }
 
-  function copyText(txt, okLabel) {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(txt).then(
-        () => { state.shareMsg = { kind: 'ok', text: okLabel }; render(); },
-        () => { state.shareMsg = { kind: 'ok', text: `${okLabel} (copy from box below).` }; render(); },
-      );
-    } else {
-      state.shareMsg = { kind: 'ok', text: `${okLabel} (copy from box below).` };
-      render();
+  function openShareModal(triggerEl) {
+    state.skills.popupOpen = false;
+    removePopup();
+
+    let shareMsg = null;
+    let shareOutput = '';
+    let importMsg = null;
+    let draftImport = '';
+
+    const bodyEl = h('div', { class: 'bp-modal-body' });
+
+    function writeClipboard(txt, okLabel) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).then(
+          () => { shareMsg = { kind: 'ok', text: okLabel }; drawModal(); },
+          () => { shareMsg = { kind: 'ok', text: `${okLabel} (copy from box below).` }; drawModal(); },
+        );
+      } else {
+        shareMsg = { kind: 'ok', text: `${okLabel} (copy from box below).` };
+        drawModal();
+      }
     }
-  }
 
-  function buildExportPayload() {
-    const out = { v: 1 };
-    if (state.exportSkills) out.cs = encodeSkillsC2(cs, state.skills);
-    if (state.exportMap) out.sm = encodeMapM2(sm, state.map);
-    return out;
-  }
+    function drawModal() {
+      const sSpent = skillsPointsSpent(state.skills);
+      const mSpent = mapPointsSpent(state.map);
+      const nBytes = new TextEncoder().encode(state.notes || '').length;
+      const anyChecked = state.exportSkills || state.exportMap || state.exportNotes;
 
-  function renderShareTab() {
-    const sSpent = skillsPointsSpent(state.skills);
-    const mSpent = mapPointsSpent(state.map);
-
-    const exportCard = h('div', { class: 'bp-share-card' },
-      h('h3', {}, 'Export & Share Build'),
-      h('div', { class: 'bp-checks' },
-        h('div', { class: 'bp-check-row' },
-          h('label', {},
-            h('input', {
-              type: 'checkbox', checked: state.exportSkills,
-              onchange: (e) => { state.exportSkills = e.target.checked; state.shareMsg = null; render(); },
-            }),
-            `Class Skills (${cs.classes[state.skills.cls].name})`),
-          h('span', { class: 'bp-status ' + (sSpent > 0 ? 'is-ready' : 'is-empty') },
-            sSpent > 0 ? `${sSpent} pts` : 'Empty')),
-        h('div', { class: 'bp-check-row' },
-          h('label', {},
-            h('input', {
-              type: 'checkbox', checked: state.exportMap,
-              onchange: (e) => { state.exportMap = e.target.checked; state.shareMsg = null; render(); },
-            }),
-            'Star Map (v18)'),
-          h('span', { class: 'bp-status ' + (mSpent > 0 ? 'is-ready' : 'is-empty') },
-            mSpent > 0 ? `${mSpent} pts` : 'Empty'))),
-      h('div', { class: 'bp-actions-row' },
-        h('button', {
-          type: 'button', class: 'bp-btn is-primary',
-          onclick: () => {
-            const err = validateExport();
-            if (err) { state.shareMsg = { kind: 'err', text: err }; state.shareOutput = ''; render(); return; }
-            const link = encodeArcanaHash(buildExportPayload());
-            state.shareOutput = link;
-            copyText(link, 'Arcana share link copied!');
-          },
-        }, 'Copy Share Link'),
-        h('button', {
-          type: 'button', class: 'bp-btn',
-          onclick: () => {
-            const err = validateExport();
-            if (err) { state.shareMsg = { kind: 'err', text: err }; state.shareOutput = ''; render(); return; }
-            const json = JSON.stringify(buildExportPayload(), null, 2);
-            state.shareOutput = json;
-            copyText(json, 'JSON bundle copied!');
-          },
-        }, 'Copy JSON'),
-        h('button', {
-          type: 'button', class: 'bp-btn',
-          onclick: () => {
-            const err = validateExport();
-            if (err) { state.shareMsg = { kind: 'err', text: err }; state.shareOutput = ''; render(); return; }
-            const lines = [];
-            if (state.exportSkills) lines.push(encodeSkillsC2(cs, state.skills));
-            if (state.exportMap) lines.push(encodeMapM2(sm, state.map));
-            const raw = lines.join('\n');
-            state.shareOutput = raw;
-            copyText(raw, 'IdleArc code copied!');
-          },
-        }, 'IdleArc Code')),
-      state.shareMsg ? h('div', { class: 'bp-msg ' + (state.shareMsg.kind === 'err' ? 'is-err' : 'is-ok') }, state.shareMsg.text) : null,
-      state.shareOutput ? h('textarea', { class: 'bp-textarea', readonly: true, value: state.shareOutput }) : null);
-
-    const importInput = h('textarea', {
-      class: 'bp-textarea',
-      placeholder: 'Paste Arcana link (#b=...), JSON bundle, or IdleArc c2 / m2 code...',
-    });
-
-    const importCard = h('div', { class: 'bp-share-card' },
-      h('h3', {}, 'Import Build'),
-      importInput,
-      h('div', { class: 'bp-actions-row' },
-        h('button', {
-          type: 'button', class: 'bp-btn is-primary',
-          onclick: () => {
-            const raw = importInput.value.trim();
-            if (!raw) { state.importMsg = { kind: 'err', text: 'Paste a share link, JSON bundle, or c2/m2 code first.' }; render(); return; }
-            try {
-              const loaded = [];
-              const bundle = decodeArcanaHash(raw) || (raw.startsWith('{') ? JSON.parse(raw) : null);
-              if (bundle && (bundle.cs || bundle.sm)) {
-                if (bundle.cs) { state.skills = decodeSkillsC2(cs, bundle.cs); loaded.push('Class Skills'); }
-                if (bundle.sm) { state.map = decodeMapM2(sm, bundle.sm); loaded.push('Star Map'); }
-              } else {
-                const lines = raw.split(/\s+/).filter(Boolean);
-                for (const line of lines) {
-                  if (line.includes('c2~') || line.startsWith('c2')) {
-                    const ds = decodeSkillsC2(cs, line);
-                    if (ds) { state.skills = ds; loaded.push('Class Skills'); }
-                  } else if (line.includes('m2~') || line.startsWith('m2')) {
-                    const dm = decodeMapM2(sm, line);
-                    if (dm) { state.map = dm; loaded.push('Star Map'); }
-                  }
-                }
+      const exportCard = h('div', { class: 'bp-share-card' },
+        h('h3', {}, 'Export Build'),
+        h('p', { class: 'bp-modal-hint' }, 'Unchecked sections stay unchanged when someone imports your link. Checked empty sections clear them.'),
+        h('div', { class: 'bp-checks' },
+          h('div', { class: 'bp-check-row' },
+            h('label', {},
+              h('input', {
+                type: 'checkbox',
+                checked: state.exportSkills,
+                onchange: (e) => { state.exportSkills = e.target.checked; shareMsg = null; drawModal(); },
+              }),
+              `Skills (${cs.classes[state.skills.cls].name})`),
+            h('span', { class: 'bp-status ' + (hasSkillsData(state.skills) ? 'is-ready' : 'is-empty') },
+              hasSkillsData(state.skills) ? `${sSpent} pts` : 'Empty')),
+          h('div', { class: 'bp-check-row' },
+            h('label', {},
+              h('input', {
+                type: 'checkbox',
+                checked: state.exportMap,
+                onchange: (e) => { state.exportMap = e.target.checked; shareMsg = null; drawModal(); },
+              }),
+              'Star Board'),
+            h('span', { class: 'bp-status ' + (hasMapData(state.map) ? 'is-ready' : 'is-empty') },
+              hasMapData(state.map) ? `${mSpent} pts` : 'Empty')),
+          h('div', { class: 'bp-check-row' },
+            h('label', {},
+              h('input', {
+                type: 'checkbox',
+                checked: state.exportNotes,
+                onchange: (e) => { state.exportNotes = e.target.checked; shareMsg = null; drawModal(); },
+              }),
+              'Notes'),
+            h('span', { class: 'bp-status ' + (hasNotesData(state.notes) ? 'is-ready' : 'is-empty') },
+              hasNotesData(state.notes) ? `${nBytes} B` : 'Empty'))),
+        h('label', { class: 'bp-notes-field' },
+          h('span', { class: 'bp-notes-label' }, `Build Notes (${nBytes}/${MAX_NOTES_BYTES} B)`),
+          h('textarea', {
+            class: 'bp-textarea bp-notes-input',
+            placeholder: 'Optional short build notes (boss rotation, breakpoints, etc.)',
+            value: state.notes,
+            oninput: (e) => {
+              state.notes = sanitizeNotes(e.target.value);
+              if (state.notes.length > 0 && !state.exportNotes) state.exportNotes = true;
+              persist();
+            },
+            onblur: () => drawModal(),
+          })),
+        h('div', { class: 'bp-actions-row' },
+          h('button', {
+            type: 'button', class: 'bp-btn is-primary',
+            onclick: () => {
+              if (!anyChecked) {
+                shareMsg = { kind: 'err', text: 'Select at least one section to export.' };
+                shareOutput = '';
+                drawModal();
+                return;
               }
-              if (!loaded.length) throw new Error('Unrecognized build format.');
-              state.importMsg = { kind: 'ok', text: `Loaded: ${loaded.join(' + ')}. Switch tabs to inspect or edit.` };
-            } catch (err) {
-              state.importMsg = { kind: 'err', text: `Import failed: ${err.message}` };
-            }
-            render();
-          },
-        }, 'Import Build')),
-      state.importMsg ? h('div', { class: 'bp-msg ' + (state.importMsg.kind === 'err' ? 'is-err' : 'is-ok') }, state.importMsg.text) : null);
+              const baseUrl = `${location.origin}${location.pathname}`;
+              const link = encodeV2Link(cs, sm, buildSelectedSections(), baseUrl);
+              shareOutput = link;
+              writeClipboard(link, `Compact #b2 link copied (${link.length - baseUrl.length} chars)!`);
+            },
+          }, 'Copy Link'),
+          h('button', {
+            type: 'button', class: 'bp-btn',
+            onclick: () => {
+              if (!anyChecked) {
+                shareMsg = { kind: 'err', text: 'Select at least one section to export.' };
+                shareOutput = '';
+                drawModal();
+                return;
+              }
+              const json = JSON.stringify(buildJsonV2Payload(buildSelectedSections()), null, 2);
+              shareOutput = json;
+              writeClipboard(json, 'JSON v2 copied!');
+            },
+          }, 'Copy JSON'),
+          h('button', {
+            type: 'button', class: 'bp-btn',
+            onclick: () => {
+              const lines = [];
+              if (state.exportSkills && hasSkillsData(state.skills)) lines.push(encodeSkillsC2(cs, state.skills));
+              if (state.exportMap && hasMapData(state.map)) lines.push(encodeMapM2(sm, state.map));
+              if (!lines.length) {
+                shareMsg = { kind: 'err', text: 'Add points to Skills or Star Board to export IdleArc c2/m2 codes.' };
+                shareOutput = '';
+                drawModal();
+                return;
+              }
+              const raw = lines.join('\n');
+              shareOutput = raw;
+              writeClipboard(raw, 'IdleArc code copied!');
+            },
+          }, 'IdleArc c2/m2')),
+        shareMsg ? h('div', { class: 'bp-msg ' + (shareMsg.kind === 'err' ? 'is-err' : 'is-ok') }, shareMsg.text) : null,
+        shareOutput ? h('textarea', { class: 'bp-textarea', readonly: true, value: shareOutput }) : null);
 
-    return h('div', { class: 'bp-root' }, exportCard, importCard);
+      const importInput = h('textarea', {
+        class: 'bp-textarea',
+        placeholder: 'Paste compact #b2= link, legacy #b= link, JSON v1/v2, or IdleArc c2 / m2 code...',
+        value: draftImport,
+        oninput: (e) => { draftImport = e.target.value; },
+      });
+
+      const importCard = h('div', { class: 'bp-share-card' },
+        h('h3', {}, 'Import Build'),
+        importInput,
+        h('div', { class: 'bp-actions-row' },
+          h('button', {
+            type: 'button', class: 'bp-btn is-primary',
+            onclick: () => {
+              const raw = importInput.value.trim();
+              draftImport = raw;
+              if (!raw) {
+                importMsg = { kind: 'err', text: 'Paste a share link, JSON bundle, or c2/m2 code first.' };
+                drawModal();
+                return;
+              }
+              try {
+                const decoded = decodeShareInput(cs, sm, raw);
+                const merged = mergeImportedBuild(cs, sm, state, decoded.sections);
+                state.skills = merged.next.skills;
+                state.map = merged.next.map;
+                state.equip = merged.next.equip;
+                state.pets = merged.next.pets;
+                state.notes = merged.next.notes;
+
+                if (merged.updated.includes('Skills') && !merged.updated.includes('Star Board')) state.tab = 'skills';
+                else if (merged.updated.includes('Star Board') && !merged.updated.includes('Skills')) state.tab = 'map';
+
+                const parts = [];
+                if (merged.updated.length) parts.push(`Loaded: ${merged.updated.join(' + ')}`);
+                if (merged.cleared.length) parts.push(`Cleared: ${merged.cleared.join(' + ')}`);
+                const allWarn = [...decoded.warnings, ...merged.warnings];
+                if (allWarn.length) parts.push(allWarn.join(' '));
+
+                importMsg = { kind: 'ok', text: parts.join(' · ') || 'Build updated.' };
+                persist();
+                render();
+                drawModal();
+              } catch (err) {
+                importMsg = { kind: 'err', text: `Import failed: ${err.message}` };
+                drawModal();
+              }
+            },
+          }, 'Import')),
+        importMsg ? h('div', { class: 'bp-msg ' + (importMsg.kind === 'err' ? 'is-err' : 'is-ok') }, importMsg.text) : null);
+
+      bodyEl.replaceChildren(exportCard, importCard);
+    }
+
+    drawModal();
+    openOverlay({
+      title: 'Share & Import',
+      subtitle: 'Compact #b2 links, JSON v2, legacy #b links & IdleArc c2/m2 codes',
+      content: bodyEl,
+      triggerEl,
+      label: 'Share and import build',
+    });
   }
 
   function render() {
     removePopup();
+    persist();
+    const shareBtn = h('button', {
+      type: 'button',
+      class: 'bp-btn bp-mini-share',
+      onclick: (e) => openShareModal(e.currentTarget),
+    }, 'Share / Import');
     const miniHead = h('div', { class: 'bp-mini-head' },
-      h('span', { class: 'bp-mini-title' }, 'Build Planner'),
-      h('span', { class: 'bp-mini-sub' }, 'Season 3'));
-    const content = state.tab === 'skills'
-      ? renderSkillsTab()
-      : (state.tab === 'map' ? renderMapTab() : renderShareTab());
-    root.replaceChildren(h('div', { class: 'bp-root' }, miniHead, renderTabs(), content));
+      h('div', { class: 'bp-mini-left' },
+        h('span', { class: 'bp-mini-title' }, 'Build Planner'),
+        h('span', { class: 'bp-mini-sub' }, 'Season 3')),
+      shareBtn);
+    const noticeEl = state.notice
+      ? h('div', { class: 'bp-msg is-ok bp-notice' },
+          h('span', {}, state.notice),
+          h('button', {
+            type: 'button',
+            class: 'bp-pop-close',
+            'aria-label': 'Dismiss notice',
+            onclick: () => { state.notice = null; render(); },
+          }, '×'))
+      : null;
+    const content = state.tab === 'skills' ? renderSkillsTab() : renderMapTab();
+    root.replaceChildren(h('div', { class: 'bp-root' }, miniHead, renderTabs(), noticeEl, content));
     if (state.tab === 'skills' && state.skills.popupOpen) {
       requestAnimationFrame(showSkillPopup);
     }
   }
 
   try {
-    if (location.hash && location.hash.includes('b=')) {
-      const bundle = decodeArcanaHash(location.hash);
-      if (bundle?.cs) state.skills = decodeSkillsC2(cs, bundle.cs) || state.skills;
-      if (bundle?.sm) state.map = decodeMapM2(sm, bundle.sm) || state.map;
-      if (bundle?.cs && !bundle?.sm) state.tab = 'skills';
-      else if (bundle?.sm && !bundle?.cs) state.tab = 'map';
+    if (location.hash && (location.hash.includes('b2=') || location.hash.includes('b='))) {
+      const decoded = decodeShareInput(cs, sm, location.hash);
+      const merged = mergeImportedBuild(cs, sm, state, decoded.sections);
+      state.skills = merged.next.skills;
+      state.map = merged.next.map;
+      state.equip = merged.next.equip;
+      state.pets = merged.next.pets;
+      state.notes = merged.next.notes;
+      if (merged.updated.includes('Skills') && !merged.updated.includes('Star Board')) state.tab = 'skills';
+      else if (merged.updated.includes('Star Board') && !merged.updated.includes('Skills')) state.tab = 'map';
+      const parts = [];
+      if (merged.updated.length) parts.push(`Loaded shared ${merged.updated.join(' + ')}`);
+      if (merged.cleared.length) parts.push(`Cleared ${merged.cleared.join(' + ')}`);
+      const allWarn = [...decoded.warnings, ...merged.warnings];
+      if (allWarn.length) parts.push(allWarn.join(' '));
+      state.notice = parts.join(' · ') || null;
+      persist();
     }
-  } catch (_) {
-    // Ignore invalid hash on startup
+  } catch (err) {
+    state.notice = `Could not load shared link: ${err.message}`;
   }
 
   render();
 }
 
 const { body } = mountPage({ head: false });
-body.replaceChildren(h('div', { class: 'a-note' }, 'Loading Season 3 Class Skills & Star Map data…'));
+body.replaceChildren(h('div', { class: 'a-note' }, 'Loading Season 3 Class Skills & Star Board data…'));
 loadData()
   .then(data => buildApp(body, data))
   .catch(err => body.replaceChildren(h('div', { class: 'a-note warn' }, String(err.message || err))));

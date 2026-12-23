@@ -15,6 +15,24 @@
   padding: 2px 2px 0;
 }
 
+.bp-mini-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bp-mini-share {
+  padding: 5px 10px;
+  font-size: 0.75rem;
+}
+
+.bp-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .bp-mini-title {
   font-size: 0.92rem;
   font-weight: 800;
@@ -30,7 +48,7 @@
 
 .bp-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 4px;
   background: rgba(15, 13, 28, 0.92);
   border: 1px solid rgba(167, 139, 250, 0.22);
@@ -500,7 +518,7 @@
   border: 1px solid rgba(167, 139, 250, 0.25);
   background:
     radial-gradient(circle at 50% 45%, rgba(66, 57, 119, 0.48), rgba(14, 11, 26, 0.92)),
-    #140f24 url('../../assets/season/starmap-backdrop.webp'), url('https://idlearc.com/static/images/season/starmap-backdrop.webp') center/cover;
+    #140f24 url('https://idlearc.com/static/images/season/starmap-backdrop.webp') center/cover;
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -747,6 +765,37 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.bp-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bp-modal-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #a9a2be;
+}
+
+.bp-notes-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bp-notes-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #b4aec8;
+}
+
+.bp-notes-input {
+  min-height: 58px;
+  font-family: inherit;
+  font-size: 0.8rem;
 }
 
 .bp-cap-pill {

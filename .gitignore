@@ -1,5 +1,6 @@
 *.raw.json
 data/mage-s3.raw.json
+arcana-data/
 .env
 .env.*
 node_modules/
