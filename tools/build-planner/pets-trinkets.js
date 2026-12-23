@@ -35,7 +35,7 @@ export function sanitizePetTeam(data, raw) {
         instinct: instincts.has(slot.instinct) ? slot.instinct : "",
         rank,
         mutations,
-        signaturePetId: petIds.has(slot.signaturePetId) ? slot.signaturePetId : petId
+        signaturePetId: petId ? (petIds.has(slot.signaturePetId) ? slot.signaturePetId : petId) : ""
       };
     })
   };
@@ -74,7 +74,7 @@ export function petTeamWarnings(data, team) {
   const signatureCounts = {};
   for (const slot of slots) {
     for (const mutation of slot.mutations.filter(Boolean)) mutationCounts[mutation] = (mutationCounts[mutation] || 0) + 1;
-    const signaturePet = data.pets.find(p => p.id === slot.signaturePetId);
+    const signaturePet = slot.petId ? data.pets.find(p => p.id === slot.signaturePetId) : null;
     const signatureName = signaturePet?.signature?.name;
     if (signatureName) {
       signatureCounts[signatureName] = (signatureCounts[signatureName] || 0) + 1;
@@ -159,7 +159,7 @@ export function renderPetTab(h, data, team, onChange) {
         pet ? h("span", { class: "bp-extra-tag" }, `${pet.element} · ${pet.name}`) : null),
       h("div", { class: "bp-extra-grid" },
         h("label", { class: "bp-extra-field" }, "Species",
-          h("select", { value: slot.petId, onchange: e => update(i, { petId: e.target.value, signaturePetId: slot.signaturePetId || e.target.value }) },
+          h("select", { value: slot.petId, onchange: e => update(i, { petId: e.target.value, signaturePetId: e.target.value ? (slot.signaturePetId || e.target.value) : "" }) },
             ...petOptions.map(o => h("option", { value: o.value, selected: o.value === slot.petId }, o.label)))),
         h("label", { class: "bp-extra-field" }, "Nature",
           h("select", { value: slot.nature, onchange: e => update(i, { nature: e.target.value }) },
@@ -187,7 +187,7 @@ export function renderPetTab(h, data, team, onChange) {
             }, `${m.name} · +${m.valuePct}% · ${m.nature}`))));
       })),
       h("label", { class: "bp-extra-field" }, "Signature (transferable)",
-        h("select", { value: slot.signaturePetId || slot.petId, onchange: e => update(i, { signaturePetId: e.target.value }) },
+        h("select", { value: slot.signaturePetId || slot.petId, disabled: !pet, onchange: e => update(i, { signaturePetId: e.target.value }) },
           ...signatureOptions.map(o => h("option", { value: o.value, selected: o.value === (slot.signaturePetId || slot.petId) }, o.label)))),
       pet ? h("div", { class: "bp-extra-detail" },
         h("span", {}, `Signature: ${signaturePet?.signature.name || pet.signature.name}`),
