@@ -71,9 +71,22 @@ export function petTeamWarnings(data, team) {
   const instincts = slots.map(s => s.instinct).filter(Boolean);
   const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
   const mutationCounts = {};
-  for (const s of slots) for (const m of s.mutations.filter(Boolean)) mutationCounts[m] = (mutationCounts[m] || 0) + 1;
+  const signatureCounts = {};
+  for (const slot of slots) {
+    for (const mutation of slot.mutations.filter(Boolean)) mutationCounts[mutation] = (mutationCounts[mutation] || 0) + 1;
+    const signaturePet = data.pets.find(p => p.id === slot.signaturePetId);
+    const signatureName = signaturePet?.signature?.name;
+    if (signatureName) {
+      signatureCounts[signatureName] = (signatureCounts[signatureName] || 0) + 1;
+      const key = `Signature: ${signatureName}`;
+      mutationCounts[key] = (mutationCounts[key] || 0) + 1;
+    }
+  }
   for (const [name, count] of Object.entries(mutationCounts)) {
-    if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: selected on ${count} pets; team cap is ${data.basics.mutationCapPerTeam}.`);
+    if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: selected ${count} times; team cap is ${data.basics.mutationCapPerTeam}.`);
+  }
+  for (const [name, count] of Object.entries(signatureCounts)) {
+    if (count > 1 && count <= data.basics.mutationCapPerTeam) warnings.push(`Signature ${name} is selected on ${count} pets and uses ${count}/${data.basics.mutationCapPerTeam} team mutation slots.`);
   }
   for (const name of new Set(instincts)) {
     const count = instincts.filter(x => x === name).length;
@@ -186,7 +199,7 @@ export function renderPetTab(h, data, team, onChange) {
       h("strong", {}, "Season 3 Pet Team"),
       h("span", {}, "4 slots · 5 mutation positions per pet · Codex mutation values shown at Rank 1")),
     h("div", { class: "bp-extra-rules" },
-      `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature. The editor checks the four normal slots; the Codex does not classify Signature Nature, so some cases remain unverified.`),
+      `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation, including Signatures. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature. The editor checks the four normal slots; the Codex does not classify Signature Nature, so some cases remain unverified.`),
     ...cards,
     warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
 }
