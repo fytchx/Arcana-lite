@@ -126,6 +126,9 @@ export function renderPetTab(h, data, team, onChange) {
     const pet = data.pets.find(p => p.id === slot.petId);
     const nature = data.natures.find(n => n.name === slot.nature);
     const mutations = nature?.rank1Mutations || [];
+    const teamPets = team.slots.map(s => data.pets.find(p => p.id === s.petId)).filter(Boolean);
+    const kinCount = pet ? teamPets.filter(p => p.element === pet.element).length : 0;
+    const rainbowCount = new Set(teamPets.map(p => p.element)).size;
     const signaturePet = data.pets.find(p => p.id === (slot.signaturePetId || slot.petId));
     return h("section", { class: "bp-extra-card" },
       h("div", { class: "bp-extra-head" },
@@ -152,7 +155,7 @@ export function renderPetTab(h, data, team, onChange) {
             update(i, { mutations: next });
           }}),
           h("span", {}, `${m.name} · +${m.valuePct}%`),
-          h("small", {}, m.type === "standard" ? "Standard" : m.type === "kin" ? "Kin bond" : "Rainbow bond"));
+          h("small", {}, m.type === "standard" ? "Standard" : m.type === "kin" ? `Kin · ${kinCount || "—"} matching` : `Rainbow · ${rainbowCount} elements`));
       })),
       h("label", { class: "bp-extra-field" }, "Signature (transferable)",
         h("select", { value: slot.signaturePetId || slot.petId, onchange: e => update(i, { signaturePetId: e.target.value }) },
