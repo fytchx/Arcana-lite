@@ -31,6 +31,7 @@ import {
   serializeSkills,
   skillsPointsSpent,
 } from './schema.js';
+import { renderPetTab, renderTrinketTab, emptyPetTeam, sanitizePetTeam, emptyTrinketLoadout, sanitizeTrinketLoadout, hasPetTeamData, hasTrinketData } from './pets-trinkets.js';
 import {
   buildJsonV2Payload,
   decodeShareInput,
@@ -146,13 +147,15 @@ function seasonImg(artName, clsName, alt = '') {
 }
 
 async function loadData() {
-  const [csRes, smRes] = await Promise.all([
+  const [csRes, smRes, petsRes, trinketsRes] = await Promise.all([
     fetch('../../data/class-skills-s3.json'),
     fetch('../../data/star-map-v18.json'),
+    fetch('../../data/pets-codex-s3.json'),
+    fetch('../../data/trinkets-codex-s3.json'),
   ]);
-  if (!csRes.ok || !smRes.ok) throw new Error('Failed to load Season 3 planner data.');
-  const [cs, sm] = await Promise.all([csRes.json(), smRes.json()]);
-  return { cs, sm };
+  if (![csRes, smRes, petsRes, trinketsRes].every(r => r.ok)) throw new Error('Failed to load Season 3 planner data.');
+  const [cs, sm, petsData, trinketsData] = await Promise.all([csRes.json(), smRes.json(), petsRes.json(), trinketsRes.json()]);
+  return { cs, sm, petsData, trinketsData };
 }
 
 function getChapterPlan(ms, idx) {
@@ -222,21 +225,24 @@ function skillCapInfo(cs, sk, r, bonus) {
   return { capRank: minCapRank, hasUncapped, wasteBase, isPartial: hasUncapped };
 }
 
-function buildApp(root, { cs, sm }) {
+function buildApp(root, { cs, sm, petsData, trinketsData }) {
   const db = store(STORAGE_KEY);
   const saved = db.get({});
 
   const state = {
-    tab: saved.tab === 'map' ? 'map' : 'skills',
+    tab: ['skills', 'map', 'pets', 'trinkets'].includes(saved.tab) ? saved.tab : 'skills',
     skills: emptySkillsState(cs, 'mage'),
     map: emptyMapState(),
-    equip: sanitizeOptionalSection(saved.equip),
-    pets: sanitizeOptionalSection(saved.pets),
+    equip: { ...(saved.equip && typeof saved.equip === 'object' ? saved.equip : {}), trinkets: sanitizeTrinketLoadout(trinketsData, saved.equip?.trinkets) },
+    pets: sanitizePetTeam(petsData, saved.pets),
+    equip: { ...(saved.equip && typeof saved.equip === 'object' ? saved.equip : {}), trinkets: sanitizeTrinketLoadout(trinketsData, saved.equip?.trinkets) },
     notes: sanitizeNotes(saved.notes),
     notice: null,
     exportSkills: true,
     exportMap: true,
     exportNotes: false,
+    exportPets: false,
+    exportEquip: false,
   };
 
   try {
@@ -252,7 +258,7 @@ function buildApp(root, { cs, sm }) {
       skills: serializeSkills(state.skills),
       map: serializeMap(state.map),
       equip: state.equip,
-      pets: state.pets,
+      pets: sanitizePetTeam(petsData, state.pets),
       notes: state.notes,
     });
   }
@@ -430,7 +436,9 @@ function buildApp(root, { cs, sm }) {
     }, label, hasData ? h('span', { class: 'bp-tab-dot', title: 'Has data' }) : null);
     return h('div', { class: 'bp-tabs' },
       mk('skills', 'Skills', sSpent > 0),
-      mk('map', 'Star Board', mSpent > 0));
+      mk('map', 'Star Board', mSpent > 0),
+      mk('pets', 'Pets', hasPetTeamData(state.pets)),
+      mk('trinkets', 'Trinkets', hasTrinketData(state.equip?.trinkets)));
   }
 
   function renderSkillsTab() {
@@ -546,6 +554,14 @@ function buildApp(root, { cs, sm }) {
       : h('div', { class: 'bp-respec-line' }, 'Tap a skill for details & +/− · Tap again to +1');
 
     return h('div', { class: 'bp-root' }, clsBtns, bar, specTabs, treeWrap, respecNote);
+  }
+
+  function renderPetsTab() {
+    return renderPetTab(h, petsData, state.pets, next => { state.pets = next; persist(); render(); });
+  }
+
+  function renderTrinketsTab() {
+    return renderTrinketTab(h, trinketsData, state.equip.trinkets, next => { state.equip = { ...state.equip, trinkets: next }; persist(); render(); });
   }
 
   function renderMapTab() {
@@ -766,6 +782,8 @@ function buildApp(root, { cs, sm }) {
     const sections = {};
     if (state.exportSkills) sections.skills = hasSkillsData(state.skills) ? state.skills : null;
     if (state.exportMap) sections.map = hasMapData(state.map) ? state.map : null;
+    if (state.exportPets) sections.pets = hasPetTeamData(state.pets) ? state.pets : null;
+    if (state.exportEquip) sections.equip = hasTrinketData(state.equip?.trinkets) ? state.equip : null;
     if (state.exportNotes) sections.notes = sanitizeNotes(state.notes);
     return sections;
   }
@@ -797,7 +815,7 @@ function buildApp(root, { cs, sm }) {
       const sSpent = skillsPointsSpent(state.skills);
       const mSpent = mapPointsSpent(state.map);
       const nBytes = new TextEncoder().encode(state.notes || '').length;
-      const anyChecked = state.exportSkills || state.exportMap || state.exportNotes;
+      const anyChecked = state.exportSkills || state.exportMap || state.exportPets || state.exportEquip || state.exportNotes;
 
       const exportCard = h('div', { class: 'bp-share-card' },
         h('h3', {}, 'Export Build'),
@@ -832,7 +850,13 @@ function buildApp(root, { cs, sm }) {
               }),
               'Notes'),
             h('span', { class: 'bp-status ' + (hasNotesData(state.notes) ? 'is-ready' : 'is-empty') },
-              hasNotesData(state.notes) ? `${nBytes} B` : 'Empty'))),
+              hasNotesData(state.notes) ? `${nBytes} B` : 'Empty')),
+          h('div', { class: 'bp-check-row' },
+            h('label', {}, h('input', { type: 'checkbox', checked: state.exportPets, onchange: e => { state.exportPets = e.target.checked; shareMsg = null; drawModal(); } }), 'Pets'),
+            h('span', { class: 'bp-status ' + (hasPetTeamData(state.pets) ? 'is-ready' : 'is-empty') }, hasPetTeamData(state.pets) ? 'Team configured' : 'Empty')),
+          h('div', { class: 'bp-check-row' },
+            h('label', {}, h('input', { type: 'checkbox', checked: state.exportEquip, onchange: e => { state.exportEquip = e.target.checked; shareMsg = null; drawModal(); } }), 'Trinkets'),
+            h('span', { class: 'bp-status ' + (hasTrinketData(state.equip?.trinkets) ? 'is-ready' : 'is-empty') }, hasTrinketData(state.equip?.trinkets) ? 'Loadout configured' : 'Empty')))),
         h('label', { class: 'bp-notes-field' },
           h('span', { class: 'bp-notes-label' }, `Build Notes (${nBytes}/${MAX_NOTES_BYTES} B)`),
           h('textarea', {
@@ -983,7 +1007,7 @@ function buildApp(root, { cs, sm }) {
             onclick: () => { state.notice = null; render(); },
           }, '×'))
       : null;
-    const content = state.tab === 'skills' ? renderSkillsTab() : renderMapTab();
+    const content = state.tab === 'skills' ? renderSkillsTab() : state.tab === 'map' ? renderMapTab() : state.tab === 'pets' ? renderPetsTab() : renderTrinketsTab();
     root.replaceChildren(h('div', { class: 'bp-root' }, miniHead, renderTabs(), noticeEl, content));
     if (state.tab === 'skills' && state.skills.popupOpen) {
       requestAnimationFrame(showSkillPopup);
