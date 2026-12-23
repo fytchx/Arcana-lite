@@ -167,7 +167,7 @@ The existing Pathfinder's expected-attempt/refund implementation is not automati
 
 The engine should calculate material totals by source monster/biome and then aggregate any shared materials correctly. Keep fragments/essences and monster drops distinct where the UI needs to show them. The grid should only display real, source-backed monster/material mappings. If a biome does not have five valid monster cells in the source, resolve the data mismatch rather than inventing a monster.
 
-The previous Hub direction (2026-12-04) described 11 independently configured equipment rows with individual levels and quantities. **This newer owner decision supersedes that UI direction for this calculator:** one shared starting rarity/rank, one shared target rarity/rank, and one quantity from 1–11. The shared recipe schedule and the need to verify the October 17 workbook remain relevant. Do not reintroduce the old 11-row form.
+The previous Hub direction (2026-12-04) described 11 independently configured equipment rows with individual levels and quantities. **This newer owner decision supersedes that UI direction for this calculator:** one shared starting rarity/rank, one shared target rarity/rank, and one quantity from 1–11. The confirmed Season 2 recipe schedule remains the baseline. Do not reintroduce the old 11-row form or reopen the already-confirmed material values as a blocker.
 
 ### 3.4 Pathfinder tab — restore the original interaction
 
@@ -367,12 +367,11 @@ The current `#b=` URL encodes JSON as Base64URL, which adds overhead. The existi
 
 ### Build Planner
 
-### Build Planner
 
 Before implementing item/pet selectors:
 - verify current item IDs, names, slot compatibility and two-handed rules;
 - verify current official item artwork mapping;
-- verify the S3 pet catalog, nature choices and five mutation selections per pet;
+- defer Pet selector implementation until the owner supplies additional pet data; then verify the current pet catalog, nature choices, five mutation selections and duplicate-selection rules;
 - verify current class skill and Star Map revisions;
 - preserve data-source/version metadata with datasets.
 
@@ -413,7 +412,6 @@ Do not implement everything in one large change. Use small reviewable phases and
 
 ### Phase 2 — Upgrade Calculator UI
 
-### Phase 2 — Upgrade Calculator UI
 - Build the compact shared start/goal/quantity setup.
 - Build the five-monster-per-biome grid with faded biome artwork and three quantities per monster.
 - Add the compact monster detail surface.
@@ -430,7 +428,6 @@ Do not implement everything in one large change. Use small reviewable phases and
 
 ### Phase 4 — Build Planner data model and sharing
 
-### Phase 4 — Build Planner data model and sharing
 - Define and validate the canonical four-section build schema.
 - Add equipment, pet and notes fields without breaking existing Skills/Star Map imports.
 - Implement partial import/export semantics.
@@ -450,7 +447,6 @@ Do not implement everything in one large change. Use small reviewable phases and
 
 ### Phase 7 — Star Board polish
 
-### Phase 7 — Star Board polish
 - Review current mobile UI.
 - Implement targeted layout/readability/touch improvements.
 - Preserve and regression-test Star Map v18 calculations and imports.
