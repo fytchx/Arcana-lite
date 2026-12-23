@@ -68,13 +68,14 @@ export function petTeamWarnings(data, team) {
   const pets = slots.map(s => data.pets.find(p => p.id === s.petId)).filter(Boolean);
   const elements = pets.map(p => p.element);
   const uniqueElements = new Set(elements).size;
-  const instincts = slots.map(s => s.instinct).filter(Boolean);
+  const instincts = slots.filter(s => s.petId).map(s => s.instinct).filter(Boolean);
   const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
   const mutationCounts = {};
   const signatureCounts = {};
   for (const slot of slots) {
+    if (!slot.petId) continue;
     for (const mutation of slot.mutations.filter(Boolean)) mutationCounts[mutation] = (mutationCounts[mutation] || 0) + 1;
-    const signaturePet = slot.petId ? data.pets.find(p => p.id === slot.signaturePetId) : null;
+    const signaturePet = data.pets.find(p => p.id === slot.signaturePetId);
     const signatureName = signaturePet?.signature?.name;
     if (signatureName) {
       signatureCounts[signatureName] = (signatureCounts[signatureName] || 0) + 1;
