@@ -235,7 +235,6 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
     map: emptyMapState(),
     equip: { ...(saved.equip && typeof saved.equip === 'object' ? saved.equip : {}), trinkets: sanitizeTrinketLoadout(trinketsData, saved.equip?.trinkets) },
     pets: sanitizePetTeam(petsData, saved.pets),
-    equip: { ...(saved.equip && typeof saved.equip === 'object' ? saved.equip : {}), trinkets: sanitizeTrinketLoadout(trinketsData, saved.equip?.trinkets) },
     notes: sanitizeNotes(saved.notes),
     notice: null,
     exportSkills: true,
@@ -856,7 +855,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
             h('span', { class: 'bp-status ' + (hasPetTeamData(state.pets) ? 'is-ready' : 'is-empty') }, hasPetTeamData(state.pets) ? 'Team configured' : 'Empty')),
           h('div', { class: 'bp-check-row' },
             h('label', {}, h('input', { type: 'checkbox', checked: state.exportEquip, onchange: e => { state.exportEquip = e.target.checked; shareMsg = null; drawModal(); } }), 'Trinkets'),
-            h('span', { class: 'bp-status ' + (hasTrinketData(state.equip?.trinkets) ? 'is-ready' : 'is-empty') }, hasTrinketData(state.equip?.trinkets) ? 'Loadout configured' : 'Empty')))),
+            h('span', { class: 'bp-status ' + (hasTrinketData(state.equip?.trinkets) ? 'is-ready' : 'is-empty') }, hasTrinketData(state.equip?.trinkets) ? 'Loadout configured' : 'Empty'))),
         h('label', { class: 'bp-notes-field' },
           h('span', { class: 'bp-notes-label' }, `Build Notes (${nBytes}/${MAX_NOTES_BYTES} B)`),
           h('textarea', {
@@ -946,11 +945,13 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
                 const merged = mergeImportedBuild(cs, sm, state, decoded.sections);
                 state.skills = merged.next.skills;
                 state.map = merged.next.map;
-                state.equip = merged.next.equip;
-                state.pets = merged.next.pets;
+                state.equip = { ...(merged.next.equip && typeof merged.next.equip === 'object' ? merged.next.equip : {}), trinkets: sanitizeTrinketLoadout(trinketsData, merged.next.equip?.trinkets) };
+                state.pets = sanitizePetTeam(petsData, merged.next.pets);
                 state.notes = merged.next.notes;
 
-                if (merged.updated.includes('Skills') && !merged.updated.includes('Star Board')) state.tab = 'skills';
+                if (merged.updated.includes('Pets')) state.tab = 'pets';
+                else if (merged.updated.includes('Equipment')) state.tab = 'trinkets';
+                else if (merged.updated.includes('Skills') && !merged.updated.includes('Star Board')) state.tab = 'skills';
                 else if (merged.updated.includes('Star Board') && !merged.updated.includes('Skills')) state.tab = 'map';
 
                 const parts = [];
@@ -1020,10 +1021,12 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
       const merged = mergeImportedBuild(cs, sm, state, decoded.sections);
       state.skills = merged.next.skills;
       state.map = merged.next.map;
-      state.equip = merged.next.equip;
-      state.pets = merged.next.pets;
+      state.equip = { ...(merged.next.equip && typeof merged.next.equip === 'object' ? merged.next.equip : {}), trinkets: sanitizeTrinketLoadout(trinketsData, merged.next.equip?.trinkets) };
+      state.pets = sanitizePetTeam(petsData, merged.next.pets);
       state.notes = merged.next.notes;
-      if (merged.updated.includes('Skills') && !merged.updated.includes('Star Board')) state.tab = 'skills';
+      if (merged.updated.includes('Pets')) state.tab = 'pets';
+      else if (merged.updated.includes('Equipment')) state.tab = 'trinkets';
+      else if (merged.updated.includes('Skills') && !merged.updated.includes('Star Board')) state.tab = 'skills';
       else if (merged.updated.includes('Star Board') && !merged.updated.includes('Skills')) state.tab = 'map';
       const parts = [];
       if (merged.updated.length) parts.push(`Loaded shared ${merged.updated.join(' + ')}`);
