@@ -27,9 +27,9 @@ export const ENTRIES = [
   },
   {
     id: 'build-planner', category: 'tools', status: 'live',
-    title: 'Build Planner', blurb: 'Class Skills and Star Map planner with share, import & export',
-    meta: 'Skill tree · Star Map',
-    path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-20',
+    title: 'Build Planner', blurb: 'Plan Class Skills, Star Board, Pets and Trinkets with share and import',
+    meta: 'Skills · Star Board · Pets · Trinkets',
+    path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-23',
   },
   {
     id: 'ml-xp', category: 'tools', status: 'soon',
