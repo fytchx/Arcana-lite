@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { emptyPetTeam, sanitizePetTeam, petTeamWarnings, emptyTrinketLoadout, sanitizeTrinketLoadout, hasPetTeamData, hasTrinketData } from '../tools/build-planner/pets-trinkets.js';
 import { encodeBuildV2Code, decodeBuildV2Code } from '../tools/build-planner/share.js';
 import { emptySkillsState } from '../tools/build-planner/schema.js';
@@ -67,4 +69,14 @@ test('Pets and Trinkets survive compact #b2 share/import as optional sections', 
   assert.deepEqual(decoded.sections.equip, equip);
   assert.equal(Object.hasOwn(decoded.sections, 'skills'), false);
   assert.equal(emptySkillsState(cs).cls, 'mage');
+});
+
+
+test('Build Planner browser modules pass Node syntax checks without executing browser code', () => {
+  for (const path of [
+    '../tools/build-planner/tool.js',
+    '../tools/build-planner/pets-trinkets.js',
+  ]) {
+    execFileSync(process.execPath, ['--check', fileURLToPath(new URL(path, import.meta.url))]);
+  }
 });
