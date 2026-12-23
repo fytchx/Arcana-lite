@@ -27,3 +27,19 @@ Structured data extracted from the December 23, 2026 in-game Codex screenshots f
    - `Twin Soul`: holds its own Signature (x2).
    - `Specialist`: 4 of 5 mutations match its Nature (all x1.2).
 4. Keep **Ameba** flagged in UI/data notes: it carried over from `tools/pet-planner/tool.js` and did not appear in the 2026-12-23 Extra Hit / Double Damage filter screenshots.
+
+
+## Build Planner implementation — feature branch
+
+Work has started on `feature/pet-trinket-planner` from the current `main` head. It is not merged or deployed.
+
+- Adds Pets and Trinkets as separate Build Planner tabs. Trinkets remain distinct from the 11 normal equipment slots.
+- Pet team state contains four slots, species, Nature, Instinct, an optional team rank for Elder/Runt's Luck checks, up to four selected Nature mutations, and a transferable Signature selection (the fifth mutation position).
+- The editor checks duplicate Instincts, the two-pet mutation cap, element conditions for Lone Wolf / One Blood / Rainbow Pact, Purebred, Twin Soul, Specialist, and strict highest/lowest rank conditions when all four ranks are entered.
+- The editor shows Rank-1 Nature mutation values only. It does not extrapolate mutation rank scaling.
+- Trinket state contains three separate slots, Codex trinket selection, quality tier, and side-line selections. Slot 3 is marked as unlocking at ML 185. The editor records choices but does not calculate combat effects.
+- Pet and Trinket state are included in the existing optional `pets` and `equip` share sections, preserving the compact `#b2` format and partial-import behavior.
+- Ameba remains visibly marked as prior-planner data, not confirmed in the current Codex capture. Updraft's obscured percentage remains flagged for verification.
+- No account/login features or backend were added.
+
+The feature branch requires CI and phone-width browser review before it is considered ready. Do not merge or publish without owner approval.
