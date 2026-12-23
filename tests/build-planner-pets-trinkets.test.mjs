@@ -38,7 +38,7 @@ test('Pet Nature affects frequency, not which Codex mutations can be selected', 
 test('Pet sanitizer rejects unknown species, mutation names, and invalid Instincts', () => {
   const team = sanitizePetTeam(petsData, { slots: [{ petId: 'missing', nature: 'missing', instinct: 'missing', mutations: ['not a mutation'] }] });
   assert.equal(team.slots[0].petId, '');
-  assert.equal(team.slots[0].nature, petsData.natures[0].name);
+  assert.equal(team.slots[0].nature, '', 'Invalid Nature should fall back to an unselected value.');
   assert.equal(team.slots[0].instinct, '');
   assert.deepEqual(team.slots[0].mutations.filter(Boolean), []);
 });
