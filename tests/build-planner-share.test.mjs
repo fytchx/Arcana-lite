@@ -180,6 +180,11 @@ test('rejects malformed inputs and sanitizes invalid skill ranks', () => {
   assert.throws(() => decodeShareInput(cs, sm, ''));
   assert.throws(() => decodeShareInput(cs, sm, 'not-a-build-code'));
   assert.throws(() => decodeBuildV2Code(cs, sm, '!!!bad-b64!!!'));
+  assert.throws(
+    () => decodeBuildV2Code(cs, sm, 'A'),
+    /Incomplete share code.*truncated/,
+    'Impossible Base64URL lengths should report a truncated link instead of leaking an atob error.'
+  );
 
   const warnings = [];
   const sk = flatClassSkills(cs, 'druid')[0].skill;

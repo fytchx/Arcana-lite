@@ -26,13 +26,26 @@ export function bytesToB64Url(bytes) {
 }
 
 export function b64UrlToBytes(str) {
-  if (typeof str !== 'string' || !/^[A-Za-z0-9\-_]*$/.test(str)) {
-    throw new Error('Invalid Base64URL input.');
+  if (typeof str !== 'string' || !/^[A-Za-z0-9\-_]+$/.test(str)) {
+    throw new Error('Invalid Base64URL share code. Check that the entire code was copied.');
   }
+
+  // A Base64URL token whose length is 1 modulo 4 can never be valid.
+  // Previously this reached atob() and surfaced as an opaque browser
+  // DOMException. In practice this usually means a copied URL was truncated.
+  if (str.length % 4 === 1) {
+    throw new Error('Incomplete share code: the copied link appears to be truncated. Copy the full link and try again.');
+  }
+
   const norm = str.replace(/-/g, '+').replace(/_/g, '/');
   const padded = norm + '='.repeat((4 - (norm.length % 4)) % 4);
   if (typeof atob === 'function') {
-    const bin = atob(padded);
+    let bin;
+    try {
+      bin = atob(padded);
+    } catch {
+      throw new Error('Invalid share-code encoding. The link may have been altered or truncated.');
+    }
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
