@@ -1,0 +1,302 @@
+{
+  "frozen-tear": {
+    "biome": "Shattered Summit",
+    "monster": "Blizzard Wraith",
+    "tier": "9"
+  },
+  "razorback-bristle": {
+    "biome": "Elderwood",
+    "monster": "Razorback Boar",
+    "tier": "6"
+  },
+  "elderwood-heart": {
+    "biome": "Elderwood",
+    "monster": "Elder Treant",
+    "tier": "6"
+  },
+  "warlord-totem": {
+    "biome": "Elderwood",
+    "monster": "Ogre Warlord",
+    "tier": "6"
+  },
+  "glass-carapace": {
+    "biome": "Glasslands",
+    "monster": "Glass Scarab",
+    "tier": "7"
+  },
+  "crystal-stinger": {
+    "biome": "Glasslands",
+    "monster": "Crystal Scorpion",
+    "tier": "7"
+  },
+  "mirage-essence": {
+    "biome": "Glasslands",
+    "monster": "Mirage Djinn",
+    "tier": "7"
+  },
+  "vitric-core": {
+    "biome": "Glasslands",
+    "monster": "Glassforged Colossus",
+    "tier": "7"
+  },
+  "stormglass-shard": {
+    "biome": "Glasslands",
+    "monster": "Shardstorm Devil",
+    "tier": "7"
+  },
+  "abyssal-gland": {
+    "biome": "Drowned Abyss",
+    "monster": "Abyssal Leech",
+    "tier": "8"
+  },
+  "plague-ichor": {
+    "biome": "Drowned Abyss",
+    "monster": "Plague Toad",
+    "tier": "8"
+  },
+  "drowned-soul": {
+    "biome": "Drowned Abyss",
+    "monster": "Drowned Wraith",
+    "tier": "8"
+  },
+  "goliath-vertebra": {
+    "biome": "Drowned Abyss",
+    "monster": "Drowned Goliath",
+    "tier": "8"
+  },
+  "hydra-heart": {
+    "biome": "Drowned Abyss",
+    "monster": "Elder Hydra",
+    "tier": "8"
+  },
+  "everfrost-dust": {
+    "biome": "Shattered Summit",
+    "monster": "Avalanche Sprite",
+    "tier": "9"
+  },
+  "gloomfang-venom": {
+    "biome": "Elderwood",
+    "monster": "Gloomfang Spider",
+    "tier": "6"
+  },
+  "primal-fur": {
+    "biome": "Shattered Summit",
+    "monster": "Primal Yeti",
+    "tier": "9"
+  },
+  "glacier-bone": {
+    "biome": "Shattered Summit",
+    "monster": "Summit Colossus",
+    "tier": "9"
+  },
+  "elder-dragon-fang": {
+    "biome": "Shattered Summit",
+    "monster": "Elder Frost Dragon",
+    "tier": "9"
+  },
+  "umbral-mote": {
+    "biome": "Umbral Rift",
+    "monster": "Umbral Wisp",
+    "tier": "10"
+  },
+  "riftblade-shard": {
+    "biome": "Umbral Rift",
+    "monster": "Riftblade Assassin",
+    "tier": "10"
+  },
+  "nightmare-claw": {
+    "biome": "Umbral Rift",
+    "monster": "Nightmare Stalker",
+    "tier": "10"
+  },
+  "rift-plating": {
+    "biome": "Umbral Rift",
+    "monster": "Rift Warden",
+    "tier": "10"
+  },
+  "behemoth-eye": {
+    "biome": "Umbral Rift",
+    "monster": "Umbral Behemoth",
+    "tier": "10"
+  },
+  "shade-ash": {
+    "biome": "Oblivion's Crown",
+    "monster": "Cinder Shade",
+    "tier": "11"
+  },
+  "voidflame-brand": {
+    "biome": "Oblivion's Crown",
+    "monster": "Voidflame Sorcerer",
+    "tier": "11"
+  },
+  "oblivion-plate": {
+    "biome": "Oblivion's Crown",
+    "monster": "Knight of Oblivion",
+    "tier": "11"
+  },
+  "hellforged-core": {
+    "biome": "Oblivion's Crown",
+    "monster": "Hellforged Titan",
+    "tier": "11"
+  },
+  "tyrants-crown": {
+    "biome": "Oblivion's Crown",
+    "monster": "Oblivion Tyrant",
+    "tier": "11"
+  },
+  "grubs-eye": {
+    "biome": "Verdant Woods",
+    "monster": "Forest Grub",
+    "tier": "1"
+  },
+  "dragon-frost": {
+    "biome": "Frozen Peaks",
+    "monster": "Ice Dragon",
+    "tier": "3"
+  },
+  "scarab-carapace": {
+    "biome": "Scorched Sands",
+    "monster": "Sand Scarab",
+    "tier": "1"
+  },
+  "scorpion-stinger": {
+    "biome": "Scorched Sands",
+    "monster": "Desert Scorpion",
+    "tier": "1"
+  },
+  "djinn-essence": {
+    "biome": "Scorched Sands",
+    "monster": "Sandstorm Djinn",
+    "tier": "1"
+  },
+  "sunite-crystal": {
+    "biome": "Scorched Sands",
+    "monster": "Desert Golem",
+    "tier": "1"
+  },
+  "windswept-shard": {
+    "biome": "Scorched Sands",
+    "monster": "Dust Devil",
+    "tier": "1"
+  },
+  "leech-gland": {
+    "biome": "Murky Depths",
+    "monster": "Swamp Leech",
+    "tier": "2"
+  },
+  "toad-venom-sac": {
+    "biome": "Murky Depths",
+    "monster": "Poison Toad",
+    "tier": "2"
+  },
+  "wraith-wisp": {
+    "biome": "Murky Depths",
+    "monster": "Bog Wraith",
+    "tier": "2"
+  },
+  "giants-tooth": {
+    "biome": "Murky Depths",
+    "monster": "Marsh Giant",
+    "tier": "2"
+  },
+  "hydra-scale": {
+    "biome": "Murky Depths",
+    "monster": "Hydra Spawn",
+    "tier": "2"
+  },
+  "sprite-dust": {
+    "biome": "Frozen Peaks",
+    "monster": "Ice Sprite",
+    "tier": "3"
+  },
+  "frozen-soul": {
+    "biome": "Frozen Peaks",
+    "monster": "Frost Wraith",
+    "tier": "3"
+  },
+  "yeti-fur": {
+    "biome": "Frozen Peaks",
+    "monster": "Yeti",
+    "tier": "3"
+  },
+  "glacial-heart": {
+    "biome": "Frozen Peaks",
+    "monster": "Frost Giant",
+    "tier": "3"
+  },
+  "ogre-bone": {
+    "biome": "Verdant Woods",
+    "monster": "Forest Ogre",
+    "tier": "1"
+  },
+  "wisp-fragment": {
+    "biome": "Shadow Realm",
+    "monster": "Shadow Wisp",
+    "tier": "4"
+  },
+  "assassins-mark": {
+    "biome": "Shadow Realm",
+    "monster": "Void Assassin",
+    "tier": "4"
+  },
+  "stalker-claw": {
+    "biome": "Shadow Realm",
+    "monster": "Shadow Stalker",
+    "tier": "4"
+  },
+  "void-core": {
+    "biome": "Shadow Realm",
+    "monster": "Void Sentinel",
+    "tier": "4"
+  },
+  "horror-tentacle": {
+    "biome": "Shadow Realm",
+    "monster": "Abyssal Horror",
+    "tier": "4"
+  },
+  "imp-horn": {
+    "biome": "Infernal Pits",
+    "monster": "Imp",
+    "tier": "5"
+  },
+  "mages-ember": {
+    "biome": "Infernal Pits",
+    "monster": "Hellfire Mage",
+    "tier": "5"
+  },
+  "demon-plate": {
+    "biome": "Infernal Pits",
+    "monster": "Demon Knight",
+    "tier": "5"
+  },
+  "molten-core": {
+    "biome": "Infernal Pits",
+    "monster": "Infernal Golem",
+    "tier": "5"
+  },
+  "lords-sigil": {
+    "biome": "Infernal Pits",
+    "monster": "Pit Lord",
+    "tier": "5"
+  },
+  "heartwood-core": {
+    "biome": "Verdant Woods",
+    "monster": "Ancient Treant",
+    "tier": "1"
+  },
+  "boar-tusk": {
+    "biome": "Verdant Woods",
+    "monster": "Wild Boar",
+    "tier": "1"
+  },
+  "spider-fang": {
+    "biome": "Verdant Woods",
+    "monster": "Venomous Spider",
+    "tier": "1"
+  },
+  "creeper-thorn": {
+    "biome": "Elderwood",
+    "monster": "Thorn Creeper",
+    "tier": "6"
+  }
+}

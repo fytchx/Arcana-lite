@@ -1,0 +1,397 @@
+{
+  "iron-fragment": {
+    "name": "Iron Fragment",
+    "type": "fragment",
+    "tier": "1"
+  },
+  "steel-fragment": {
+    "name": "Steel Fragment",
+    "type": "fragment",
+    "tier": "2"
+  },
+  "mithril-fragment": {
+    "name": "Mithril Fragment",
+    "type": "fragment",
+    "tier": "3"
+  },
+  "adamantine-fragment": {
+    "name": "Adamantine Fragment",
+    "type": "fragment",
+    "tier": "4"
+  },
+  "celestial-fragment": {
+    "name": "Celestial Fragment",
+    "type": "fragment",
+    "tier": "5"
+  },
+  "infernal-fragment": {
+    "name": "Infernal Fragment",
+    "type": "fragment",
+    "tier": "6"
+  },
+  "uncommon-essence": {
+    "name": "Uncommon Essence",
+    "type": "essence",
+    "tier": "2"
+  },
+  "rare-essence": {
+    "name": "Rare Essence",
+    "type": "essence",
+    "tier": "3"
+  },
+  "epic-essence": {
+    "name": "Epic Essence",
+    "type": "essence",
+    "tier": "4"
+  },
+  "legendary-essence": {
+    "name": "Legendary Essence",
+    "type": "essence",
+    "tier": "5"
+  },
+  "infernal-essence": {
+    "name": "Infernal Essence",
+    "type": "essence",
+    "tier": "6"
+  },
+  "shifting-stone": {
+    "name": "Shifting Stone",
+    "type": "stone",
+    "tier": "0"
+  },
+  "anchor-stone": {
+    "name": "Anchor Stone",
+    "type": "stone",
+    "tier": "0"
+  },
+  "prism-stone": {
+    "name": "Prism Stone",
+    "type": "stone",
+    "tier": "0"
+  },
+  "chaos-stone": {
+    "name": "Chaos Stone",
+    "type": "stone",
+    "tier": "0"
+  },
+  "abyssal-ember": {
+    "name": "Abyssal Ember",
+    "type": "stone",
+    "tier": "7"
+  },
+  "eternal-sigil": {
+    "name": "Eternal Sigil",
+    "type": "stone",
+    "tier": "8"
+  },
+  "primeval-core": {
+    "name": "Primeval Core",
+    "type": "stone",
+    "tier": "9"
+  },
+  "astral-catalyst": {
+    "name": "Astral Catalyst",
+    "type": "stone",
+    "tier": "10"
+  },
+  "frozen-tear": {
+    "name": "Frozen Tear",
+    "type": "monster_material",
+    "tier": "9"
+  },
+  "razorback-bristle": {
+    "name": "Razorback Bristle",
+    "type": "monster_material",
+    "tier": "6"
+  },
+  "elderwood-heart": {
+    "name": "Elderwood Heart",
+    "type": "monster_material",
+    "tier": "6"
+  },
+  "warlord-totem": {
+    "name": "Warlord Totem",
+    "type": "monster_material",
+    "tier": "6"
+  },
+  "glass-carapace": {
+    "name": "Glass Carapace",
+    "type": "monster_material",
+    "tier": "7"
+  },
+  "crystal-stinger": {
+    "name": "Crystal Stinger",
+    "type": "monster_material",
+    "tier": "7"
+  },
+  "mirage-essence": {
+    "name": "Mirage Essence",
+    "type": "monster_material",
+    "tier": "7"
+  },
+  "vitric-core": {
+    "name": "Vitric Core",
+    "type": "monster_material",
+    "tier": "7"
+  },
+  "stormglass-shard": {
+    "name": "Stormglass Shard",
+    "type": "monster_material",
+    "tier": "7"
+  },
+  "abyssal-gland": {
+    "name": "Abyssal Gland",
+    "type": "monster_material",
+    "tier": "8"
+  },
+  "plague-ichor": {
+    "name": "Plague Ichor",
+    "type": "monster_material",
+    "tier": "8"
+  },
+  "drowned-soul": {
+    "name": "Drowned Soul",
+    "type": "monster_material",
+    "tier": "8"
+  },
+  "goliath-vertebra": {
+    "name": "Goliath Vertebra",
+    "type": "monster_material",
+    "tier": "8"
+  },
+  "hydra-heart": {
+    "name": "Hydra Heart",
+    "type": "monster_material",
+    "tier": "8"
+  },
+  "everfrost-dust": {
+    "name": "Everfrost Dust",
+    "type": "monster_material",
+    "tier": "9"
+  },
+  "gloomfang-venom": {
+    "name": "Gloomfang Venom",
+    "type": "monster_material",
+    "tier": "6"
+  },
+  "primal-fur": {
+    "name": "Primal Fur",
+    "type": "monster_material",
+    "tier": "9"
+  },
+  "glacier-bone": {
+    "name": "Glacier Bone",
+    "type": "monster_material",
+    "tier": "9"
+  },
+  "elder-dragon-fang": {
+    "name": "Elder Dragon Fang",
+    "type": "monster_material",
+    "tier": "9"
+  },
+  "umbral-mote": {
+    "name": "Umbral Mote",
+    "type": "monster_material",
+    "tier": "10"
+  },
+  "riftblade-shard": {
+    "name": "Riftblade Shard",
+    "type": "monster_material",
+    "tier": "10"
+  },
+  "nightmare-claw": {
+    "name": "Nightmare Claw",
+    "type": "monster_material",
+    "tier": "10"
+  },
+  "rift-plating": {
+    "name": "Rift Plating",
+    "type": "monster_material",
+    "tier": "10"
+  },
+  "behemoth-eye": {
+    "name": "Behemoth Eye",
+    "type": "monster_material",
+    "tier": "10"
+  },
+  "shade-ash": {
+    "name": "Shade Ash",
+    "type": "monster_material",
+    "tier": "11"
+  },
+  "voidflame-brand": {
+    "name": "Voidflame Brand",
+    "type": "monster_material",
+    "tier": "11"
+  },
+  "oblivion-plate": {
+    "name": "Oblivion Plate",
+    "type": "monster_material",
+    "tier": "11"
+  },
+  "hellforged-core": {
+    "name": "Hellforged Core",
+    "type": "monster_material",
+    "tier": "11"
+  },
+  "tyrants-crown": {
+    "name": "Tyrant's Crown",
+    "type": "monster_material",
+    "tier": "11"
+  },
+  "grubs-eye": {
+    "name": "Grub's Eye",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "dragon-frost": {
+    "name": "Dragon Frost",
+    "type": "monster_material",
+    "tier": "3"
+  },
+  "scarab-carapace": {
+    "name": "Scarab Carapace",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "scorpion-stinger": {
+    "name": "Scorpion Stinger",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "djinn-essence": {
+    "name": "Djinn Essence",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "sunite-crystal": {
+    "name": "Sunite Crystal",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "windswept-shard": {
+    "name": "Windswept Shard",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "leech-gland": {
+    "name": "Leech Gland",
+    "type": "monster_material",
+    "tier": "2"
+  },
+  "toad-venom-sac": {
+    "name": "Toad Venom Sac",
+    "type": "monster_material",
+    "tier": "2"
+  },
+  "wraith-wisp": {
+    "name": "Wraith Wisp",
+    "type": "monster_material",
+    "tier": "2"
+  },
+  "giants-tooth": {
+    "name": "Giant's Tooth",
+    "type": "monster_material",
+    "tier": "2"
+  },
+  "hydra-scale": {
+    "name": "Hydra Scale",
+    "type": "monster_material",
+    "tier": "2"
+  },
+  "sprite-dust": {
+    "name": "Sprite Dust",
+    "type": "monster_material",
+    "tier": "3"
+  },
+  "frozen-soul": {
+    "name": "Frozen Soul",
+    "type": "monster_material",
+    "tier": "3"
+  },
+  "yeti-fur": {
+    "name": "Yeti Fur",
+    "type": "monster_material",
+    "tier": "3"
+  },
+  "glacial-heart": {
+    "name": "Glacial Heart",
+    "type": "monster_material",
+    "tier": "3"
+  },
+  "ogre-bone": {
+    "name": "Ogre Bone",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "wisp-fragment": {
+    "name": "Wisp Fragment",
+    "type": "monster_material",
+    "tier": "4"
+  },
+  "assassins-mark": {
+    "name": "Assassin's Mark",
+    "type": "monster_material",
+    "tier": "4"
+  },
+  "stalker-claw": {
+    "name": "Stalker Claw",
+    "type": "monster_material",
+    "tier": "4"
+  },
+  "void-core": {
+    "name": "Void Core",
+    "type": "monster_material",
+    "tier": "4"
+  },
+  "horror-tentacle": {
+    "name": "Horror Tentacle",
+    "type": "monster_material",
+    "tier": "4"
+  },
+  "imp-horn": {
+    "name": "Imp Horn",
+    "type": "monster_material",
+    "tier": "5"
+  },
+  "mages-ember": {
+    "name": "Mage's Ember",
+    "type": "monster_material",
+    "tier": "5"
+  },
+  "demon-plate": {
+    "name": "Demon Plate",
+    "type": "monster_material",
+    "tier": "5"
+  },
+  "molten-core": {
+    "name": "Molten Core",
+    "type": "monster_material",
+    "tier": "5"
+  },
+  "lords-sigil": {
+    "name": "Lord's Sigil",
+    "type": "monster_material",
+    "tier": "5"
+  },
+  "heartwood-core": {
+    "name": "Heartwood Core",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "boar-tusk": {
+    "name": "Boar Tusk",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "spider-fang": {
+    "name": "Spider Fang",
+    "type": "monster_material",
+    "tier": "1"
+  },
+  "creeper-thorn": {
+    "name": "Creeper Thorn",
+    "type": "monster_material",
+    "tier": "6"
+  }
+}

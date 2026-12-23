@@ -1,0 +1,130 @@
+{
+  "dataset": "pathfinder-season-3",
+  "schemaVersion": 1,
+  "season": 3,
+  "snapshotDate": "2026-12-22",
+  "source": "Verified S3 live /api/forge/options (T3/T4 100% match to cache 2026-10-02)",
+  "ownerConfirmation": {
+    "date": "2026-12-23",
+    "scope": "Existing Season 2 upgrade material values are confirmed unchanged."
+  },
+  "coverage": {
+    "rarityTiers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tierTransitions": [
+      "1->2",
+      "2->3",
+      "3->4",
+      "4->5",
+      "5->6"
+    ],
+    "awakeningRanks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "awakeningLevels": {
+      "1": 30,
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30,
+      "6": 30,
+      "7": 30,
+      "8": 30,
+      "9": 30,
+      "10": 30,
+      "11": 30,
+      "12": 30,
+      "13": 30,
+      "14": 30,
+      "15": 30,
+      "16": 30,
+      "17": 30,
+      "18": 30,
+      "19": 30,
+      "20": 30,
+      "21": 30,
+      "22": 30,
+      "23": 30,
+      "24": 30,
+      "25": 30,
+      "26": 30,
+      "27": 30,
+      "28": 30,
+      "29": 30,
+      "30": 30
+    },
+    "beyondA30": "Not included; no extrapolation."
+  },
+  "evidence": {
+    "baseMaterialCosts": "Owner-confirmed; values preserved exactly from the existing recipe dataset.",
+    "recipeSuccessChance": "Preserved from each recipe's existing fail field.",
+    "pityAttempts": "Not present in the current dataset; not modeled.",
+    "failureRefund": "No verified recipe-specific refund model is present; no refund assumption is applied.",
+    "beyondA30": "Unverified and excluded."
+  },
+  "randomizeAwakening": [
+    {
+      "slug": "shifting-stone",
+      "quantity": 25
+    },
+    {
+      "slug": "chaos-stone",
+      "quantity": 25
+    },
+    {
+      "slug": "anchor-stone",
+      "quantity": 25
+    },
+    {
+      "slug": "prism-stone",
+      "quantity": 25
+    },
+    {
+      "slug": "abyssal-ember",
+      "quantity": 5
+    },
+    {
+      "slug": "eternal-sigil",
+      "quantity": 5
+    },
+    {
+      "slug": "primeval-core",
+      "quantity": 5
+    }
+  ]
+}
