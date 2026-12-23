@@ -92,17 +92,7 @@ Do not remove the old c2/m2 decoders or invalidate existing `#b=` links. Design 
 
 ### Existing Upgrade Calculator / Pathfinder state
 
-The current `tools/pathfinder/` page is a unified tool with:
-- 11 equipment slot rows and per-slot current/target tier, level and awakening settings.
-- Single-slot / all-slot scope.
-- Expected mode with pity and a 30% failed-attempt material refund, plus a base-cost mode.
-- Material shortfall tracking and owned-material values.
-- Import of AetherLens / Forge Options JSON.
-- Planner, Route and Lookup views.
-
-The current recipe data identifies a 2026-12-22 verification date and says live Season 3 Forge Options T3/T4 matched the cached recipe graph. That statement does **not** establish that every recipe, tier, awakening rank, pity behavior, or displayed maximum has been independently verified.
-
-The new product direction is intentionally simpler. Audit which existing engine/data pieces can be reused, which current UI features should be retired from the main flow, and what evidence is required before displaying costs. Do not simply relabel the current page and assume the desired interface is complete.
+The current `tools/pathfinder/` page combines multi-slot planning, owned-material/shortfall tracking, Forge JSON import and Planner/Route/Lookup views. These legacy experiences are to be removed from the replacement UI. Retain only reusable, source-backed data and calculation logic; the new product is the focused two-tab Upgrade Tools page.
 
 ### Existing branch and release status
 
@@ -152,6 +142,7 @@ The grid is the main product. Optimize for near-instant comprehension on a phone
 - Each row includes subdued/faded biome artwork and the zone name.
 - Each biome row has **five monster cells**.
 - Each monster cell displays its material icon and all three quantities together: **Lowest / Expected / Highest**.
+- Display material costs only. **Gold costs are removed entirely** from both Upgrade Calculator and Pathfinder.
 - Expected is visually central or otherwise easiest to identify, but do not hide the other two values behind a toggle.
 - Tapping a monster cell opens a small detail surface with the monster artwork and monster name. It should not navigate away from the table.
 - Keep the table compact and aligned. Avoid large cards, tall biome panels, repeated explanatory copy and excessive decoration.
@@ -165,37 +156,74 @@ Mobile layout is a hard requirement. Prototype the five monster cells at 360px, 
 The three displayed values must have precise, documented meanings:
 
 - **Lowest:** the minimum material requirement under the defined best-case path.
-- **Expected:** expected material requirement with the verified pity behavior and applicable failed-attempt refunds.
-- **Highest:** the maximum material requirement under a defensible, documented bound.
+- **Expected:** expected material requirement calculated from attempt-specific success chance, the confirmed pity-attempt schedule for that recipe, and any applicable failure material refund defined by the source data.
+- **Highest:** material requirement at the documented pity/guarantee boundary for that recipe, using its actual attempt costs and refund behavior. It must not be an arbitrary multiplier of Expected.
 
-The expected model must be derived from verified game rules and tested against known examples. Existing code currently models expected attempts with a pity progression and a 30% failed-attempt material refund; verify that rule against current S3 sources before reusing it.
+The owner confirms that the existing Season 2 material values are correct and that the source schedule includes pity attempt counts through Awakening and beyond. Pity thresholds increase with higher rarity and higher rank, while the base chance to succeed decreases as rarity increases. Preserve these as recipe-level inputs; do not flatten them into one global pity constant or one global success chance. Each rarity/rank/awakening recipe must carry the appropriate attempt threshold and success chance.
 
-**Highest is an implementation gate.** Do not invent a retry cap, treat unlimited failures as a finite number, or silently multiply expected cost. First establish the game's guarantee/pity ceiling and refund rules from current sources. If the data cannot support a valid finite maximum, document the limitation and ask the owner how it should be presented; do not label an estimate as a true maximum.
+The existing Pathfinder's expected-attempt/refund implementation is not automatically authoritative. Reuse the confirmed source values, then isolate the probability/refund calculation in tested pure functions. Keep the exact failure-refund rule and any rounding behavior explicit in data or a versioned calculation profile; do not silently assume the old 30% implementation applies to every recipe or season.
+
+**No artificial level cap:** do not hardcode Awakening 30 or another arbitrary maximum. The interface and engine must accept every rank present in the selected recipe file, including future expansion such as Awakening 200. The dataset, not a JavaScript constant, defines available progression.
 
 The engine should calculate material totals by source monster/biome and then aggregate any shared materials correctly. Keep fragments/essences and monster drops distinct where the UI needs to show them. The grid should only display real, source-backed monster/material mappings. If a biome does not have five valid monster cells in the source, resolve the data mismatch rather than inventing a monster.
 
 The previous Hub direction (2026-12-04) described 11 independently configured equipment rows with individual levels and quantities. **This newer owner decision supersedes that UI direction for this calculator:** one shared starting rarity/rank, one shared target rarity/rank, and one quantity from 1–11. The shared recipe schedule and the need to verify the October 17 workbook remain relevant. Do not reintroduce the old 11-row form.
 
-### 3.4 Pathfinder tab — original per-item experience
+### 3.4 Pathfinder tab — restore the original interaction
 
-Restore/preserve the original Pathfinder interaction as a focused individual-item explorer:
+Recreate the original Pathfinder controls:
 
-1. Choose the upgrade family/path:
-   - Common through Infernal progression.
-   - Awakened gear progression.
-2. Select the item's rarity where applicable.
-3. Show a horizontal rank slider.
-4. Drag from the starting rank to the target rank.
-5. Show the materials required for that exact progression, organized by biome and monster.
-6. Tapping a monster/material reveals its artwork and name.
+- A rarity dropdown selects the relevant rarity recipe.
+- A rank dropdown selects the rank context.
+- A checkbox indicates whether the item is Awakened.
+- When Awakened is enabled, the rarity dropdown changes into the Awakening selector and reads available Awakening values from the selected recipe data.
+- A horizontal slider selects the rank path and updates material requirements.
+- The default view opens at **Awakened / Awakening 1 / Rank 1**.
+- Show material requirements for the selected path, organized from lowest to highest biome and grouped by monster/material. Tapping a monster/material opens its artwork and name.
 
-Pathfinder answers: **“What does this one item's path require, and which monsters provide those materials?”** The Upgrade Calculator answers: **“What will upgrading this many identical items cost in total?”**
+The Pathfinder answers: **“What materials does this one item's selected upgrade path require?”** The Upgrade Calculator answers: **“What will upgrading this many identical items cost in total?”**
 
-Keep the two tabs visually consistent and share underlying verified recipe/material data and pure calculation helpers where appropriate. Do not force the user to configure 11 gear rows, owned materials or an AetherLens import just to use the original Pathfinder slider. Audit existing Route/Lookup/shortfall/import features and retain only what can live unobtrusively without compromising the simple two-tab experience. Do not delete useful functionality without recording the decision.
+The recipe file is authoritative for available rarity/awakening/rank values. Do not hardcode a maximum rank, clamp the slider to 30, or require code changes when new ranks are added. Remove the old Route, Lookup, owned-material/shortfall, Forge JSON import and multi-slot planner experiences. They are explicitly out of scope; keep the page focused on these two tabs.
 
 ### 3.5 Homepage presentation
 
 Show one cohesive Upgrade Tools feature box on the homepage, with two clearly distinguishable entries/actions for Upgrade Calculator and Pathfinder. The user should understand that these are complementary tools on one destination page. Use existing Arcana feature-card styling and current icon assets. Do not create two unrelated large homepage cards.
+
+### 3.5 Homepage presentation
+
+Show one cohesive Upgrade Tools feature box on the homepage, with two clearly distinguishable entries/actions for Upgrade Calculator and Pathfinder. The user should understand that these are complementary tools on one destination page. Use existing Arcana feature-card styling and current icon assets. Do not create two unrelated large homepage cards.
+
+### 3.6 Upgrade recipe data architecture — update-friendly by design
+
+The tools must not contain hardcoded game costs, pity counts, success chances, monster mappings, or rank ceilings. Treat recipe data as replaceable content, not application logic.
+
+Recommended layout (exact filenames may be adjusted after inspecting the current source):
+
+```text
+data/upgrades/
+  manifest.json
+  materials.json
+  monsters.json
+  recipes/
+    common.json
+    uncommon.json
+    rare.json
+    ...
+    infernal.json
+    awakening.json
+```
+
+Each recipe file owns its supported progression entries and the values needed to calculate them: rarity/awakening/rank identifiers, required materials per attempt or step, base success chance, pity threshold/attempt schedule, and any source-backed refund/rounding metadata. Shared material and monster catalogs own stable IDs, display names, icons, biome membership and artwork references. `manifest.json` identifies dataset/season/revision, files, source lineage, capture date, verification state and calculation-profile version.
+
+The tools load the selected recipe file through the manifest. Adding a new rarity or extending Awakening 30 to Awakening 200 should be a data update: add or replace the relevant JSON and manifest entry. The UI derives selector options and slider bounds from the data. The engine validates references and calculates only the progression present in the selected dataset. No game values or rank caps are embedded in UI code.
+
+Keep the Season 2 material schedule intact as the confirmed baseline. Season 3 or later updates are separate versioned datasets/overrides; never overwrite the prior season or silently mix rows from different revisions. A changed game value should be traceable to its source and update record.
+
+### 3.7 External endpoint/configuration source integration
+
+The owner has a separate endpoint/configuration capture toolchain available for collecting IdleArc endpoints and config data (including the AetherLens / `aetherlens-vault` workstream). Use it as a source and update aid, not as a runtime dependency of Arcana Lite.
+
+Arcana Lite remains a static GitHub Pages application. The intended flow is: capture endpoint/config data externally → review and normalize the relevant response → export a sanitized, versioned static JSON dataset into Arcana Lite → validate it → commit it on a feature branch. Do not make public browsers call authenticated game endpoints or the capture vault, and do not place tokens, credentials, account identifiers or private player captures in the public repository. The exact export/import contract and automation can be designed during the data-pipeline phase after inspecting the endpoint/config tool's current schema.
 
 ## 4. Build Planner expansion
 
@@ -252,19 +280,14 @@ Include one straightforward optional **Build Description / Notes** area. Its pur
 
 Prefer a single comfortable text area with a concise hint over a complex form builder. Keep it optional, quick to fill, and included in exports. Do not force the user to enter information already represented by selected items.
 
-### 4.4 Pets tab
+### 4.4 Pets tab — deferred TODO
 
-- Show four pet slots in a clean **2×2 grid**.
-- All four begin empty.
-- Clicking an empty or filled slot opens a compact pet selector/configuration surface.
-- Each pet configuration includes:
-  - pet selection;
-  - nature selection;
-  - six mutation selections.
-- The user may configure zero, one, two, three or four pets. Partial pet configuration is valid.
-- Verify the current S3 pet catalog, nature values and mutation schema from current official/Hub sources before building selectors. Do not invent mutation names or assume an older season's fields are unchanged.
-- Show the selected pet and its configuration clearly without making the 2×2 overview too dense.
-- Use a consistent selection and edit interaction with Equipment.
+- Keep the Pets tab in the product plan, but do not block Upgrade Tools or the other Build Planner work on it.
+- Owner is gathering additional pet data. Do not implement the selector/configuration UI until that data is supplied and reconciled.
+- Then build four empty/selectable pet slots in a 2×2 grid, with pet, nature and five mutation selections, using only verified current data.
+- Resolve whether duplicate mutations are allowed from source evidence before enforcing a rule.
+
+### 4.5 Star Board tab
 
 ### 4.5 Star Board tab
 
@@ -289,7 +312,7 @@ All four planner sections belong to one build document. Use a versioned, explici
 - class and skill configuration;
 - equipment slot selections;
 - optional build description/notes;
-- four pet slots, each with pet, nature and six mutation selections;
+- four pet slots, each with pet, nature and five mutation selections;
 - Star Board configuration;
 - optional creation/update metadata only if useful and privacy-safe.
 
@@ -334,20 +357,22 @@ The current `#b=` URL encodes JSON as Base64URL, which adds overhead. The existi
 
 ### Upgrade Calculator / Pathfinder
 
-Before implementing numeric outputs:
-1. Reopen and independently inspect the intended **October 17** upgrade recipe workbook. Do not substitute the separate August workbook.
-2. Reconcile the recipe export and the four October 28 direct Forge overrides against their exact scope.
-3. Recheck current Season 3 live Forge Options and the relevant game/API captures. The current repo's T3/T4 match claim is not proof for all tiers or awakening.
-4. Verify rarity/rank transitions, per-step material requirements, monster/biome mappings, fragments/essences, failure chances, pity progression and refunds.
-5. Establish the mathematical definitions of Lowest, Expected and Highest. Highest requires a valid finite game-backed bound.
-6. Record source version/revision, capture date, source type, verification status and supersedes reference with the static dataset.
+- The owner confirms the existing Season 2 material cost values are correct. Preserve that schedule as the baseline; do not reopen the old workbook as a blocker or replace its values with estimates.
+- Preserve the confirmed pity attempt counts through Awakening and beyond, including higher pity thresholds at higher rarity/rank. Preserve the decreasing base success chance at higher rarity. Store these per recipe, not as shared hardcoded constants.
+- Before exposing new Season 3+ values, reconcile them against available Forge/API/config captures and record exact coverage. A T3/T4 match does not prove all rarities or awakening ranges.
+- Verify material-to-monster/biome mappings and all non-monster materials. Do not fabricate missing cells or mappings.
+- Confirm and encode failure refund and rounding behavior for each dataset/calculation profile. Do not assume the old UI's 30% refund implementation is globally correct.
+- Test Lowest, Expected and Highest against known recipe examples and source pity boundaries. Highest must use the source-defined pity/guarantee boundary, not an invented retry cap or multiplier.
+- Record dataset revision, season, source lineage, capture date, verification state and supersedes references in the manifest.
+
+### Build Planner
 
 ### Build Planner
 
 Before implementing item/pet selectors:
 - verify current item IDs, names, slot compatibility and two-handed rules;
 - verify current official item artwork mapping;
-- verify the S3 pet catalog, nature choices and six mutation fields per pet;
+- verify the S3 pet catalog, nature choices and five mutation selections per pet;
 - verify current class skill and Star Map revisions;
 - preserve data-source/version metadata with datasets.
 
@@ -377,13 +402,16 @@ Do not implement everything in one large change. Use small reviewable phases and
 - Produce a short audit addendum listing reusable code, stale data, missing sources and files expected to change.
 - No feature code until the audit identifies data gates and safe reuse.
 
-### Phase 1 — Shared Upgrade Tools shell and data engine
-- Define a canonical versioned upgrade dataset and pure calculation module.
-- Separate calculation logic from DOM rendering.
-- Add tests for tier/rank progression, quantity 1–11, aggregation, pity/refund and edge cases.
-- Define the Lowest/Expected/Highest math before displaying all three.
-- Create the shared two-tab Upgrade Tools page without breaking the existing route.
-- Keep Pathfinder tab functional while the new calculator is developed.
+### Phase 1 — Shared Upgrade Tools shell, data pipeline and calculation engine
+
+- Extract the existing Season 2 material schedule and confirmed pity values into replaceable, versioned recipe JSON files; preserve the values without rewriting them from memory.
+- Define the manifest, shared material/monster catalogs and per-rarity/per-awakening recipe-file contract.
+- Make selector options and slider bounds data-driven; remove hardcoded rarity/rank/awakening limits, including the old Awakening 30 ceiling.
+- Add a pure calculation engine for best-case, expected and pity-bound material costs. Keep base success chance, pity threshold, refund and rounding behavior explicit and testable.
+- Add schema/consistency tests for recipe files, material references, monster/biome mappings, rank continuity, pity thresholds and success chances.
+- Create the shared two-tab Upgrade Tools page while retaining the existing public route.
+
+### Phase 2 — Upgrade Calculator UI
 
 ### Phase 2 — Upgrade Calculator UI
 - Build the compact shared start/goal/quantity setup.
@@ -392,10 +420,15 @@ Do not implement everything in one large change. Use small reviewable phases and
 - Test table readability at phone widths and verify all totals against independent fixtures.
 
 ### Phase 3 — Pathfinder restoration
-- Implement the Common→Infernal and Awakened paths, rarity selector and rank slider.
+
+- Recreate the original rarity dropdown, rank dropdown, Awakened checkbox and horizontal rank slider.
+- Default to Awakened / Awakening 1 / Rank 1.
+- When Awakened is enabled, turn the rarity selector into an Awakening selector populated from selected recipe data.
 - Display per-monster materials in biome order.
-- Reuse the same verified data/engine as the Upgrade Calculator.
-- Confirm that the Pathfinder remains focused on one item and is not a second multi-item calculator.
+- Reuse the same recipe files and pure calculation engine as the Upgrade Calculator.
+- Remove legacy Route, Lookup, owned-material, shortfall, Forge JSON import and multi-slot planner UI.
+
+### Phase 4 — Build Planner data model and sharing
 
 ### Phase 4 — Build Planner data model and sharing
 - Define and validate the canonical four-section build schema.
@@ -409,17 +442,26 @@ Do not implement everything in one large change. Use small reviewable phases and
 - Add verified item selector and optional build notes.
 - Test empty, partial and full equipment configurations.
 
-### Phase 6 — Pets tab
-- Build four empty/selectable pet slots in a 2×2 grid.
-- Add pet, nature and six mutation selectors using verified S3 data.
-- Test partial and full pet configurations.
+### Deferred TODO — Pets tab
+
+- Keep the Pets tab planned, but do not implement it until the owner gathers and supplies more pet data.
+- Once data is available, build four empty/selectable pet slots in a 2×2 grid with pet, nature and five mutation selections.
+- Verify current values and duplicate-selection rules before adding selector behavior.
+
+### Phase 7 — Star Board polish
 
 ### Phase 7 — Star Board polish
 - Review current mobile UI.
 - Implement targeted layout/readability/touch improvements.
 - Preserve and regression-test Star Map v18 calculations and imports.
 
-### Phase 8 — Homepage integration and full QA
+### Phase 8 — Endpoint/config data pipeline
+- Inspect the current endpoint/config capture tool schema and identify a safe export format for Arcana Lite.
+- Define a reviewable import/normalization step that produces sanitized, versioned static JSON datasets.
+- Validate incoming captures so malformed/incomplete data cannot overwrite a known-good dataset.
+- Keep credentials and private player data out of the public repository; do not add a runtime API dependency.
+
+### Phase 9 — Homepage integration and full QA
 - Present Upgrade Calculator and Pathfinder together in one Upgrade Tools feature box.
 - Keep Build Planner entry clear and consistent with the existing homepage.
 - Test all tools, share links, partial imports, legacy codes, local persistence and static hosting.
@@ -427,7 +469,7 @@ Do not implement everything in one large change. Use small reviewable phases and
 - Test on Android phone widths and desktop.
 - Verify there are no broken internal links, missing assets, console errors or whole-page overflow.
 
-### Phase 9 — Owner review and release
+### Phase 10 — Owner review and release
 - Provide a concise implementation summary, screenshots and test results.
 - Create/review PRs against the correct current base.
 - Do not merge or publish until the owner explicitly approves.
@@ -437,6 +479,8 @@ Do not implement everything in one large change. Use small reviewable phases and
 
 ### Upgrade Tools
 - One homepage feature box leads to one shared page with two tabs.
+- No gold costs or gold totals appear anywhere in either tool.
+- All costs, pity counts, success chances and available ranks are loaded from versioned recipe data; no game values or awakening caps are hardcoded in tool code.
 - Upgrade Calculator has only shared start, shared goal and quantity 1–11.
 - No item art/cards or per-slot configuration appears in the calculator setup.
 - Results are shown as one compact biome grid, five monsters per biome.
@@ -454,7 +498,7 @@ Do not implement everything in one large change. Use small reviewable phases and
 - A typical complete build can be filled in under 10 minutes in usability testing.
 - Equipment has the in-game-style 11-slot loadout and item selector.
 - Notes are optional and exported.
-- Pets has four slots in a 2×2 grid; each pet supports selection, nature and six mutations.
+- Pets has four slots in a 2×2 grid; each pet supports selection, nature and five mutations.
 - Star Board is easier to use on mobile without changing its verified mechanics.
 - Share/import/export is accessible outside the four primary tabs.
 - Legacy Arcana links and IdleArc c2/m2 codes still import.
@@ -476,7 +520,8 @@ Do not block the whole project on questions that can be answered by source inspe
 - Do all current biomes have exactly five material-bearing monster cells for the intended recipe ranges? Confirm from current data.
 - Which existing Pathfinder Route, Lookup, owned-material and Forge JSON import features should survive outside the core slider experience?
 - What exact in-game equipment layout should the mock loadout reproduce? Confirm from current client assets/screenshots.
-- Are all six pet mutations independently selectable, and are duplicate mutations allowed? Verify current game rules/schema.
+- Pet catalog, natures, five mutation selections and duplicate-selection rules remain TODO until the owner supplies additional pet data.
+- Confirm the exact endpoint/config capture tool schema and its safe static-export contract during the data-pipeline phase.
 - Should notes support plain text only or lightweight formatting? Default to plain text unless a clear need is established.
 - Which compact encoding produces the best reduction while remaining robust on Android browsers? Benchmark before choosing.
 
@@ -490,9 +535,16 @@ Do not block the whole project on questions that can be answered by source inspe
 | 2026-12-22 | Pathfinder and Upgrade Calculator share one destination page as separate tabs and complement each other. | Owner-confirmed |
 | 2026-12-22 | Homepage presents both upgrade tools in one feature box. | Owner-confirmed |
 | 2026-12-22 | Build Planner has Skills, Equipment, Pets and Star Board; partial completion is valid and a typical full build should take under 10 minutes. | Owner-confirmed |
-| 2026-12-22 | Equipment uses an in-game-style loadout; pets use four slots in a 2×2 grid with pet, nature and six mutations. | Owner-confirmed |
+| 2026-12-22 | Equipment uses an in-game-style loadout; pets use four slots in a 2×2 grid with pet, nature and five mutations. | Owner-confirmed |
 | 2026-12-22 | All new work follows Arcana Lite's current visual style. | Owner-confirmed |
 | 2026-12-22 | Existing sharing should be retained and import/share codes investigated for substantial size reduction. | Owner-confirmed |
+
+| 2026-12-23 | Five pet mutations per pet; Pet Planner implementation deferred until more data is gathered. | Owner-confirmed |
+| 2026-12-23 | Season 2 material upgrade costs are confirmed correct; remove gold costs entirely from both upgrade tools. | Owner-confirmed |
+| 2026-12-23 | Preserve rarity/rank-specific pity attempt counts through Awakening and beyond; higher rarity/rank has higher pity thresholds and higher rarity has lower base success chance. | Owner-confirmed |
+| 2026-12-23 | Pathfinder restores rarity/rank dropdowns, Awakened checkbox and rank slider; default Awakened / Awakening 1 / Rank 1. Data defines available ranks; no hardcoded Awakening 30 cap. | Owner-confirmed |
+| 2026-12-23 | Remove legacy Pathfinder Route, Lookup, owned-material, shortfall, Forge JSON import and multi-slot planner features. | Owner-confirmed |
+| 2026-12-23 | External endpoint/config capture toolchain supplies reviewed static JSON exports; Arcana Lite remains static with no runtime capture-service dependency. | Owner-confirmed |
 
 ---
 
