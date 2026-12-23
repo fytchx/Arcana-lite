@@ -17,6 +17,7 @@ Season 3 guides and static reference pages remain separate from the tools. The h
 ## Start here
 
 - [START-HERE.md](START-HERE.md) — required orientation and current project boundaries.
+- [AI Project Instructions](docs/AI-PROJECT-INSTRUCTIONS.md) — mandatory operating contract for AI assistants and contributors.
 - [Build Plan](docs/BUILD-PLAN.md) — authoritative product direction and restoration sequence.
 - [Season 3 AI handoff](docs/AI-HANDOFF-SEASON-3.md) — site architecture, source discipline and guide context.
 - [Season 3 reference](docs/SEASON-3-REFERENCE.md) — mechanics, provenance and known caveats.
