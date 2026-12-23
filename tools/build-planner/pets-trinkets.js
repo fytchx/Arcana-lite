@@ -1,0 +1,226 @@
+// Season 3 Pet + Trinket Build Planner sections.
+// UI consumes the Codex JSON as data; no game values are hardcoded here.
+
+const INSTINCTS = ["", "Lone Wolf", "One Blood", "Rainbow Pact", "Purebred", "Elder", "Runt's Luck", "Twin Soul", "Specialist"];
+const QUALITY_ORDER = ["Plain", "Gilded", "Radiant"];
+
+export function emptyPetTeam(data) {
+  return { slots: Array.from({ length: data.basics.teamSize }, () => ({
+    petId: "", nature: data.natures[0]?.name || "", instinct: "", rank: "", mutations: [], signaturePetId: ""
+  })) };
+}
+
+export function sanitizePetTeam(data, raw) {
+  const empty = emptyPetTeam(data);
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.slots)) return empty;
+  const petIds = new Set(data.pets.map(p => p.id));
+  const natures = new Set(data.natures.map(n => n.name));
+  const instincts = new Set(data.instincts.map(x => x.name));
+  return {
+    slots: empty.slots.map((base, i) => {
+      const slot = raw.slots[i] || {};
+      const petId = petIds.has(slot.petId) ? slot.petId : "";
+      const nature = natures.has(slot.nature) ? slot.nature : base.nature;
+      const mutationNames = new Set(data.natures.find(n => n.name === nature)?.rank1Mutations.map(m => m.name) || []);
+      const mutations = [...new Set((Array.isArray(slot.mutations) ? slot.mutations : []).filter(x => mutationNames.has(x)))].slice(0, 4);
+      const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined ? "" : Math.max(0, Math.floor(Number(slot.rank) || 0));
+      return {
+        petId,
+        nature,
+        instinct: instincts.has(slot.instinct) ? slot.instinct : "",
+        rank,
+        mutations,
+        signaturePetId: petIds.has(slot.signaturePetId) ? slot.signaturePetId : petId
+      };
+    })
+  };
+}
+
+export function emptyTrinketLoadout() {
+  return { slots: Array.from({ length: 3 }, () => ({ trinketId: "", quality: "Plain", sideLines: [] })) };
+}
+
+export function sanitizeTrinketLoadout(data, raw) {
+  const empty = emptyTrinketLoadout();
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.slots)) return empty;
+  const ids = new Set(data.families.flatMap(f => f.trinkets.map(t => t.id)));
+  const lineNames = new Set(data.sideLinesArcforged.map(x => x.name));
+  const maxLines = Object.fromEntries(data.qualityTiers.map(q => [q.name, q.sideLines]));
+  return {
+    slots: empty.slots.map((base, i) => {
+      const slot = raw.slots[i] || {};
+      const quality = QUALITY_ORDER.includes(slot.quality) ? slot.quality : "Plain";
+      const sideLines = [...new Set((Array.isArray(slot.sideLines) ? slot.sideLines : []).filter(x => lineNames.has(x)))].slice(0, maxLines[quality] || 0);
+      return { trinketId: ids.has(slot.trinketId) ? slot.trinketId : "", quality, sideLines };
+    })
+  };
+}
+
+export function petTeamWarnings(data, team) {
+  const warnings = [];
+  const slots = team.slots;
+  const pets = slots.map(s => data.pets.find(p => p.id === s.petId)).filter(Boolean);
+  const elements = pets.map(p => p.element);
+  const uniqueElements = new Set(elements).size;
+  const instincts = slots.map(s => s.instinct).filter(Boolean);
+  const mutationCounts = {};
+  for (const s of slots) for (const m of s.mutations) mutationCounts[m] = (mutationCounts[m] || 0) + 1;
+  for (const [name, count] of Object.entries(mutationCounts)) {
+    if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: selected on ${count} pets; team cap is ${data.basics.mutationCapPerTeam}.`);
+  }
+  for (const name of new Set(instincts)) {
+    const count = instincts.filter(x => x === name).length;
+    if (count > 1) warnings.push(`${name}: selected ${count} times; each Instinct counts once per team.`);
+  }
+  slots.forEach((s, i) => {
+    if (!s.petId || !s.instinct) return;
+    const pet = data.pets.find(p => p.id === s.petId);
+    const sameElement = elements.filter(e => e === pet.element).length;
+    const hasBond = s.mutations.some(name => {
+      const n = data.natures.find(x => x.name === s.nature);
+      return n?.rank1Mutations.some(m => m.name === name && (m.type === "kin" || m.type === "rainbow"));
+    });
+    const ownSig = s.signaturePetId === s.petId;
+    const rankValues = slots.map(x => x.rank).filter(x => x !== "");
+    const rank = s.rank;
+    let active = null;
+    if (s.instinct === "Lone Wolf") active = sameElement === 1;
+    if (s.instinct === "One Blood") active = pets.length === data.basics.teamSize && uniqueElements === 1;
+    if (s.instinct === "Rainbow Pact") active = pets.length === data.basics.teamSize && uniqueElements === data.basics.teamSize;
+    if (s.instinct === "Purebred") active = !hasBond;
+    if (s.instinct === "Twin Soul") active = ownSig;
+    if (s.instinct === "Elder" || s.instinct === "Runt's Luck") {
+      if (rank === "" || rankValues.length !== data.basics.teamSize) active = null;
+      else {
+        const target = s.instinct === "Elder" ? Math.max(...rankValues) : Math.min(...rankValues);
+        active = rank === target && rankValues.filter(x => x === target).length === 1;
+      }
+    }
+    if (active === false) warnings.push(`Slot ${i + 1}: ${s.instinct} condition is not met.`);
+    if (active === null && (s.instinct === "Elder" || s.instinct === "Runt's Luck")) warnings.push(`Slot ${i + 1}: enter all four team ranks to check ${s.instinct}.`);
+  });
+  return warnings;
+}
+
+export function hasPetTeamData(team) {
+  return Boolean(team?.slots?.some(s => s.petId || s.instinct || s.rank !== "" || s.mutations?.length || s.signaturePetId));
+}
+
+export function hasTrinketData(loadout) {
+  return Boolean(loadout?.slots?.some(s => s.trinketId || s.sideLines?.length || s.quality !== "Plain"));
+}
+
+export function renderPetTab(h, data, team, onChange) {
+  const update = (i, patch) => {
+    team.slots[i] = { ...team.slots[i], ...patch };
+    team = sanitizePetTeam(data, team);
+    onChange(team);
+  };
+  const warnings = petTeamWarnings(data, team);
+  const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}${p.sourceVerified.startsWith("prior_") ? " · unverified" : ""}` }))];
+  const natureOptions = data.natures.map(n => ({ value: n.name, label: n.name }));
+  const instinctOptions = INSTINCTS.map(x => ({ value: x, label: x || "No Instinct" }));
+  const signatureOptions = [{ value: "", label: "Use own Signature" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name}: ${p.signature.name}` }))];
+  const cards = team.slots.map((slot, i) => {
+    const pet = data.pets.find(p => p.id === slot.petId);
+    const nature = data.natures.find(n => n.name === slot.nature);
+    const mutations = nature?.rank1Mutations || [];
+    const signaturePet = data.pets.find(p => p.id === (slot.signaturePetId || slot.petId));
+    return h("section", { class: "bp-extra-card" },
+      h("div", { class: "bp-extra-head" },
+        h("strong", {}, `Pet ${i + 1}`),
+        pet ? h("span", { class: "bp-extra-tag" }, `${pet.element} · ${pet.name}`) : null),
+      h("div", { class: "bp-extra-grid" },
+        h("label", { class: "bp-extra-field" }, "Species",
+          h("select", { value: slot.petId, onchange: e => update(i, { petId: e.target.value, signaturePetId: slot.signaturePetId || e.target.value }) },
+            ...petOptions.map(o => h("option", { value: o.value, selected: o.value === slot.petId }, o.label)))),
+        h("label", { class: "bp-extra-field" }, "Nature",
+          h("select", { value: slot.nature, onchange: e => update(i, { nature: e.target.value, mutations: [] }) },
+            ...natureOptions.map(o => h("option", { value: o.value, selected: o.value === slot.nature }, o.label)))),
+        h("label", { class: "bp-extra-field" }, "Instinct",
+          h("select", { value: slot.instinct, onchange: e => update(i, { instinct: e.target.value }) },
+            ...instinctOptions.map(o => h("option", { value: o.value, selected: o.value === slot.instinct }, o.label)))),
+        h("label", { class: "bp-extra-field" }, "Team rank (for rank Instincts)",
+          h("input", { type: "number", min: 0, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(0, Math.floor(Number(e.target.value) || 0)) }) }))),
+      h("div", { class: "bp-extra-subhead" }, "Mutations · up to 4 normal + 1 Signature"),
+      h("div", { class: "bp-mutation-grid" }, ...mutations.map(m => {
+        const checked = slot.mutations.includes(m.name);
+        return h("label", { class: "bp-mutation-option" },
+          h("input", { type: "checkbox", checked, onchange: e => {
+            const next = e.target.checked ? [...slot.mutations, m.name].slice(0, 4) : slot.mutations.filter(x => x !== m.name);
+            update(i, { mutations: next });
+          }}),
+          h("span", {}, `${m.name} · +${m.valuePct}%`),
+          h("small", {}, m.type === "standard" ? "Standard" : m.type === "kin" ? "Kin bond" : "Rainbow bond"));
+      })),
+      h("label", { class: "bp-extra-field" }, "Signature (transferable)",
+        h("select", { value: slot.signaturePetId || slot.petId, onchange: e => update(i, { signaturePetId: e.target.value }) },
+          ...signatureOptions.map(o => h("option", { value: o.value, selected: o.value === (slot.signaturePetId || slot.petId) }, o.label)))),
+      pet ? h("div", { class: "bp-extra-detail" },
+        h("span", {}, `Signature: ${signaturePet?.signature.name || pet.signature.name}`),
+        h("span", {}, `${signaturePet?.signature.stat1 || pet.signature.stat1} + ${signaturePet?.signature.stat2 || pet.signature.stat2}`),
+        pet.sourceVerified.startsWith("prior_") ? h("span", { class: "bp-extra-warning" }, "Ameba is carried over from an older planner; not visible in this Codex capture.") : null) : null);
+  });
+  return h("div", { class: "bp-extra-root" },
+    h("div", { class: "bp-extra-summary" },
+      h("strong", {}, "Season 3 Pet Team"),
+      h("span", {}, "4 slots · 5 mutation positions per pet · Nature mutations shown at Rank 1")),
+    h("div", { class: "bp-extra-rules" },
+      `Nature mutations appear twice as often for matching Nature. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation. Kin counts matching elements; Rainbow counts distinct team elements.`),
+    ...cards,
+    warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
+}
+
+export function renderTrinketTab(h, data, loadout, onChange) {
+  const families = data.families;
+  const all = families.flatMap(f => f.trinkets.map(t => ({ ...t, family: f.name, focus: f.focus })));
+  const qualities = data.qualityTiers;
+  const lineOptions = data.sideLinesArcforged;
+  const update = (i, patch) => {
+    loadout.slots[i] = { ...loadout.slots[i], ...patch };
+    loadout = sanitizeTrinketLoadout(data, loadout);
+    onChange(loadout);
+  };
+  const cards = loadout.slots.map((slot, i) => {
+    const trinket = all.find(t => t.id === slot.trinketId);
+    const quality = qualities.find(q => q.name === slot.quality) || qualities[0];
+    const options = [{ value: "", label: "Choose trinket…" }, ...all.map(t => ({ value: t.id, label: `${t.name} · ${t.family}` }))];
+    const selectedLines = slot.sideLines || [];
+    return h("section", { class: "bp-extra-card" },
+      h("div", { class: "bp-extra-head" },
+        h("strong", {}, `Trinket Slot ${i + 1}`),
+        h("span", { class: "bp-extra-tag" }, i === 2 ? `Unlocks at ML ${data.slot3UnlockML}` : "Available")),
+      h("label", { class: "bp-extra-field" }, "Trinket",
+        h("select", { value: slot.trinketId, onchange: e => update(i, { trinketId: e.target.value }) },
+          ...options.map(o => h("option", { value: o.value, selected: o.value === slot.trinketId }, o.label)))),
+      h("label", { class: "bp-extra-field" }, "Quality",
+        h("select", { value: slot.quality, onchange: e => update(i, { quality: e.target.value, sideLines: [] }) },
+          ...qualities.map(q => h("option", { value: q.name, selected: q.name === slot.quality }, `${q.name} · ${q.sideLines} side line${q.sideLines === 1 ? "" : "s"}`)))),
+      trinket ? h("div", { class: "bp-extra-detail" },
+        h("strong", {}, trinket.name),
+        h("span", {}, trinket.effect),
+        h("span", {}, `${trinket.worksInBoss ? "Works in Boss" : "Does not work in Boss"} · ${trinket.chosenOnly ? "Chosen-only" : "Not marked chosen-only"}`),
+        h("span", {}, trinket.family + " · " + trinket.focus)) : null,
+      h("div", { class: "bp-extra-subhead" }, `Arcforged side lines · choose up to ${quality.sideLines}`),
+      ...Array.from({ length: quality.sideLines }, (_, n) => h("label", { class: "bp-extra-field" }, `Side line ${n + 1}`,
+        h("select", { value: selectedLines[n] || "", onchange: e => {
+          const next = [...selectedLines];
+          next[n] = e.target.value;
+          update(i, { sideLines: next.filter(Boolean) });
+        }},
+          h("option", { value: "" }, "No line selected"),
+          ...lineOptions.map(line => h("option", { value: line.name, selected: line.name === selectedLines[n] }, `${line.name} · +${line.valuePct}% ${line.stat}`))))));
+  });
+  return h("div", { class: "bp-extra-root" },
+    h("div", { class: "bp-extra-summary" },
+      h("strong", {}, "Season 3 Trinket Loadout"),
+      h("span", {}, `${data.wornSlots} worn slots · third slot unlocks at ML ${data.slot3UnlockML}`)),
+    h("div", { class: "bp-extra-rules" }, "Trinkets are separate from the 11 standard equipment slots. Side-line choices are recorded as a loadout; this editor does not calculate combat effects."),
+    ...cards,
+    h("div", { class: "bp-extra-detail" },
+      h("strong", {}, "Codex quality reference"),
+      ...qualities.map(q => h("span", {}, `${q.name}: ${q.sideLines} side lines · ${Object.entries(q.rates || {}).map(([k,v]) => `${k} ${v}`).join(" · ")}`))),
+    h("div", { class: "bp-extra-detail" },
+      h("strong", {}, "Arcforged side-line reference"),
+      ...lineOptions.map(x => h("span", {}, `${x.name}: +${x.valuePct}% ${x.stat}`))));
+}
