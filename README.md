@@ -1,52 +1,66 @@
-# Arcana (Lite)
+# Arcana
 
-A static companion site for IdleArc. No server, no database, no build step. Hosted free on GitHub Pages.
+A lightweight, mobile-first companion site for IdleArc. Arcana Lite is a static GitHub Pages project: no accounts, database, application backend, or runtime dependency on private capture services.
 
-Home shows three expandable categories (**Tools**, **Info**, **Guides**) built automatically from one file, registry.js. Every page shares the same header, colors, fonts and components, and every page can still change anything about itself.
+## What is in the project
+
+### Tools
+- **Pathfinder** — the original single-item upgrade progression interface.
+- **Item Upgrade Calculator** — calculate materials for 1–11 identical items sharing the same starting and target progression.
+- **Build Planner** — the existing Season 3 build tool for Skills, Star Map, Pets and Trinkets, including local saving and share/import.
+
+Pathfinder and Item Upgrade Calculator have separate buttons on the homepage but open the same destination page, where each has its own tab. The Build Planner remains a separate tool. Its existing behavior is outside the current Pathfinder restoration and must not be changed as part of that work.
+
+### Guides and reference
+Season 3 guides and static reference pages remain separate from the tools. The hidden `starting-a-new-season` entry is a draft/reference entry, not an additional featured guide.
 
 ## Start here
 
-- [Current Build Plan](docs/BUILD-PLAN.md) — owner-approved product direction and implementation brief for the Upgrade Tools page and expanded Build Planner. Planning only; inspect current source and follow its data gates before coding.
-- [AI handoff: Arcana Lite + Season 3](docs/AI-HANDOFF-SEASON-3.md) — architecture, game context, editing guidance and safe integration instructions.
-- [Season 3 reference](docs/SEASON-3-REFERENCE.md) — mechanics, class skills, balance changes, provenance and what still needs testing.
-- [Starting Season 3 guide](guides/starting-a-new-season/content.md) — editable Markdown guide in the Guides category.
-- [Development notes](docs/BRANCH-AND-RELEASE-PROCESS.md) — branch roles, tests and owner-controlled releases.
+- [START-HERE.md](START-HERE.md) — required orientation and current project boundaries.
+- [Build Plan](docs/BUILD-PLAN.md) — authoritative product direction and restoration sequence.
+- [Season 3 AI handoff](docs/AI-HANDOFF-SEASON-3.md) — site architecture, source discipline and guide context.
+- [Season 3 reference](docs/SEASON-3-REFERENCE.md) — mechanics, provenance and known caveats.
+- [Development notes](docs/BRANCH-AND-RELEASE-PROCESS.md) — practical checks and release boundaries.
 
-## Site structure
+## Repository layout
 
-- index.html — Home, built from registry.js.
-- registry.js — list of every page and category.
-- core/ — shared shell, styles, tokens and UI components.
-- tools/ — browser-only calculators and planners.
-- info/ — static reference pages.
-- guides/ — static Markdown guides.
-- assets/ — Arcana logo, app icons and line icons.
-- data/ — static JSON used by tools when needed.
-  
-## Add a page
+- `index.html`, `registry.js` — static entry point and page registry.
+- `core/` — shared shell, UI helpers and styles.
+- `tools/` — browser-side tools.
+- `guides/`, `info/` — guide and reference pages.
+- `data/` — versioned static datasets.
+- `assets/` — Arcana artwork and icons.
+- `tests/`, `scripts/` — automated tests and repository checks.
 
-Run the page generator where available, for example:
+## Local development
 
-    node scripts/new-page.mjs guide retaliation-warrior "Retaliation Warrior" "From first build to endgame"
+```bash
+npm install
+npm run dev
+```
 
-For a Guide or Info page, edit its content.md. The current site does not have an in-browser editor; Markdown files are edited in GitHub or a local checkout.
+Run validation before committing:
 
-## Change the look
+```bash
+npm test
+npm run check
+```
 
-- Whole site: core/tokens.css and core/base.css.
-- One page: that page's page.css or tool.css.
-- Home category, page title, blurb, icon, badges and updated date: registry.js.
+The site is designed for Android/mobile browsers first. Check the affected flow at phone width, not only in automated tests.
 
-## Run locally
+## Data standards
 
-    npm run dev
+Keep these categories distinct:
+- **Verified game data** — matched to an official source or capture.
+- **Derived calculation** — deterministic output from documented inputs and formula.
+- **Player-tested / owner-reported** — observed or supplied, not independently verified.
+- **Estimate** — modeled or projected, not the exact server implementation.
+- **Raw source** — preserved but not yet reviewed.
 
-Or use python3 -m http.server 8080 from the repository root and open the forwarded/local port.
+Never invent a missing recipe, monster mapping, pity boundary, refund rule or game value. Record the gap instead.
 
-## Checks and release
+## Working on main
 
-Run npm run check before committing. Check package.json for the available scripts. GitHub Pages deploys from successful pushes to main only. The test branch must be reconciled with the newer registry-based main architecture before it is used for staging. Keep public releases under the owner's control.
+The owner has directed that the current restoration work be done directly on `main`. Do not create a feature branch or PR for this work. Read START-HERE.md and the Build Plan before editing. A passing check does not by itself authorize a merge or unrelated release action.
 
-## Data and trust
-
-Tools and guides must distinguish official verified data, estimates, player testing and strategic recommendations. See info/data-sources/ and the Season 3 reference. The ML XP tool is empirical and must keep its Estimated label.
+Arcana Lite is independent from the private Arcana Next website and the Fandom wiki. Changes here do not authorize edits or deployments to either.
