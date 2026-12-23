@@ -26,6 +26,15 @@ test('Pet team defaults to four empty slots and accepts five mutation positions 
   assert.equal(hasPetTeamData(team), true);
 });
 
+test('Pet Nature affects frequency, not which Codex mutations can be selected', () => {
+  const team = sanitizePetTeam(petsData, { slots: [{
+    petId: 'crow', nature: 'Fierce', instinct: '', rank: '',
+    mutations: ['Pet Damage', 'Crit Chance'], signaturePetId: 'crow'
+  }] });
+  assert.equal(team.slots[0].mutations[0], 'Pet Damage', 'Feral mutation remains selectable on a Fierce pet');
+  assert.equal(team.slots[0].mutations[1], 'Crit Chance', 'Keen mutation remains selectable on a Fierce pet');
+});
+
 test('Pet sanitizer rejects unknown species, nature mutations, and invalid Instincts', () => {
   const team = sanitizePetTeam(petsData, { slots: [{ petId: 'missing', nature: 'missing', instinct: 'missing', mutations: ['not a mutation'] }] });
   assert.equal(team.slots[0].petId, '');
