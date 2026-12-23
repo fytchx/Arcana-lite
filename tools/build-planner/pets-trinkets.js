@@ -1,9 +1,6 @@
 // Season 3 Pet + Trinket Build Planner sections.
 // UI consumes the Codex JSON as data; no game values are hardcoded here.
 
-const INSTINCTS = ["", "Lone Wolf", "One Blood", "Rainbow Pact", "Purebred", "Elder", "Runt's Luck", "Twin Soul", "Specialist"];
-const QUALITY_ORDER = ["Plain", "Gilded", "Radiant"];
-
 export function emptyPetTeam(data) {
   return { slots: Array.from({ length: data.basics.teamSize }, () => ({
     petId: "", nature: data.natures[0]?.name || "", instinct: "", rank: "", mutations: [], signaturePetId: ""
@@ -30,7 +27,8 @@ export function sanitizePetTeam(data, raw) {
         used.add(name);
         return name;
       });
-      const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined ? "" : Math.max(0, Math.floor(Number(slot.rank) || 0));
+      const rankValue = Number(slot.rank);
+      const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined || !Number.isFinite(rankValue) || rankValue < 1 ? "" : Math.floor(rankValue);
       return {
         petId,
         nature,
@@ -43,12 +41,13 @@ export function sanitizePetTeam(data, raw) {
   };
 }
 
-export function emptyTrinketLoadout() {
-  return { slots: Array.from({ length: 3 }, () => ({ trinketId: "", quality: "Plain", sideLines: [] })) };
+export function emptyTrinketLoadout(data) {
+  const defaultQuality = data?.qualityTiers?.[0]?.name || "";
+  return { slots: Array.from({ length: data?.wornSlots || 3 }, () => ({ trinketId: "", quality: defaultQuality, sideLines: [] })) };
 }
 
 export function sanitizeTrinketLoadout(data, raw) {
-  const empty = emptyTrinketLoadout();
+  const empty = emptyTrinketLoadout(data);
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.slots)) return empty;
   const ids = new Set(data.families.flatMap(f => f.trinkets.map(t => t.id)));
   const lineNames = new Set(data.sideLinesArcforged.map(x => x.name));
@@ -56,7 +55,7 @@ export function sanitizeTrinketLoadout(data, raw) {
   return {
     slots: empty.slots.map((base, i) => {
       const slot = raw.slots[i] || {};
-      const quality = QUALITY_ORDER.includes(slot.quality) ? slot.quality : "Plain";
+      const quality = data.qualityTiers.some(q => q.name === slot.quality) ? slot.quality : empty.slots[0].quality;
       const sideLines = [...new Set((Array.isArray(slot.sideLines) ? slot.sideLines : []).filter(x => lineNames.has(x)))].slice(0, maxLines[quality] || 0);
       return { trinketId: ids.has(slot.trinketId) ? slot.trinketId : "", quality, sideLines };
     })
@@ -70,6 +69,7 @@ export function petTeamWarnings(data, team) {
   const elements = pets.map(p => p.element);
   const uniqueElements = new Set(elements).size;
   const instincts = slots.map(s => s.instinct).filter(Boolean);
+  const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
   const mutationCounts = {};
   for (const s of slots) for (const m of s.mutations.filter(Boolean)) mutationCounts[m] = (mutationCounts[m] || 0) + 1;
   for (const [name, count] of Object.entries(mutationCounts)) {
@@ -83,7 +83,6 @@ export function petTeamWarnings(data, team) {
     if (!s.petId || !s.instinct) return;
     const pet = data.pets.find(p => p.id === s.petId);
     const sameElement = elements.filter(e => e === pet.element).length;
-    const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
     const hasBond = s.mutations.filter(Boolean).some(name => {
       const mutation = allMutations.find(m => m.name === name);
       return mutation?.type === "kin" || mutation?.type === "rainbow";
@@ -98,7 +97,6 @@ export function petTeamWarnings(data, team) {
     if (s.instinct === "Purebred") active = !hasBond;
     if (s.instinct === "Twin Soul") active = ownSig;
     if (s.instinct === "Specialist") {
-      const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
       const matchingNormal = s.mutations.filter(Boolean).filter(name => allMutations.find(m => m.name === name)?.nature === s.nature).length;
       active = matchingNormal === 4 ? true : null;
     }
@@ -110,7 +108,7 @@ export function petTeamWarnings(data, team) {
       }
     }
     if (active === false) warnings.push(`Slot ${i + 1}: ${s.instinct} condition is not met.`);
-    if (active === null && (s.instinct === "Elder" || s.instinct === "Runt's Luck")) warnings.push(`Slot ${i + 1}: enter all four team ranks to check ${s.instinct}.`);
+    if (active === null && (s.instinct === "Elder" || s.instinct === "Runt's Luck")) warnings.push(`Slot ${i + 1}: enter all ${data.basics.teamSize} team ranks to check ${s.instinct}.`);
     if (active === null && s.instinct === "Specialist") warnings.push(`Slot ${i + 1}: Specialist cannot be fully checked because the Codex data does not classify a Signature by Nature.`);
   });
   return warnings;
@@ -121,7 +119,7 @@ export function hasPetTeamData(team) {
 }
 
 export function hasTrinketData(loadout) {
-  return Boolean(loadout?.slots?.some(s => s.trinketId || s.sideLines?.length || s.quality !== "Plain"));
+  return Boolean(loadout?.slots?.some(s => s.trinketId || s.sideLines?.length));
 }
 
 export function renderPetTab(h, data, team, onChange) {
@@ -134,7 +132,7 @@ export function renderPetTab(h, data, team, onChange) {
   const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}${p.sourceVerified.startsWith("prior_") ? " · unverified" : ""}` }))];
   const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
   const natureOptions = data.natures.map(n => ({ value: n.name, label: n.name }));
-  const instinctOptions = INSTINCTS.map(x => ({ value: x, label: x || "No Instinct" }));
+  const instinctOptions = [{ value: "", label: "No Instinct" }, ...data.instincts.map(x => ({ value: x.name, label: x.name }))];
   const signatureOptions = [{ value: "", label: "Use own Signature" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name}: ${p.signature.name}` }))];
   const cards = team.slots.map((slot, i) => {
     const pet = data.pets.find(p => p.id === slot.petId);
@@ -156,8 +154,8 @@ export function renderPetTab(h, data, team, onChange) {
         h("label", { class: "bp-extra-field" }, "Instinct",
           h("select", { value: slot.instinct, onchange: e => update(i, { instinct: e.target.value }) },
             ...instinctOptions.map(o => h("option", { value: o.value, selected: o.value === slot.instinct }, o.label)))),
-        h("label", { class: "bp-extra-field" }, "Team rank (for rank Instincts)",
-          h("input", { type: "number", min: 0, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(0, Math.floor(Number(e.target.value) || 0)) }) }))),
+        h("label", { class: "bp-extra-field" }, "Pet rank (for rank Instincts)",
+          h("input", { type: "number", min: 1, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(1, Math.floor(Number(e.target.value) || 1)) }) }))),
       h("div", { class: "bp-extra-subhead" }, "Normal mutations · choose up to 4"),
       h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: 4 }, (_, mutationIndex) => {
         const selected = slot.mutations[mutationIndex] || "";
@@ -181,7 +179,7 @@ export function renderPetTab(h, data, team, onChange) {
       pet ? h("div", { class: "bp-extra-detail" },
         h("span", {}, `Signature: ${signaturePet?.signature.name || pet.signature.name}`),
         h("span", {}, `${signaturePet?.signature.stat1 || pet.signature.stat1} + ${signaturePet?.signature.stat2 || pet.signature.stat2}`),
-        pet.sourceVerified.startsWith("prior_") ? h("span", { class: "bp-extra-warning" }, "Ameba is carried over from an older planner; not visible in this Codex capture.") : null) : null);
+        pet.sourceVerified.startsWith("prior_") ? h("span", { class: "bp-extra-warning" }, "Prior-planner carry-over; not confirmed in this Codex capture.") : null) : null);
   });
   return h("div", { class: "bp-extra-root" },
     h("div", { class: "bp-extra-summary" },
