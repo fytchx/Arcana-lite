@@ -1,0 +1,315 @@
+{
+  "_meta": {
+    "dataset": "trinkets-codex-s3",
+    "season": 3,
+    "trust": "verified",
+    "capturedDate": "2026-12-23",
+    "source": "In-game Trinkets Codex screenshots",
+    "notes": "All side-line stat icons matched strictly to existing assets/icons/stats/*.svg. No trinket portrait art is extracted in Arcana-lite yet. Updraft percentage was partially covered by an overlay button in the screenshot and marked verifyValue."
+  },
+  "wornSlots": 3,
+  "slot3UnlockML": 185,
+  "families": [
+    {
+      "name": "Blade",
+      "focus": "attack builds \u00b7 Aggressive stance",
+      "trinkets": [
+        {
+          "id": "windfall",
+          "name": "Windfall",
+          "itemName": "Windfall Feather",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Each 1% Dodge Chance above the cap gives +0.25% Attack Damage, up to +25%.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "surge",
+          "name": "Surge",
+          "itemName": "Stormcaller's Horn",
+          "chosenOnly": false,
+          "worksInBoss": false,
+          "effect": "Each 1% of elemental conversion above 100% gives +0.25% Elemental Damage, up to +25%.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "shadow-hound",
+          "name": "Shadow Hound",
+          "itemName": "Hound's Mark",
+          "chosenOnly": true,
+          "worksInBoss": true,
+          "effect": "Your pet strikes with 15% of your Attack Damage.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pack",
+      "focus": "pet builds \u00b7 Beastmaster stance",
+      "trinkets": [
+        {
+          "id": "updraft",
+          "name": "Updraft",
+          "itemName": "Packbond Medallion",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Each 1% Dodge Chance above the cap gives +0.25% Pet Damage, up to +25%.",
+          "verifyValue": "Percentage partially obscured by overlay icon; +0.25% matches Windfall/Overguard pattern.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "attuned",
+          "name": "Attuned",
+          "itemName": "Tamer's Whistle",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Your pet's hits get your elemental mastery too.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "second-fang",
+          "name": "Second Fang",
+          "itemName": "Twin Fangs",
+          "chosenOnly": true,
+          "worksInBoss": true,
+          "effect": "Your second pet also strikes, for 15% of its damage.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wall",
+      "focus": "Retaliation builds \u00b7 Bulwark stance",
+      "trinkets": [
+        {
+          "id": "overguard",
+          "name": "Overguard",
+          "itemName": "Warden's Shell",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Each 1% Block Chance above 100% makes a blocked swing retaliate 0.25% harder, up to +25%.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "tempered",
+          "name": "Tempered",
+          "itemName": "Stoneheart Fist",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Retaliation gets your elemental mastery too.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "stored-force",
+          "name": "Stored Force",
+          "itemName": "Thornknot",
+          "chosenOnly": true,
+          "worksInBoss": true,
+          "effect": "When you block, your Retaliation strikes again for 15% of its damage.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Survivor",
+      "focus": "any build \u00b7 fights you cannot end in one hit",
+      "trinkets": [
+        {
+          "id": "rampage",
+          "name": "Rampage",
+          "itemName": "Crimson Heart",
+          "chosenOnly": false,
+          "worksInBoss": false,
+          "effect": "Each further attack on the same monster deals 5% more, up to +25%.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "lifewell",
+          "name": "Lifewell",
+          "itemName": "Wellspring Vial",
+          "chosenOnly": false,
+          "worksInBoss": false,
+          "effect": "Every kill gives you a barrier worth 2% of your max life. Healing past full life adds to it. The barrier holds up to 20% of your max life. While it is full you deal 5% more damage.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "unbroken",
+          "name": "Unbroken",
+          "itemName": "Ember Lantern",
+          "chosenOnly": false,
+          "worksInBoss": false,
+          "effect": "Once per fight, a hit that would kill you leaves you at 1 life. You deal 1% more damage for every 30 minutes without dying, up to 15%. Unequipping resets the damage bonus; equipping another Ember Lantern keeps it.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fortune",
+      "focus": "any build \u00b7 loot, gold and experience",
+      "trinkets": [
+        {
+          "id": "bounty",
+          "name": "Bounty",
+          "itemName": "Wanted Poster",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Magic and Rare monsters appear 10% more often, and their bonus gold, items and materials are 15% larger.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "tithe",
+          "name": "Tithe",
+          "itemName": "Scholar's Ledger",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "20% of your Gold Gain also counts as Experience Gain, up to +100%.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "prospector",
+          "name": "Prospector",
+          "itemName": "Prospector's Compass",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Each kill has a 5% chance to also drop a material from an earlier biome.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        },
+        {
+          "id": "pristine-eye",
+          "name": "Pristine Eye",
+          "itemName": "Jeweller's Loupe",
+          "chosenOnly": false,
+          "worksInBoss": true,
+          "effect": "Gems dropped by kills are Pristine 3 times as often.",
+          "assets": {
+            "portrait": null,
+            "portraitStatus": "not_extracted_in_repo"
+          }
+        }
+      ]
+    }
+  ],
+  "sideLinesArcforged": [
+    {
+      "name": "Might",
+      "stat": "Attack Damage",
+      "valuePct": 4,
+      "icon": "assets/icons/stats/stat-attack.svg"
+    },
+    {
+      "name": "Fang",
+      "stat": "Pet Damage",
+      "valuePct": 4,
+      "icon": "assets/icons/stats/stat-pet-damage.svg"
+    },
+    {
+      "name": "Thorns",
+      "stat": "Retaliation",
+      "valuePct": 4,
+      "icon": "assets/icons/stats/stat-retaliation.svg"
+    },
+    {
+      "name": "Vigor",
+      "stat": "Max Life",
+      "valuePct": 4,
+      "icon": "assets/icons/stats/stat-health.svg"
+    },
+    {
+      "name": "Fortune",
+      "stat": "Gold Gain",
+      "valuePct": 8,
+      "icon": "assets/icons/stats/stat-gold-gain.svg"
+    },
+    {
+      "name": "Insight",
+      "stat": "Experience Gain",
+      "valuePct": 8,
+      "icon": "assets/icons/stats/stat-exp-gain.svg"
+    },
+    {
+      "name": "Ruin",
+      "stat": "Boss Damage",
+      "valuePct": 6,
+      "icon": "assets/icons/stats/stat-boss-damage.svg"
+    },
+    {
+      "name": "Spire",
+      "stat": "Tower Damage",
+      "valuePct": 6,
+      "icon": null
+    }
+  ],
+  "qualityTiers": [
+    {
+      "name": "Plain",
+      "sideLines": 1,
+      "rates": {
+        "all": "most drops"
+      }
+    },
+    {
+      "name": "Gilded",
+      "sideLines": 2,
+      "rates": {
+        "Normal-Rare": "~1 in 20",
+        "Epic-Legendary": "~1 in 10",
+        "Infernal+": "~1 in 6"
+      }
+    },
+    {
+      "name": "Radiant",
+      "sideLines": 3,
+      "rates": {
+        "Normal-Rare": "~1 in 200",
+        "Epic-Legendary": "~1 in 100",
+        "Infernal-Awakened": "~1 in 67",
+        "Arcforged+": "~1 in 40"
+      }
+    }
+  ]
+}

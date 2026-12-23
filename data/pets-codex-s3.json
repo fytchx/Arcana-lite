@@ -1,0 +1,867 @@
+{
+  "_meta": {
+    "dataset": "pets-codex-s3",
+    "season": 3,
+    "trust": "verified",
+    "capturedDate": "2026-12-23",
+    "source": "In-game Pet Codex screenshots (Basics, Pets, Mutations, Instincts)",
+    "notes": "All icons matched strictly to already-extracted files in assets/icons/. No images were cropped or extracted from screenshots. Ameba was kept from tools/pet-planner/tool.js for completeness and flagged because it did not appear in the Extra Hit / Double Damage filter screenshots."
+  },
+  "sharedAssets": {
+    "petIcon": "assets/icons/ui/paw.svg",
+    "petEggIcon": "assets/icons/currencies/currency-pet-egg.svg",
+    "petShardIcon": "assets/icons/currencies/currency-pet-shard.svg",
+    "petLabIcon": "assets/icons/features/feature-pet-lab.svg",
+    "petTeamGuideImage": "guides/season-3/images/pet-team.webp"
+  },
+  "basics": {
+    "teamSize": 4,
+    "evolveRule": "Full step: Evolve, pick 1 of 3. Every 5th is a Rebirth.",
+    "signatureRule": "Every pet has one Signature with two stats. Always offered as the 5th mutation. Signatures can be given to another pet.",
+    "natureRule": "A pet finds mutations of its Nature twice as often.",
+    "mutationCapPerTeam": 2,
+    "petMasteryRule": "Pet Mastery adds damage to your active pet.",
+    "hatchOdds": {
+      "Common": 0.6,
+      "Uncommon": 0.22,
+      "Rare": 0.12,
+      "Epic": 0.05,
+      "Legendary": 0.01
+    },
+    "hatchPity": {
+      "Epic": 30,
+      "Legendary": 100
+    },
+    "qualityBonusPercents": [
+      10,
+      20
+    ],
+    "qualityNote": "Permanent bonus to everything the pet gives.",
+    "baseDamageByRarity": {
+      "Common": [
+        2,
+        3
+      ],
+      "Uncommon": [
+        3,
+        5
+      ],
+      "Rare": [
+        5,
+        7
+      ],
+      "Epic": [
+        7,
+        10
+      ],
+      "Legendary": [
+        10,
+        15
+      ]
+    },
+    "bondDefinitions": {
+      "Kin": "Counted for each team pet of its element.",
+      "Rainbow": "Counted for each element on the team."
+    }
+  },
+  "natures": [
+    {
+      "name": "Fierce",
+      "icon": "assets/icons/stats/stat-attack.svg",
+      "rank1Mutations": [
+        {
+          "name": "Attack Damage",
+          "stat": "Attack Damage",
+          "valuePct": 5,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-attack.svg"
+        },
+        {
+          "name": "Crit Damage",
+          "stat": "Crit Damage",
+          "valuePct": 5,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-crit-damage.svg"
+        },
+        {
+          "name": "Kin Fury",
+          "stat": "Attack Damage",
+          "valuePct": 2,
+          "type": "kin",
+          "icon": "assets/icons/stats/stat-attack.svg"
+        },
+        {
+          "name": "Rainbow Fury",
+          "stat": "Attack Damage",
+          "valuePct": 1,
+          "type": "rainbow",
+          "icon": "assets/icons/stats/stat-attack.svg"
+        }
+      ]
+    },
+    {
+      "name": "Feral",
+      "icon": "assets/icons/stats/stat-pet-damage.svg",
+      "rank1Mutations": [
+        {
+          "name": "Pet Damage",
+          "stat": "Pet Damage",
+          "valuePct": 6,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-pet-damage.svg"
+        },
+        {
+          "name": "Extra Hit Chance",
+          "stat": "Extra Hit Chance",
+          "valuePct": 2.5,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-double-hit.svg"
+        },
+        {
+          "name": "Kin Fang",
+          "stat": "Pet Damage",
+          "valuePct": 2,
+          "type": "kin",
+          "icon": "assets/icons/stats/stat-pet-damage.svg"
+        },
+        {
+          "name": "Rainbow Fang",
+          "stat": "Pet Damage",
+          "valuePct": 2,
+          "type": "rainbow",
+          "icon": "assets/icons/stats/stat-pet-damage.svg"
+        }
+      ]
+    },
+    {
+      "name": "Thorny",
+      "icon": "assets/icons/stats/stat-retaliation.svg",
+      "rank1Mutations": [
+        {
+          "name": "Retaliation",
+          "stat": "Retaliation",
+          "valuePct": 5,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-retaliation.svg"
+        },
+        {
+          "name": "Block Chance",
+          "stat": "Block Chance",
+          "valuePct": 1,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-block-chance.svg"
+        },
+        {
+          "name": "Kin Thorns",
+          "stat": "Retaliation",
+          "valuePct": 2,
+          "type": "kin",
+          "icon": "assets/icons/stats/stat-retaliation.svg"
+        },
+        {
+          "name": "Rainbow Thorns",
+          "stat": "Retaliation",
+          "valuePct": 1,
+          "type": "rainbow",
+          "icon": "assets/icons/stats/stat-retaliation.svg"
+        }
+      ]
+    },
+    {
+      "name": "Keen",
+      "icon": "assets/icons/stats/stat-crit-chance.svg",
+      "rank1Mutations": [
+        {
+          "name": "Crit Chance",
+          "stat": "Crit Chance",
+          "valuePct": 2.5,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-crit-chance.svg"
+        },
+        {
+          "name": "Double Damage Chance",
+          "stat": "Double Damage Chance",
+          "valuePct": 2.5,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-double-damage.svg"
+        },
+        {
+          "name": "Dodge Chance",
+          "stat": "Dodge Chance",
+          "valuePct": 1,
+          "type": "standard",
+          "icon": null
+        }
+      ]
+    },
+    {
+      "name": "Hardy",
+      "icon": "assets/icons/stats/stat-health.svg",
+      "rank1Mutations": [
+        {
+          "name": "Max Life",
+          "stat": "Max Life",
+          "valuePct": 4,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-health.svg"
+        },
+        {
+          "name": "Defense",
+          "stat": "Defense",
+          "valuePct": 2,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-defense.svg"
+        },
+        {
+          "name": "Kin Heart",
+          "stat": "Max Life",
+          "valuePct": 2,
+          "type": "kin",
+          "icon": "assets/icons/stats/stat-health.svg"
+        },
+        {
+          "name": "Rainbow Heart",
+          "stat": "Max Life",
+          "valuePct": 1,
+          "type": "rainbow",
+          "icon": "assets/icons/stats/stat-health.svg"
+        }
+      ]
+    },
+    {
+      "name": "Lucky",
+      "icon": "assets/icons/stats/stat-gold-gain.svg",
+      "rank1Mutations": [
+        {
+          "name": "Gold Gain",
+          "stat": "Gold Gain",
+          "valuePct": 4,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-gold-gain.svg"
+        },
+        {
+          "name": "Experience Gain",
+          "stat": "Experience Gain",
+          "valuePct": 4,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-exp-gain.svg"
+        },
+        {
+          "name": "Item Drops",
+          "stat": "Item Drops",
+          "valuePct": 2,
+          "type": "standard",
+          "icon": "assets/icons/stats/stat-drop-bonus.svg"
+        }
+      ]
+    }
+  ],
+  "instincts": [
+    {
+      "name": "Lone Wolf",
+      "condition": "No other team pet shares its element",
+      "effect": "+8%",
+      "target": "Nature stat",
+      "scalesWithStars": true
+    },
+    {
+      "name": "One Blood",
+      "condition": "All 4 team pets share one element",
+      "effect": "+10%",
+      "target": "Nature stat",
+      "scalesWithStars": true
+    },
+    {
+      "name": "Rainbow Pact",
+      "condition": "4 different elements on the team",
+      "effect": "+8%",
+      "target": "Nature stat",
+      "scalesWithStars": true
+    },
+    {
+      "name": "Purebred",
+      "condition": "This pet holds no Bond mutation",
+      "effect": "+7%",
+      "target": "Nature stat",
+      "scalesWithStars": true
+    },
+    {
+      "name": "Elder",
+      "condition": "Strictly the highest rank on the team",
+      "effect": "+10%",
+      "target": "Nature stat",
+      "scalesWithStars": true
+    },
+    {
+      "name": "Runt's Luck",
+      "condition": "Strictly the lowest rank on the team",
+      "effect": "+10%",
+      "target": "Nature stat",
+      "scalesWithStars": true
+    },
+    {
+      "name": "Twin Soul",
+      "condition": "Holds its Signature: it counts double",
+      "effect": "x2",
+      "target": "Signature",
+      "scalesWithStars": false
+    },
+    {
+      "name": "Specialist",
+      "condition": "4 of its 5 mutations are its Nature's: all count x1.2",
+      "effect": "x1.2",
+      "target": "Mutations",
+      "scalesWithStars": false
+    }
+  ],
+  "observedSignatureSamples": [
+    {
+      "pet": "Diablo",
+      "rank": 2,
+      "stat1Value": "+6%",
+      "stat2Value": "+2.5%"
+    },
+    {
+      "pet": "Crow",
+      "rank": 16,
+      "stat1Value": "+54%",
+      "stat2Value": "+80%"
+    },
+    {
+      "pet": "Patataj",
+      "rank": 20,
+      "stat1Value": "+63%",
+      "stat2Value": "+7.9%"
+    },
+    {
+      "pet": "Dragon",
+      "rank": 24,
+      "stat1Value": "+67%",
+      "stat2Value": "+36%"
+    }
+  ],
+  "pets": [
+    {
+      "id": "crow",
+      "name": "Crow",
+      "element": "Air",
+      "signature": {
+        "name": "Omen",
+        "stat1": "Crit Damage",
+        "stat1Icon": "assets/icons/stats/stat-crit-damage.svg",
+        "stat2": "Experience Gain",
+        "stat2Icon": "assets/icons/stats/stat-exp-gain.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "piglet",
+      "name": "Piglet",
+      "element": "Air",
+      "signature": {
+        "name": "Truffle Nose",
+        "stat1": "Item Drops",
+        "stat1Icon": "assets/icons/stats/stat-drop-bonus.svg",
+        "stat2": "Experience Gain",
+        "stat2Icon": "assets/icons/stats/stat-exp-gain.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "batella",
+      "name": "Batella",
+      "element": "Air",
+      "signature": {
+        "name": "Echo",
+        "stat1": "Crit Chance",
+        "stat1Icon": "assets/icons/stats/stat-crit-chance.svg",
+        "stat2": "Dodge Chance",
+        "stat2Icon": null
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "wasp",
+      "name": "Wasp",
+      "element": "Air",
+      "signature": {
+        "name": "Sting",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Crit Chance",
+        "stat2Icon": "assets/icons/stats/stat-crit-chance.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "patataj",
+      "name": "Patataj",
+      "element": "Earth",
+      "signature": {
+        "name": "Gallop",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Extra Hit Chance",
+        "stat2Icon": "assets/icons/stats/stat-double-hit.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "bear",
+      "name": "Bear",
+      "element": "Earth",
+      "signature": {
+        "name": "Maul",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Max Life",
+        "stat2Icon": "assets/icons/stats/stat-health.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "mole",
+      "name": "Mole",
+      "element": "Earth",
+      "signature": {
+        "name": "Burrow",
+        "stat1": "Gold Gain",
+        "stat1Icon": "assets/icons/stats/stat-gold-gain.svg",
+        "stat2": "Item Drops",
+        "stat2Icon": "assets/icons/stats/stat-drop-bonus.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon",
+      "element": "Fire",
+      "signature": {
+        "name": "Inferno",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Crit Damage",
+        "stat2Icon": "assets/icons/stats/stat-crit-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "kurcze",
+      "name": "Kurcze",
+      "element": "Fire",
+      "signature": {
+        "name": "Ember",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Experience Gain",
+        "stat2Icon": "assets/icons/stats/stat-exp-gain.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "diablo",
+      "name": "Diablo",
+      "element": "Fire",
+      "signature": {
+        "name": "Hellfire",
+        "stat1": "Crit Damage",
+        "stat1Icon": "assets/icons/stats/stat-crit-damage.svg",
+        "stat2": "Double Damage Chance",
+        "stat2Icon": "assets/icons/stats/stat-double-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "tuptus",
+      "name": "Tuptus",
+      "element": "Fire",
+      "signature": {
+        "name": "Stomp",
+        "stat1": "Retaliation",
+        "stat1Icon": "assets/icons/stats/stat-retaliation.svg",
+        "stat2": "Crit Damage",
+        "stat2Icon": "assets/icons/stats/stat-crit-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "uniwhale",
+      "name": "Uniwhale",
+      "element": "Mystery",
+      "signature": {
+        "name": "Deep Song",
+        "stat1": "Pet Damage",
+        "stat1Icon": "assets/icons/stats/stat-pet-damage.svg",
+        "stat2": "Experience Gain",
+        "stat2Icon": "assets/icons/stats/stat-exp-gain.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "llamuck",
+      "name": "Llamuck",
+      "element": "Mystery",
+      "signature": {
+        "name": "Spit Take",
+        "stat1": "Pet Damage",
+        "stat1Icon": "assets/icons/stats/stat-pet-damage.svg",
+        "stat2": "Extra Hit Chance",
+        "stat2Icon": "assets/icons/stats/stat-double-hit.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "bee",
+      "name": "Bee",
+      "element": "Mystery",
+      "signature": {
+        "name": "Drill",
+        "stat1": "Double Damage Chance",
+        "stat1Icon": "assets/icons/stats/stat-double-damage.svg",
+        "stat2": "Experience Gain",
+        "stat2Icon": "assets/icons/stats/stat-exp-gain.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "bober",
+      "name": "Bober",
+      "element": "Nature",
+      "signature": {
+        "name": "Dam",
+        "stat1": "Defense",
+        "stat1Icon": "assets/icons/stats/stat-defense.svg",
+        "stat2": "Max Life",
+        "stat2Icon": "assets/icons/stats/stat-health.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "zbakus",
+      "name": "Zbakus",
+      "element": "Nature",
+      "signature": {
+        "name": "Overgrowth",
+        "stat1": "Max Life",
+        "stat1Icon": "assets/icons/stats/stat-health.svg",
+        "stat2": "Experience Gain",
+        "stat2Icon": "assets/icons/stats/stat-exp-gain.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "krowka",
+      "name": "Krowka",
+      "element": "Nature",
+      "signature": {
+        "name": "Cream",
+        "stat1": "Gold Gain",
+        "stat1Icon": "assets/icons/stats/stat-gold-gain.svg",
+        "stat2": "Max Life",
+        "stat2Icon": "assets/icons/stats/stat-health.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "byczku",
+      "name": "Byczku",
+      "element": "Physical",
+      "signature": {
+        "name": "Stampede",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Retaliation",
+        "stat2Icon": "assets/icons/stats/stat-retaliation.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "dillo",
+      "name": "Dillo",
+      "element": "Physical",
+      "signature": {
+        "name": "Roll Up",
+        "stat1": "Defense",
+        "stat1Icon": "assets/icons/stats/stat-defense.svg",
+        "stat2": "Retaliation",
+        "stat2Icon": "assets/icons/stats/stat-retaliation.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "janus",
+      "name": "Janus",
+      "element": "Physical",
+      "signature": {
+        "name": "Two Faces",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Defense",
+        "stat2Icon": "assets/icons/stats/stat-defense.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "grzybek",
+      "name": "Grzybek",
+      "element": "Poison",
+      "signature": {
+        "name": "Spores",
+        "stat1": "Retaliation",
+        "stat1Icon": "assets/icons/stats/stat-retaliation.svg",
+        "stat2": "Pet Damage",
+        "stat2Icon": "assets/icons/stats/stat-pet-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "mr-frog",
+      "name": "Mr. Frog",
+      "element": "Poison",
+      "signature": {
+        "name": "Toxic Leap",
+        "stat1": "Pet Damage",
+        "stat1Icon": "assets/icons/stats/stat-pet-damage.svg",
+        "stat2": "Crit Damage",
+        "stat2Icon": "assets/icons/stats/stat-crit-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "hebi",
+      "name": "Hebi",
+      "element": "Poison",
+      "signature": {
+        "name": "Venom",
+        "stat1": "Attack Damage",
+        "stat1Icon": "assets/icons/stats/stat-attack.svg",
+        "stat2": "Pet Damage",
+        "stat2Icon": "assets/icons/stats/stat-pet-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "octopusia",
+      "name": "Octopusia",
+      "element": "Poison",
+      "signature": {
+        "name": "Ink Cloud",
+        "stat1": "Dodge Chance",
+        "stat1Icon": null,
+        "stat2": "Pet Damage",
+        "stat2Icon": "assets/icons/stats/stat-pet-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "lemonic",
+      "name": "Lemonic",
+      "element": "Poison",
+      "signature": {
+        "name": "Zest",
+        "stat1": "Gold Gain",
+        "stat1Icon": "assets/icons/stats/stat-gold-gain.svg",
+        "stat2": "Crit Chance",
+        "stat2Icon": "assets/icons/stats/stat-crit-chance.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "mammoth",
+      "name": "Mammoth",
+      "element": "Water",
+      "signature": {
+        "name": "Glacier",
+        "stat1": "Max Life",
+        "stat1Icon": "assets/icons/stats/stat-health.svg",
+        "stat2": "Retaliation",
+        "stat2Icon": "assets/icons/stats/stat-retaliation.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "seal",
+      "name": "Seal",
+      "element": "Water",
+      "signature": {
+        "name": "Tidal",
+        "stat1": "Pet Damage",
+        "stat1Icon": "assets/icons/stats/stat-pet-damage.svg",
+        "stat2": "Max Life",
+        "stat2Icon": "assets/icons/stats/stat-health.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "zolwik",
+      "name": "Zolwik",
+      "element": "Water",
+      "signature": {
+        "name": "Crystal Shell",
+        "stat1": "Block Chance",
+        "stat1Icon": "assets/icons/stats/stat-block-chance.svg",
+        "stat2": "Max Life",
+        "stat2Icon": "assets/icons/stats/stat-health.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "pet_codex_screenshot_2026-12-23"
+    },
+    {
+      "id": "ameba",
+      "name": "Ameba",
+      "element": "Water",
+      "signature": {
+        "name": "Split",
+        "stat1": "Extra Hit Chance",
+        "stat1Icon": "assets/icons/stats/stat-double-hit.svg",
+        "stat2": "Double Damage Chance",
+        "stat2Icon": "assets/icons/stats/stat-double-damage.svg"
+      },
+      "assets": {
+        "portrait": null,
+        "portraitStatus": "not_extracted_in_repo",
+        "fallbackIcon": "assets/icons/ui/paw.svg"
+      },
+      "sourceVerified": "prior_pet_planner_not_shown_in_2026-12-23_screenshots"
+    }
+  ]
+}
