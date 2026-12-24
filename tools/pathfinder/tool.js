@@ -3,15 +3,15 @@ import { h } from "../../core/ui.js";
 import { loadPathfinderData } from "./data.js";
 import {
   aggregateMaterialCosts, calculateUpgrade, getAwakeningMaxLevel, getAwakeningRankOptions,
-  getPathfinderSteps, getTierMaxRank, getTierOptions, groupMaterialCosts
+  getPathfinderSteps, getTierMaxRank, getTierOptions, groupMaterialCosts, pityStepModel
 } from "./engine.js";
 
 const { body } = mountPage();
 const params = new URLSearchParams(location.search);
 let activeTab = params.get("tab") === "calculator" ? "calculator" : "pathfinder";
 let data = null;
-const pathfinder = { tier: 1, rank: 1, awakened: true, awakeningRank: 1 };
-const calculator = { startTier: 1, startRank: 0, targetTier: 4, targetRank: 0, quantity: 1 };
+const pathfinder = { tier: 1, rank: 1, awakened: false, awakeningRank: 1 };
+const calculator = { startTier: 1, startRank: 0, targetTier: 4, targetRank: 0, quantity: 1, mode: "expected" };
 const number = value => Math.round(Number(value) || 0).toLocaleString("en-US");
 const percent = value => value === null ? "Chance unavailable" : (Math.round(value * 10) / 10).toLocaleString("en-US") + "% success";
 
@@ -36,10 +36,15 @@ function setTab(tab) {
   history.replaceState(null, "", location.pathname + "?tab=" + tab + location.hash);
   render();
 }
+function pityText(failChance) {
+  const odds = pityStepModel(failChance);
+  if (!odds) return "Pity unavailable";
+  return odds.pityCap === 1 ? "Always succeeds" : "Guaranteed by attempt " + odds.pityCap;
+}
 function stepCard(step) {
   return h("section", { class: "up-step-card" },
     h("div", { class: "up-step-head" }, h("strong", {}, step.label), h("span", { class: "up-chance" }, percent(step.successChance))),
-    h("div", { class: "up-step-foot" }, "Recipe material cost for this step; no pity or refund adjustment.")
+    h("div", { class: "up-step-foot" }, "Cost of one attempt. " + pityText(step.failChance) + "; a failed attempt refunds 30% of materials.")
   );
 }
 function materialRows(entries) {
@@ -116,15 +121,17 @@ function renderPathfinder() {
   );
   return h("div", { class: "up-view" }, controls, results, notes);
 }
-function scenarioCard(title, description, available) {
-  return h("section", { class: "up-scenario" + (available ? " is-available" : " is-unavailable") },
-    h("div", { class: "up-scenario-title" }, title), h("p", {}, description)
+const attemptsText = value => (Math.round(value * 10) / 10).toLocaleString("en-US") + " attempts";
+function scenarioCard(mode, title, scenario) {
+  const active = calculator.mode === mode && scenario.available;
+  return h("button", { type: "button", class: "up-scenario" + (scenario.available ? " is-available" : " is-unavailable") + (active ? " is-active" : ""), "aria-pressed": active, disabled: !scenario.available, onclick: () => { calculator.mode = mode; render(); } },
+    h("div", { class: "up-scenario-title" }, title), h("p", {}, scenario.available ? scenario.label + " · " + attemptsText(scenario.attempts) : scenario.reason)
   );
 }
 function renderStepBreakdown(steps) {
   return h("details", { class: "up-breakdown" },
     h("summary", {}, "Recipe breakdown · " + steps.length + " steps"),
-    h("div", { class: "up-breakdown-list" }, ...steps.map(step => h("div", { class: "up-breakdown-row" }, h("span", {}, step.label), h("strong", {}, percent(step.successChance)))))
+    h("div", { class: "up-breakdown-list" }, ...steps.map(step => h("div", { class: "up-breakdown-row" }, h("span", {}, step.label), h("strong", {}, percent(step.successChance) + " · " + pityText(step.failChance)))))
   );
 }
 function renderCalculator() {
@@ -161,14 +168,15 @@ function renderCalculator() {
   } catch (error) {
     return h("div", { class: "up-view" }, controls, h("section", { class: "up-panel" }, h("p", { class: "up-error" }, error.message)));
   }
+  if (!result[calculator.mode]?.available) calculator.mode = "lowest";
   const summaries = h("div", { class: "up-scenario-grid" },
-    scenarioCard("Lowest", "Base materials if every step succeeds on its first attempt.", true),
-    scenarioCard("Expected", result.expected.reason, false),
-    scenarioCard("Highest", result.highest.reason, false)
+    scenarioCard("lowest", "Lowest", result.lowest),
+    scenarioCard("expected", "Expected", result.expected),
+    scenarioCard("highest", "Highest", result.highest)
   );
   const resultPanel = h("section", { class: "up-panel" },
     h("div", { class: "up-panel-title" }, "Materials · " + result.quantity + " item" + (result.quantity === 1 ? "" : "s")),
-    result.steps.length ? h("div", {}, summaries, materialGroups(result.lowest.materials), renderStepBreakdown(result.steps)) : h("p", { class: "up-muted" }, "Choose a target above your starting progression to calculate materials.")
+    result.steps.length ? h("div", {}, summaries, materialGroups(result[calculator.mode].materials), renderStepBreakdown(result.steps)) : h("p", { class: "up-muted" }, "Choose a target above your starting progression to calculate materials.")
   );
   return h("div", { class: "up-view" }, controls, resultPanel);
 }

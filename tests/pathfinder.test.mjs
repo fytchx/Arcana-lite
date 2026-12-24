@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   aggregateMaterialCosts, calculateUpgrade, clampQuantity, getAwakeningMaxLevel,
-  getAwakeningRankOptions, getPathfinderSteps, getProgressionSteps, getTierMaxRank, groupMaterialCosts
+  getAwakeningRankOptions, getPathfinderSteps, getProgressionSteps, getTierMaxRank, groupMaterialCosts,
+  netFailedCost, pityStepModel
 } from "../tools/pathfinder/engine.js";
 const readJson = async name => JSON.parse(await readFile(new URL("../data/pathfinder/" + name, import.meta.url), "utf8"));
 const [manifest, recipes, materials, monsters] = await Promise.all([
@@ -52,13 +53,25 @@ test("quantity scaling preserves exact integer material costs", () => {
   assert.equal(totals["steel-fragment"], 4);
   assert.equal(result.quantity, 4);
 });
-test("Expected and Highest stay unavailable without recipe-specific pity and refund data", () => {
-  const result = calculateUpgrade(recipes, materials, monsters, { tier: 1, rank: 0 }, { tier: 2, rank: 1 }, 1);
-  assert.equal(result.lowest.available, true);
-  assert.equal(result.expected.available, false);
-  assert.equal(result.highest.available, false);
-  assert.match(result.expected.reason, /pity/);
-  assert.match(result.highest.reason, /retry cap/);
+test("pity model matches verified attempt caps", () => {
+  assert.equal(pityStepModel(0).pityCap, 1);
+  assert.equal(pityStepModel(0.23).pityCap, 2); // S3 forge: one fail left pity at 0.77
+  assert.equal(pityStepModel(0.785).pityCap, 4); // S2 A4 +27→+28 game UI
+  assert.ok(Math.abs(pityStepModel(0.23).expectedFailures - 0.23) < 1e-9);
+  assert.equal(pityStepModel(null), null);
+  assert.equal(netFailedCost(135), 95); // 30% refunded on a fail
+});
+test("Expected and Highest add refunded failed attempts on top of Lowest", () => {
+  const result = calculateUpgrade(recipes, materials, monsters, { tier: 1, rank: 0 }, { tier: 5, rank: 0 }, 2);
+  assert.equal(result.expected.available, true);
+  assert.equal(result.highest.available, true);
+  const byMode = mode => Object.fromEntries(result[mode].materials.map(item => [item.slug, item.quantity]));
+  const low = byMode("lowest"), mid = byMode("expected"), high = byMode("highest");
+  for (const slug of Object.keys(low)) {
+    assert.ok(mid[slug] >= low[slug] && high[slug] >= mid[slug], slug);
+    assert.ok(Number.isInteger(mid[slug]) && Number.isInteger(high[slug]), slug);
+  }
+  assert.ok(result.highest.attempts >= result.expected.attempts && result.expected.attempts >= result.lowest.attempts);
 });
 test("material totals group monster drops by biome and monster", () => {
   const [step] = getPathfinderSteps(recipes, { tier: 1, rank: 1 });

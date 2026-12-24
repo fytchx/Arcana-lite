@@ -20,7 +20,7 @@ function mediaFigure(src, alt, caption, extraClass = '') {
 
 function linkBtn(id, ic, label) {
   const e = entryById(id);
-  const href = e ? entryUrl(e) : null;
+  const href = e && e.status === 'live' ? entryUrl(e) : null;
   if (!href) return null;
   return h('a', { class: 's3-link-btn', href }, icon(ic), label);
 }

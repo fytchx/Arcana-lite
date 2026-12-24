@@ -2,7 +2,8 @@
 
 ## What's live right now
 
-- **[[pathfinder|Pathfinder]]** — Verified all-in-one Season 3 planner covering upgrade costs, pity math, shortfall tracking, and biome farming routes.
+- **[[pathfinder|Pathfinder]]** — Exact material cost, success chance and pity cap for any single Season 3 upgrade step.
+- **[[upgrade-calculator|Item Upgrade Calculator]]** — Total materials from one rarity and rank to another for 1–11 identical items, with Lowest, Expected and Highest (pity) costs.
 - **[[build-planner|Build Planner]]** — Class Skills and Star Map planner with build sharing, import, and export.
 - **[[season-3|Season 3 Guide]]** — Core tips for starting, scaling, and progressing through Season 3. This guide will continue expanding as the season evolves.
 - **[[pets|Season 3 Pets Guide]]** — Complete reference for pets, Signatures, Natures, Instincts, and team setups.
@@ -10,9 +11,8 @@
 
 ## Tools under research
 
-Season 2 numbers are no longer reliable after the Season 3 changes, so these remaining tools are temporarily paused while they are rechecked and updated:
+Season 2 numbers are no longer reliable after the Season 3 changes, so this tool is paused while it is rechecked and updated:
 
-- **Monster Level XP** — XP, kills, and time estimates between Monster Levels.
 - **Pet Calculator** — Essence costs, refunds, team caps, and Instinct checks.
 
 As each tool is confirmed accurate for Season 3, it will return to the home page.

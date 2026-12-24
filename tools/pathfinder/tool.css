@@ -35,7 +35,9 @@
 .up-material-source { min-width:0; color:var(--faint); font:500 11px/1.2 var(--font-b); overflow-wrap:anywhere; }
 .up-material-quantity { color:var(--text); font:700 13px var(--font-h); font-variant-numeric:tabular-nums; text-align:right; }
 .up-scenario-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.up-scenario { min-width:0; padding:8px; border:1px solid var(--line); border-radius:9px; background:var(--card-2); }
+.up-scenario { min-width:0; padding:8px; border:1px solid var(--line); border-radius:9px; background:var(--card-2); text-align:left; color:inherit; font:inherit; cursor:pointer; }
+.up-scenario.is-active { border-color:var(--accent-ink); box-shadow:inset 0 0 0 1px var(--accent-ink); }
+.up-scenario:disabled { cursor:default; }
 .up-scenario-title { color:var(--text); font:700 12px var(--font-h); }
 .up-scenario p { margin:4px 0 0; color:var(--muted); font:500 11px/1.3 var(--font-b); overflow-wrap:anywhere; }
 .up-scenario.is-unavailable .up-scenario-title { color:var(--faint); }

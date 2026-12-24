@@ -32,7 +32,8 @@ export function recipeMaterials(recipe) {
 }
 function makeStep(id, label, recipe, kind) {
   const fail = Number(recipe?.fail);
-  return { id, label, kind, successChance: Number.isFinite(fail) ? Math.max(0, Math.min(100, (1 - fail) * 100)) : null, materials: recipeMaterials(recipe) };
+  const failChance = Number.isFinite(fail) ? Math.max(0, Math.min(1, fail)) : null;
+  return { id, label, kind, failChance, successChance: failChance === null ? null : (1 - failChance) * 100, materials: recipeMaterials(recipe) };
 }
 export function getPathfinderSteps(recipes, selection) {
   const tier = Math.max(1, Number(selection.tier) || 1);
@@ -107,12 +108,47 @@ export function groupMaterialCosts(entries) {
   }));
   return { biomes: sortedBiomes, other: other.sort((a, b) => a.name.localeCompare(b.name)) };
 }
+/* Pity and refund model, carried over from the Season 2 upgrade calculator and
+ * re-checked against Season 3 forge results (23% fail left pity at 0.77; 30% of
+ * materials refunded on a fail).
+ * - Each failed attempt adds successChance x (failChance >= 50% ? 1.5 : 1) to the pity bar.
+ * - The pity cap is ceil(1 / that amount); success is guaranteed ON the cap attempt.
+ * - A failed attempt refunds 30%, so it costs 70% of the step's materials (rounded). */
+export const PITY_MODEL = Object.freeze({ refundPercent: 30, accelerationThreshold: 0.5, accelerationMultiplier: 1.5 });
+export const netFailedCost = quantity => Math.round(quantity * (100 - PITY_MODEL.refundPercent) / 100);
+export function pityStepModel(failChance) {
+  if (failChance === null || !Number.isFinite(failChance) || failChance < 0 || failChance >= 1) return null;
+  if (failChance === 0) return { pityCap: 1, maxAttempts: 1, maxFailures: 0, expectedFailures: 0, expectedAttempts: 1 };
+  const success = 1 - failChance;
+  const pityDelta = success * (failChance >= PITY_MODEL.accelerationThreshold ? PITY_MODEL.accelerationMultiplier : 1);
+  const pityCap = Math.max(1, Math.ceil((1 - 1e-12) / pityDelta));
+  const maxFailures = pityCap - 1;
+  let expectedFailures = 0, stillFailing = 1;
+  for (let i = 1; i <= maxFailures; i++) { stillFailing *= failChance; expectedFailures += stillFailing; }
+  return { pityCap, maxAttempts: pityCap, maxFailures, expectedFailures, expectedAttempts: 1 + expectedFailures };
+}
+function scaledSteps(steps, pick) {
+  return steps.map(step => {
+    const odds = pityStepModel(step.failChance);
+    const failures = pick(odds);
+    const materials = {};
+    for (const [slug, amount] of Object.entries(step.materials)) materials[slug] = amount + netFailedCost(amount) * failures;
+    return { ...step, materials };
+  });
+}
+function roundUp(entries) { return entries.map(item => ({ ...item, quantity: Math.ceil(item.quantity - 1e-9) })); }
 export function calculateUpgrade(recipes, materials, monsters, start, target, quantity = 1) {
   const count = clampQuantity(quantity), steps = getProgressionSteps(recipes, start, target);
+  const lowest = { available: true, label: "Every step succeeds first try", attempts: steps.length * count, materials: aggregateMaterialCosts(steps, materials, monsters, count) };
+  const odds = steps.map(step => pityStepModel(step.failChance));
+  if (odds.some(item => item === null)) {
+    const reason = "Some steps in this range have no recorded success chance.";
+    return { steps, quantity: count, lowest, expected: { available: false, reason }, highest: { available: false, reason } };
+  }
+  const sum = key => odds.reduce((total, item) => total + item[key], 0) * count;
   return {
-    steps, quantity: count,
-    lowest: { available: true, label: "One successful attempt per step", materials: aggregateMaterialCosts(steps, materials, monsters, count) },
-    expected: { available: false, reason: "Recipe-specific pity thresholds and failure-refund behavior are not available in the current dataset." },
-    highest: { available: false, reason: "No verified retry cap or finite upper bound is available in the current dataset." }
+    steps: steps.map((step, i) => ({ ...step, pityCap: odds[i].pityCap })), quantity: count, lowest,
+    expected: { available: true, label: "Average result over many tries", attempts: sum("expectedAttempts"), materials: roundUp(aggregateMaterialCosts(scaledSteps(steps, o => o.expectedFailures), materials, monsters, count)) },
+    highest: { available: true, label: "Every attempt fails until pity", attempts: sum("maxAttempts"), materials: aggregateMaterialCosts(scaledSteps(steps, o => o.maxFailures), materials, monsters, count) }
   };
 }

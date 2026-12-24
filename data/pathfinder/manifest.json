@@ -93,8 +93,8 @@
   "evidence": {
     "baseMaterialCosts": "Owner-confirmed; values preserved exactly from the existing recipe dataset.",
     "recipeSuccessChance": "Preserved from each recipe's existing fail field.",
-    "pityAttempts": "The owner-confirmed schedule increases with rarity and rank, but exact per-recipe threshold values are not present in this exported recipe snapshot; not modeled.",
-    "failureRefund": "No verified recipe-specific refund model is present; no refund assumption is applied.",
+    "pityAttempts": "Modeled from each step's fail chance: each failed attempt adds success chance (x1.5 when fail chance is 50% or more) to the pity bar; success is guaranteed on attempt ceil(1 / that amount). Model carried over from the Season 2 calculator and owner-verified for Season 3.",
+    "failureRefund": "A failed attempt refunds 30% of that step's materials (Season 3 forge message: '30% of materials refunded').",
     "beyondA30": "Unverified and excluded."
   },
   "randomizeAwakening": [
