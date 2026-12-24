@@ -930,3 +930,4 @@
   .bp-eq-slot { width: 58px; height: 58px; }
   .bp-eq-slot.is-big { width: 76px; height: 76px; }
 }
+.bp-eq-art { width: 36px; height: 36px; object-fit: contain; }
