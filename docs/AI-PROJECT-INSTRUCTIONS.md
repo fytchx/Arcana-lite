@@ -114,7 +114,7 @@ No account system, private account backup, user identifier, cloud profile or ser
 - Keep the site static, lightweight and inexpensive to host.
 - No runtime dependency on private capture services or authenticated game endpoints.
 - Use reviewed, sanitized, versioned static JSON exports.
-- Never place credentials, account identifiers, private player data or capture-vault details in the public repository.
+- Never place credentials, account identifiers or private player data in the public repository.
 - Prioritize Android/mobile usability, compact layouts, readable controls and usable touch targets.
 - Avoid unnecessary frameworks, dependencies, animations, oversized cards and wasted vertical space.
 - Preserve the established Arcana Lite design system and original project assets. Do not substitute generic artwork or invent game-art mappings.
