@@ -10,7 +10,7 @@
 // - Local auto-save + compact v2 #b2= sharing (with legacy #b=, JSON, c2/m2 import)
 // ============================================================
 import { mountPage, openOverlay } from '../../core/shell.js';
-import { h, icon, store } from '../../core/ui.js';
+import { h, icon, store, sessionStore } from '../../core/ui.js';
 import {
   CLASS_ORDER,
   MAX_NOTES_BYTES,
@@ -226,7 +226,10 @@ function skillCapInfo(cs, sk, r, bonus) {
 }
 
 function buildApp(root, { cs, sm, petsData, trinketsData }) {
-  const db = store(STORAGE_KEY);
+  // The planner is a sandbox: work is kept for this tab only (survives a refresh),
+  // and the share link is the save. Older builds kept in localStorage are dropped.
+  store(STORAGE_KEY).clear();
+  const db = sessionStore(STORAGE_KEY);
   const saved = db.get({});
 
   const state = {
@@ -239,10 +242,33 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
     notice: null,
     exportSkills: true,
     exportMap: true,
-    exportNotes: false,
-    exportPets: false,
-    exportEquip: false,
+    exportNotes: true,
+    exportPets: true,
+    exportEquip: true,
   };
+  // Snapshot of the build as last loaded or exported; anything else is unsaved.
+  const buildSnapshot = () => JSON.stringify([serializeSkills(state.skills), serializeMap(state.map), state.equip, sanitizePetTeam(petsData, state.pets), state.notes]);
+  let savedSnapshot = typeof saved.savedSnapshot === 'string' ? saved.savedSnapshot : null;
+  const isUnsaved = () => buildSnapshot() !== savedSnapshot;
+  const markSaved = () => { savedSnapshot = buildSnapshot(); persist(); };
+  window.addEventListener('beforeunload', event => {
+    if (!isUnsaved()) return;
+    event.preventDefault();
+    event.returnValue = 'Your build will be lost. Copy your Share link first to keep it.';
+  });
+  function resetBuild() {
+    if (!window.confirm('Reset the whole build? Skills, Star Board, Pets and Equipment all go back to empty.')) return;
+    const keepClass = state.skills.cls || 'mage';
+    try { state.skills = emptySkillsState(cs, keepClass); } catch { state.skills = emptySkillsState(cs, 'mage'); }
+    state.map = emptyMapState();
+    state.equip = { trinkets: emptyTrinketLoadout(trinketsData) };
+    state.pets = emptyPetTeam(petsData);
+    state.notes = sanitizeNotes(null);
+    savedSnapshot = buildSnapshot();
+    state.notice = 'Build reset.';
+    persist();
+    render();
+  }
 
   try {
     if (saved.skills) state.skills = sanitizeSkills(cs, saved.skills);
@@ -250,6 +276,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
   try {
     if (saved.map) state.map = sanitizeMap(sm, saved.map);
   } catch { /* fallback to default map */ }
+  if (savedSnapshot === null) savedSnapshot = buildSnapshot();
 
   function persist() {
     db.set({
@@ -259,6 +286,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
       equip: state.equip,
       pets: sanitizePetTeam(petsData, state.pets),
       notes: state.notes,
+      savedSnapshot,
     });
   }
 
@@ -882,6 +910,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
               const baseUrl = `${location.origin}${location.pathname}`;
               const link = encodeV2Link(cs, sm, buildSelectedSections(), baseUrl);
               shareOutput = link;
+              markSaved();
               writeClipboard(link, `Compact #b2 link copied (${link.length - baseUrl.length} chars)!`);
             },
           }, 'Copy Link'),
@@ -896,6 +925,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
               }
               const json = JSON.stringify(buildJsonV2Payload(buildSelectedSections()), null, 2);
               shareOutput = json;
+              markSaved();
               writeClipboard(json, 'JSON v2 copied!');
             },
           }, 'Copy JSON'),
@@ -993,11 +1023,12 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
       class: 'bp-btn bp-mini-share',
       onclick: (e) => openShareModal(e.currentTarget),
     }, 'Share / Import');
+    const resetBtn = h('button', { type: 'button', class: 'bp-btn bp-mini-reset', onclick: resetBuild }, 'Reset');
     const miniHead = h('div', { class: 'bp-mini-head' },
       h('div', { class: 'bp-mini-left' },
         h('span', { class: 'bp-mini-title' }, 'Build Planner'),
         h('span', { class: 'bp-mini-sub' }, 'Season 3')),
-      shareBtn);
+      h('div', { class: 'bp-mini-actions' }, resetBtn, shareBtn));
     const noticeEl = state.notice
       ? h('div', { class: 'bp-msg is-ok bp-notice' },
           h('span', {}, state.notice),
@@ -1008,6 +1039,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
             onclick: () => { state.notice = null; render(); },
           }, '×'))
       : null;
+    persist(); // autosave this tab's work on every interaction
     const content = state.tab === 'skills' ? renderSkillsTab() : state.tab === 'map' ? renderMapTab() : state.tab === 'pets' ? renderPetsTab() : renderTrinketsTab();
     root.replaceChildren(h('div', { class: 'bp-root' }, miniHead, renderTabs(), noticeEl, content));
     if (state.tab === 'skills' && state.skills.popupOpen) {
@@ -1034,6 +1066,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
       const allWarn = [...decoded.warnings, ...merged.warnings];
       if (allWarn.length) parts.push(allWarn.join(' '));
       state.notice = parts.join(' · ') || null;
+      savedSnapshot = buildSnapshot();
       persist();
     }
   } catch (err) {

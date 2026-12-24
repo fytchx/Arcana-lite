@@ -71,6 +71,17 @@ export function short(n, digits = 2) {
   return sign + (n / 1000 ** i).toFixed(digits).replace(/\.?0+$/, '') + UNITS[i];
 }
 
+/** sessionStore('x'): like store(), but kept only for this tab. Survives a refresh,
+ * cleared when the tab or window closes. */
+export function sessionStore(key) {
+  const k = 'arcana:' + key;
+  return {
+    get(defaults = {}) { try { return { ...defaults, ...JSON.parse(sessionStorage.getItem(k) || '{}') }; } catch { return { ...defaults }; } },
+    set(v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+    clear() { try { sessionStorage.removeItem(k); } catch {} },
+  };
+}
+
 // ---------- per-page saved state ----------
 /** store('ml-xp').get(defaults) / .set(obj) — saved in this browser only. */
 export function store(key) {

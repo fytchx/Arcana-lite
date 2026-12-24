@@ -21,6 +21,8 @@
   gap: 8px;
 }
 
+.bp-mini-actions { display: inline-flex; gap: 6px; }
+.bp-mini-reset { padding: 5px 10px; font-size: 0.75rem; color: #fca5a5; border-color: rgba(248, 113, 113, .35); }
 .bp-mini-share {
   padding: 5px 10px;
   font-size: 0.75rem;
