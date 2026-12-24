@@ -38,11 +38,6 @@ export const ENTRIES = [
     path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-23',
   },
   {
-    id: 'ml-xp', category: 'tools', status: 'soon',
-    title: 'Monster Level XP', blurb: 'XP, kills, and time estimates between Monster Levels',
-    path: 'tools/ml-xp/', icon: 'stats/stat-exp-gain', badges: ['Researching'], updated: '2026-12-05',
-  },
-  {
     id: 'pet-planner', category: 'tools', status: 'soon',
     title: 'Pet Calculator', blurb: 'Essence costs, refunds, team caps, and Instinct checker',
     path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Researching'], updated: '2026-12-20',

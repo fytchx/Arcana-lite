@@ -4,7 +4,7 @@ Opening paragraph. Keep the real guide text visible on the first phone screen.
 
 ## First section
 
-Write normally. **Bold**, *italic*, [links](https://example.com) and links to other Arcana pages like [[ml-xp|the ML XP planner]] all work.
+Write normally. **Bold**, *italic*, [links](https://example.com) and links to other Arcana pages like [[pathfinder|Pathfinder]] all work.
 
 - Bullet
 - Bullet

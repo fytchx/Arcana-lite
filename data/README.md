@@ -20,6 +20,5 @@ Use one of these labels in every dataset's `_meta.trust` field:
 
 ## Planned Season 3 datasets
 
-- `ml-xp.json` — Verified Seasonal ML XP curve (post-2026-12-18 launch).
 - `upgrade-costs.json` — Slot/item upgrade recipes (gated on reviewing the October 17 workbook + Season 3 Forge verification).
 - `pathfinder.json` — Biome/material-first upgrade path data.

@@ -177,8 +177,7 @@ const wrap = h('div', { class: 's3-wrap' },
           h('span', { class: 'ml' }, ml),
           h('span', { class: 'pct' }, pct),
           h('div', { class: 's3-pack-bar' }, h('i', { style: `width:${val}%` }))))),
-    h('div', { class: 's3-links' },
-      linkBtn('ml-xp', 'stats/stat-exp-gain', 'Monster Level XP Calculator'))),
+  ),
 
   // Section 3: Survival spike at ML 70
   h('section', { class: 's3-sec', id: 'survival' },

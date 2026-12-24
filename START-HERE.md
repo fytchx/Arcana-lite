@@ -43,7 +43,8 @@ If the Hub cannot be accessed, say so. Do not guess or substitute public web sea
 - `core/` — shared shell, UI helpers, tokens and styles.
 - `tools/pathfinder/` — shared destination for the Pathfinder and Item Upgrade Calculator tabs.
 - `tools/build-planner/` — existing Build Planner; preserve it during upgrade-tool restoration.
-- `tools/ml-xp/`, `tools/pet-planner/` — legacy/paused tools, not part of the current active tool scope.
+- `tools/pet-planner/` — paused Pet Calculator (listed as coming soon; not working yet).
+- ML XP calculator — retired 2026-12-23 (Season 2 curve, hand-gathered from 40+ players, changed in Season 3); kept in `archive/tools/ml-xp-s2/`.
 - `guides/`, `info/` — guide and reference pages.
 - `data/` — static, versioned game and planner data.
 - `assets/` — Arcana UI artwork and game assets.
