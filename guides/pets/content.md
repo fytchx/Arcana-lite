@@ -9,7 +9,7 @@ Season 3 replaced old pet compounding with **Pet Evolutions**. Instead of chasin
 - **Priority Pet:** Toggle one pet as **Priority** so it receives incoming Pet Essence first instead of spreading growth thin.
 - **Evolutions & Rebirth:** Each full growth step offers **1 of 3** Evolution choices (a new mutation or ranking up an existing one). Every **5th** step is a **Rebirth**, raising rarity (or adding a **Star** to a Legendary).
 - **Team Affixes (Pet Shards):** Team affixes belong to the **4 equipped positions**, not individual pets, and are rolled or selected with **Pet Shards**.
-- **Pet Mastery:** Adds damage directly to your active pet.
+- **Pet Mastery:** Adds damage directly to your active pet. Each Pet Mastery level also gives **1 Favourite point** (1% per point) to steer hatches toward a chosen pet. Live captures show the XP needed rising quickly: **57,800** to go from level 34 to 35, and **84,050** from 41 to 42.
 - **Nature (2× discovery odds):** Every pet has a Nature that makes it find mutations from that matching family **twice as often**. Live captures show Nature is **not** locked to species.
 - **Quality (permanent):** Some pets hatch with a permanent **+10%** or **+20%** Quality bonus that strengthens *everything* the pet gives. Quality never changes.
 - **Trade Places:** Transfers your growth and progress onto a better copy (ideal when you hatch a higher-Quality version later).
@@ -23,6 +23,24 @@ Table: Hatching odds, pity guarantees, and base damage (Season 3)
 | **Rare** | 12% | — | 5–7 |
 | **Epic** | 5% | Within 30 eggs | 7–10 |
 | **Legendary** | 1% | Within 100 eggs | 10–15 |
+
+### Pet Essence costs per Evolution step
+
+Each rarity has **5 growth steps**, and every step costs the same Essence within that rarity. The 5th step is the **Rebirth** into the next rarity (or the next Star on a Legendary). Live captures from four Legendary 1★ pets match this table to the exact Essence point.
+
+Table: Essence per step and running total from a Common hatch (Season 3)
+| Rarity | Essence per step | Steps | Essence for the rarity | Running total |
+| --- | --- | --- | --- | --- |
+| **Common** | 10 | 5 | 50 | 50 |
+| **Uncommon** | 15 | 5 | 75 | 125 |
+| **Rare** | 23 | 5 | 115 | 240 |
+| **Epic** | 34 | 5 | 170 | 410 |
+| **Legendary 0★** | 51 | 5 | 255 | 665 |
+| **Legendary 1★** | 76 | 5 | 380 | 1,045 |
+
+- **Hatch rarity is a head start:** A pet that hatches Rare skips the Common and Uncommon costs (125 Essence saved), so a high-rarity hatch is worth more as a carry than as Essence.
+- **Release refunds:** Releasing an invested pet returned about **96%** of its fed Essence in live captures (for example 741 fed, 709 back), in line with the stated 95% refund.
+- **Costs above Legendary 1★** are not captured yet and are listed under Pending.
 
 > **Warning:** Old Season 2 pity rules (**20 Epic / 60 Legendary**) are obsolete. Season 3 guarantees are **30 eggs** for Epic+ and **100 eggs** for Legendary.
 
@@ -201,10 +219,10 @@ Table: Star Map v18 base node values by chapter
 
 These items are intentionally left open rather than guessed until confirmed with live Season 3 captures:
 
-- **Pet Essence & Rebirth cost curve:** Exact Essence cost per growth step and per Rebirth/Star.
+- **Pet Essence cost above Legendary 1★:** Steps from Common through Legendary 1★ are now confirmed (see the Essence table); Legendary 2★ and higher are still estimates.
 - **Pet Shards & Team Affixes:** Full list of position affixes, roll ranges, and shard reroll costs.
 - **Exact scaling formulas:** Per-rank growth on Signatures/Bonds, plus exact per-Star scaling on all 8 Instincts (isolating **Quality +10% / +20%**).
-- **Pity carry-over behavior:** Whether the 30/100 pity counters reset on an early pull or carry forward.
+- **Pity carry-over behavior:** Live captures show both counters tick down by 1 per egg hatched (3 eggs took Epic from 24 to 21 and Legendary from 88 to 85), and the Legendary counter was back near 100 after a Legendary hatched. Still unconfirmed: whether a natural Legendary also resets the Epic counter.
 - **Guild Hall Hatchery curve:** Exact room bonus per level and optimal egg/shard farming rates.
 - **Class DPS share checkpoints:** Live Pet vs. Attack DPS ratios at **ML 50**, **ML 100–150**, and **ML 300+** for each class.
 
