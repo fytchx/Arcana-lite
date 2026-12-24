@@ -12,7 +12,7 @@ A lightweight, mobile-first companion site for IdleArc. Arcana Lite is a static 
 Pathfinder and Item Upgrade Calculator have separate buttons on the homepage but open the same destination page, where each has its own tab. The Build Planner remains a separate tool. Its existing behavior is outside the current Pathfinder restoration and must not be changed as part of that work.
 
 ### Guides and reference
-Season 3 guides and static reference pages remain separate from the tools. The hidden `starting-a-new-season` entry is a draft/reference entry, not an additional featured guide.
+Season 3 guides and static reference pages remain separate from the tools. The old *Starting Season 3* guide now lives in `archive/` (merged into the Season 3 Guide).
 
 ## Start here
 
@@ -21,7 +21,6 @@ Season 3 guides and static reference pages remain separate from the tools. The h
 - [Build Plan](docs/BUILD-PLAN.md) — authoritative product direction and restoration sequence.
 - [Season 3 AI handoff](docs/AI-HANDOFF-SEASON-3.md) — site architecture, source discipline and guide context.
 - [Season 3 reference](docs/SEASON-3-REFERENCE.md) — mechanics, provenance and known caveats.
-- [Development notes](docs/BRANCH-AND-RELEASE-PROCESS.md) — practical checks and release boundaries.
 
 ## Repository layout
 
@@ -62,6 +61,6 @@ Never invent a missing recipe, monster mapping, pity boundary, refund rule or ga
 
 ## Working on main
 
-The owner has directed that the current restoration work be done directly on `main`. Do not create a feature branch or PR for this work. Read START-HERE.md and the Build Plan before editing. A passing check does not by itself authorize a merge or unrelated release action.
+Work happens directly on `main`; see START-HERE.md §7 for the full rules.
 
 Arcana Lite is independent from the private Arcana Next website and the Fandom wiki. Changes here do not authorize edits or deployments to either.

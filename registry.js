@@ -79,11 +79,6 @@ export const ENTRIES = [
     meta: 'In progress',
     path: 'private/mage-s3/', icon: 'features/feature-season', accent: '#B32ACD', badges: ['In progress'], updated: '2026-12-22',
   },
-  {
-    id: 'starting-a-new-season', category: 'guides', status: 'hidden',
-    title: 'Starting Season 3', blurb: 'Choose a build, understand packs and Star Map, protect your resources',
-    path: 'guides/starting-a-new-season/', icon: 'features/feature-season', badges: ['by Zane'], updated: '2026-12-20',
-  },
 
   // ---------- Templates (hidden; copy these, don't link them) ----------
   { id: '_tool-template',  category: 'tools',  status: 'hidden', title: 'Tool template',  blurb: 'Starting point for a new tool',  path: 'tools/_template/',  icon: 'ui/flask' },

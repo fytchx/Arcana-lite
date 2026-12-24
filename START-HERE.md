@@ -21,7 +21,7 @@ Pathfinder and Item Upgrade Calculator are **two separate homepage buttons** tha
 
 Build Planner remains a separate homepage tool. Its existing implementation, data, local persistence and share/import behavior are to remain untouched during the Pathfinder/Upgrade Calculator restoration. Do not redesign or rewrite it as part of that task.
 
-Season 3 guides and static reference pages remain part of the site. They are distinct from tools. The hidden `starting-a-new-season` registry entry is not a fourth featured guide.
+Season 3 guides and static reference pages remain part of the site. They are distinct from tools. The old *Starting Season 3* guide now lives in `archive/` (merged into the Season 3 Guide).
 
 The previous December 23 Hub statement that Arcana Lite has no tools is superseded. It was incorrect and must not be used to scope future work.
 

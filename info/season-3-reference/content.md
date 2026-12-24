@@ -1,6 +1,6 @@
 > Fast lookup of IdleArc Season 3 systems, numbers, and balance changes. **Snapshot captured December 17, 2026**—recheck official patch notes after launch updates.
 
-Looking for what to play and do first? Read [[starting-a-new-season|Starting Season 3]]. For how Arcana labels data trust, see [[data-sources|Data & accuracy]].
+Looking for what to play and do first? Read [[season-3|Season 3 Guide]]. For how Arcana labels data trust, see [[data-sources|Data & accuracy]].
 
 ## Headline changes
 

@@ -208,4 +208,4 @@ These items are intentionally left open rather than guessed until confirmed with
 - **Guild Hall Hatchery curve:** Exact room bonus per level and optimal egg/shard farming rates.
 - **Class DPS share checkpoints:** Live Pet vs. Attack DPS ratios at **ML 50**, **ML 100–150**, and **ML 300+** for each class.
 
-Related reading: [[starting-a-new-season|Starting Season 3]] · [[season-3-reference|Season 3 Quick Reference]] · [[data-sources|Data & accuracy]]
+Related reading: [[season-3|Season 3 Guide]] · [[season-3-reference|Season 3 Quick Reference]] · [[data-sources|Data & accuracy]]

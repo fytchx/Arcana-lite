@@ -32,7 +32,7 @@ The product includes three core tools and its Season 3 guide/reference content:
 
 Pathfinder and Item Upgrade Calculator are separate homepage actions that open the same destination with separate tabs. Build Planner remains a separate destination.
 
-Season 3 guides and static reference pages are part of the site, distinct from the tools. The hidden `starting-a-new-season` registry entry is not a fourth featured guide.
+Season 3 guides and static reference pages are part of the site, distinct from the tools. The old *Starting Season 3* guide now lives in `archive/` (merged into the Season 3 Guide).
 
 ### Current task boundary
 
