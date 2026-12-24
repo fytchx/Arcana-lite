@@ -155,7 +155,7 @@ For each dataset, distinguish:
 - Estimates/hypotheses.
 - Raw source awaiting review.
 
-The external AetherLens/endpoint-capture toolchain is an offline research/source workflow only. Arcana remains static. Export only reviewed, sanitized JSON. Never include credentials, account identifiers, private player data or capture-vault details in the public repository. Never call authenticated game endpoints at runtime.
+Any offline research or data-collection workflow stays outside this repository. Arcana remains static. Export only reviewed, sanitized JSON. Never include credentials, account identifiers, private player data in the public repository. Never call authenticated game endpoints at runtime.
 
 ## 8. Build Planner — preserve, do not expand in this task
 
