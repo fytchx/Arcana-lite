@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { emptyPetTeam, sanitizePetTeam, petTeamWarnings, emptyTrinketLoadout, sanitizeTrinketLoadout, hasPetTeamData, hasTrinketData } from '../tools/build-planner/pets-trinkets.js';
+import { emptyPetTeam, sanitizePetTeam, petTeamWarnings, emptyTrinketLoadout, sanitizeTrinketLoadout, hasPetTeamData, hasTrinketData, EQUIPMENT_LAYOUT, renderEquipmentTab } from '../tools/build-planner/pets-trinkets.js';
 import { encodeBuildV2Code, decodeBuildV2Code } from '../tools/build-planner/share.js';
 import { emptySkillsState } from '../tools/build-planner/schema.js';
 
@@ -100,5 +100,21 @@ test('Build Planner browser modules pass Node syntax checks without executing br
     '../tools/build-planner/pets-trinkets.js',
   ]) {
     execFileSync(process.execPath, ['--check', fileURLToPath(new URL(path, import.meta.url))]);
+  }
+});
+
+test('Equipment tab shows 11 gear slots, 2 talismans and 3 trinkets on a fresh page', () => {
+  const slots = EQUIPMENT_LAYOUT.flat();
+  assert.equal(slots.filter(s => !s.talisman).length, 11);
+  assert.equal(slots.filter(s => s.talisman).length, 2);
+  assert.equal(new Set(slots.map(s => s.id)).size, 13);
+  const h = (tag, attrs, ...kids) => ({ tag, attrs: attrs || {}, kids: kids.flat().filter(Boolean) });
+  const walk = (n, out = []) => { if (n && typeof n === 'object') { out.push(n); (n.kids || []).forEach(k => walk(k, out)); } return out; };
+  const tree = renderEquipmentTab(h, name => ({ tag: 'i', attrs: { name }, kids: [] }), trinketsData, emptyTrinketLoadout(trinketsData), () => {}, () => {});
+  const nodes = walk(tree);
+  assert.equal(nodes.filter(n => String(n.attrs.class || '').split(' ').includes('bp-eq-slot')).length, 13);
+  assert.equal(nodes.filter(n => String(n.attrs.class || '').split(' ').includes('bp-eq-trinket')).length, 3);
+  for (const n of nodes.filter(n => n.tag === 'i' && n.attrs.name.startsWith('equipment/'))) {
+    assert.ok(execFileSync('ls', [fileURLToPath(new URL('../assets/icons/' + n.attrs.name + '.svg', import.meta.url))]));
   }
 });

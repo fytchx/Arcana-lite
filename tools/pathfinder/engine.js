@@ -55,31 +55,49 @@ export function getPathfinderSteps(recipes, selection) {
   const row = (recipes.tiers?.[String(tier)]?.rows || []).find(item => Number(item.target) === rank);
   return row ? [makeStep("tier-" + tier + "-" + rank, "T" + tier + " " + recipes.tiers[String(tier)].name + " +" + row.current + "→+" + row.target, row, "tier-level")] : [];
 }
+/* Progression runs T1…T6, then A1…A30. A position is { tier, rank } for a normal
+ * item or { awakened: true, awakeningRank, rank } for an awakened one. Each stage is
+ * entered through its gate (Tier-Up or Awakening Rank-Up) at +0. */
+export function getProgressionStages(recipes) {
+  const tiers = getTierOptions(recipes).map(t => ({ kind: "tier", id: t.id, max: t.maxRank, name: t.name }));
+  const awaken = getAwakeningRankOptions(recipes).map(id => ({ kind: "awaken", id, max: getAwakeningMaxLevel(recipes, id), name: "A" + id }));
+  return [...tiers, ...awaken];
+}
+function stageIndex(stages, position) {
+  const awakened = Boolean(position.awakened);
+  const id = Number(awakened ? position.awakeningRank : position.tier);
+  return stages.findIndex(s => s.kind === (awakened ? "awaken" : "tier") && s.id === id);
+}
+function stageGate(recipes, stages, index) {
+  const stage = stages[index];
+  if (stage.kind === "tier") {
+    const gate = (recipes.tier_upgrades || []).find(row => Number(row.to_tier) === stage.id);
+    return gate ? makeStep("tier-up-" + stage.id, "Tier-Up T" + (stage.id - 1) + "→T" + stage.id + " (" + stage.name + ")", gate, "tier-up") : null;
+  }
+  const gate = (recipes.awaken?.transitions || []).find(row => Number(row.rank) === stage.id);
+  return gate ? makeStep("awakening-gate-" + stage.id, "Awakening Rank-Up → A" + stage.id, gate, "awakening-gate") : null;
+}
+function stageRows(recipes, stage) {
+  if (stage.kind === "tier") {
+    const tier = recipes.tiers[String(stage.id)];
+    return (tier.rows || []).map(row => ({ row, step: makeStep("tier-" + stage.id + "-" + row.target, "T" + stage.id + " " + tier.name + " +" + row.current + "→+" + row.target, row, "tier-level") }));
+  }
+  return (recipes.awaken?.rows?.[String(stage.id)] || []).map(row => ({ row, step: makeStep("awakening-" + stage.id + "-" + row.target, "Awaken A" + stage.id + " +" + row.current + "→+" + row.target, row, "awakening-level") }));
+}
 export function getProgressionSteps(recipes, start, target) {
-  const startTier = Number(start.tier), targetTier = Number(target.tier);
+  const stages = getProgressionStages(recipes);
+  const from = stageIndex(stages, start), to = stageIndex(stages, target);
   const startRank = Number(start.rank), targetRank = Number(target.rank);
-  if (!Number.isInteger(startTier) || !recipes.tiers?.[String(startTier)]) throw new RangeError("Unknown starting rarity.");
-  if (!Number.isInteger(targetTier) || !recipes.tiers?.[String(targetTier)]) throw new RangeError("Unknown target rarity.");
-  if (!Number.isInteger(startRank) || startRank < 0 || startRank > getTierMaxRank(recipes, startTier)) throw new RangeError("Starting rank is outside the selected rarity.");
-  if (!Number.isInteger(targetRank) || targetRank < 0 || targetRank > getTierMaxRank(recipes, targetTier)) throw new RangeError("Target rank is outside the selected rarity.");
-  if (targetTier < startTier || (targetTier === startTier && targetRank < startRank)) throw new RangeError("Target progression must not be below the starting progression.");
+  if (from < 0) throw new RangeError(start.awakened ? "Unknown starting awakening rank." : "Unknown starting rarity.");
+  if (to < 0) throw new RangeError(target.awakened ? "Unknown target awakening rank." : "Unknown target rarity.");
+  if (!Number.isInteger(startRank) || startRank < 0 || startRank > stages[from].max) throw new RangeError("Starting rank is outside the selected rarity.");
+  if (!Number.isInteger(targetRank) || targetRank < 0 || targetRank > stages[to].max) throw new RangeError("Target rank is outside the selected rarity.");
+  if (to < from || (to === from && targetRank < startRank)) throw new RangeError("Target progression must not be below the starting progression.");
   const steps = [];
-  for (let tier = startTier; tier <= targetTier; tier++) {
-    const tierData = recipes.tiers[String(tier)];
-    const from = tier === startTier ? startRank : 0;
-    const to = tier === targetTier ? targetRank : Number(tierData.max_level) || 0;
-    for (const row of tierData.rows || []) {
-      if (Number(row.current) >= from && Number(row.target) <= to) {
-        steps.push(makeStep("tier-" + tier + "-" + row.target, "T" + tier + " " + tierData.name + " +" + row.current + "→+" + row.target, row, "tier-level"));
-      }
-    }
-    if (tier < targetTier) {
-      const gate = (recipes.tier_upgrades || []).find(row => Number(row.from_tier) === tier && Number(row.to_tier) === tier + 1);
-      if (gate) {
-        const nextName = recipes.tiers?.[String(tier + 1)]?.name || "Tier " + (tier + 1);
-        steps.push(makeStep("tier-up-" + (tier + 1), "Tier-Up T" + tier + "→T" + (tier + 1) + " (" + nextName + ")", gate, "tier-up"));
-      }
-    }
+  for (let i = from; i <= to; i++) {
+    if (i > from) { const gate = stageGate(recipes, stages, i); if (gate) steps.push(gate); }
+    const low = i === from ? startRank : 0, high = i === to ? targetRank : stages[i].max;
+    for (const { row, step } of stageRows(recipes, stages[i])) if (Number(row.current) >= low && Number(row.target) <= high) steps.push(step);
   }
   return steps;
 }

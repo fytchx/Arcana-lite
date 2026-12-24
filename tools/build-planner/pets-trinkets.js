@@ -205,17 +205,10 @@ export function renderPetTab(h, data, team, onChange) {
     warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
 }
 
-export function renderTrinketTab(h, data, loadout, onChange) {
-  const families = data.families;
-  const all = families.flatMap(f => f.trinkets.map(t => ({ ...t, family: f.name, focus: f.focus })));
+function trinketCard(h, data, all, slot, i, update) {
   const qualities = data.qualityTiers;
   const lineOptions = data.sideLinesArcforged;
-  const update = (i, patch) => {
-    loadout.slots[i] = { ...loadout.slots[i], ...patch };
-    loadout = sanitizeTrinketLoadout(data, loadout);
-    onChange(loadout);
-  };
-  const cards = loadout.slots.map((slot, i) => {
+  {
     const trinket = all.find(t => t.id === slot.trinketId);
     const quality = qualities.find(q => q.name === slot.quality) || qualities[0];
     const options = [{ value: "", label: "Choose trinket…" }, ...all.map(t => ({ value: t.id, label: `${t.name} · ${t.family}` }))];
@@ -245,17 +238,64 @@ export function renderTrinketTab(h, data, loadout, onChange) {
         }},
           h("option", { value: "" }, "No line selected"),
           ...lineOptions.map(line => h("option", { value: line.name, selected: line.name === selectedLines[n] }, `${line.name} · +${line.valuePct}% ${line.stat}`))))));
+  }
+}
+function trinketReference(h, data) {
+  const qualities = data.qualityTiers, lineOptions = data.sideLinesArcforged;
+  return [
+    h("details", { class: "bp-extra-detail bp-equip-ref" },
+      h("summary", {}, "Codex quality reference"),
+      ...qualities.map(q => h("span", {}, `${q.name}: ${q.sideLines} side lines · ${Object.entries(q.rates || {}).map(([k,v]) => `${k} ${v}`).join(" · ")}`))),
+    h("details", { class: "bp-extra-detail bp-equip-ref" },
+      h("summary", {}, "Arcforged side-line reference"),
+      ...lineOptions.map(x => h("span", {}, `${x.name}: +${x.valuePct}% ${x.stat}`)))];
+}
+/* Equipment tab: the 11 standard gear slots, 2 talismans and 3 trinkets laid out
+ * like the in-game preset screen, using Arcana's own equipment icon pack.
+ * Gear and talisman slots are layout only for now; trinket slots open their editor. */
+export const EQUIPMENT_LAYOUT = Object.freeze([
+  [{ id: "torch", label: "Torch" }, { id: "head", label: "Head", big: true }, { id: "neck", label: "Neck" }],
+  [{ id: "weapon", label: "Weapon", big: true }, { id: "chest", label: "Chest", big: true }, { id: "offhand", label: "Off-hand", big: true }],
+  [{ id: "ring", label: "Ring" }, { id: "belt", label: "Belt" }, { id: "ring2", label: "Ring", icon: "ring2" }],
+  [{ id: "talisman1", label: "Talisman", icon: "charm", talisman: true }, { id: "hands", label: "Hands", big: true }, { id: "feet", label: "Feet", big: true }, { id: "talisman2", label: "Talisman", icon: "charm2", talisman: true }]
+]);
+let selectedSlot = "trinket-0";
+export function renderEquipmentTab(h, icon, data, loadout, onChange, rerender) {
+  const all = data.families.flatMap(f => f.trinkets.map(t => ({ ...t, family: f.name, focus: f.focus })));
+  const update = (i, patch) => {
+    loadout.slots[i] = { ...loadout.slots[i], ...patch };
+    onChange(sanitizeTrinketLoadout(data, loadout));
+  };
+  const pick = id => { selectedSlot = selectedSlot === id ? "" : id; rerender(); };
+  const slotButton = (slot, extra = "") => h("button", {
+    type: "button", class: "bp-eq-slot" + (slot.big ? " is-big" : "") + (slot.talisman ? " is-talisman" : "") + extra + (selectedSlot === slot.id ? " is-selected" : ""),
+    "aria-pressed": selectedSlot === slot.id, "aria-label": slot.label + " slot", onclick: () => pick(slot.id)
+  }, icon("equipment/equipment-" + (slot.icon || slot.id)), h("span", { class: "bp-eq-label" }, slot.label));
+  const trinketSlots = loadout.slots.map((slot, i) => {
+    const trinket = all.find(t => t.id === slot.trinketId);
+    const id = "trinket-" + i;
+    return h("button", { type: "button", class: "bp-eq-trinket" + (trinket ? " is-filled" : "") + (selectedSlot === id ? " is-selected" : ""), "aria-pressed": selectedSlot === id, onclick: () => pick(id) },
+      icon(trinket ? "ui/gem" : (i === 2 ? "ui/lock" : "ui/plus")),
+      h("span", { class: "bp-eq-label" }, trinket ? trinket.name : i === 2 ? "ML " + data.slot3UnlockML : "Trinket " + (i + 1)));
   });
+  let detail = null;
+  if (selectedSlot.startsWith("trinket-")) {
+    const i = Number(selectedSlot.slice(8));
+    if (loadout.slots[i]) detail = trinketCard(h, data, all, loadout.slots[i], i, update);
+  } else if (selectedSlot) {
+    const slot = EQUIPMENT_LAYOUT.flat().find(s => s.id === selectedSlot);
+    if (slot) detail = h("section", { class: "bp-extra-card" },
+      h("div", { class: "bp-extra-head" }, h("strong", {}, slot.label + (slot.talisman ? "" : " slot")), h("span", { class: "bp-extra-tag" }, "Coming soon")),
+      h("p", { class: "bp-extra-rules" }, "Item picks for this slot aren't in the planner yet. Trinkets can be set now."));
+  }
   return h("div", { class: "bp-extra-root" },
     h("div", { class: "bp-extra-summary" },
-      h("strong", {}, "Season 3 Trinket Loadout"),
-      h("span", {}, `${data.wornSlots} worn slots · third slot unlocks at ML ${data.slot3UnlockML}`)),
-    h("div", { class: "bp-extra-rules" }, "Trinkets are separate from the 11 standard equipment slots. Side-line choices are recorded as a loadout; this editor does not calculate combat effects."),
-    ...cards,
-    h("div", { class: "bp-extra-detail" },
-      h("strong", {}, "Codex quality reference"),
-      ...qualities.map(q => h("span", {}, `${q.name}: ${q.sideLines} side lines · ${Object.entries(q.rates || {}).map(([k,v]) => `${k} ${v}`).join(" · ")}`))),
-    h("div", { class: "bp-extra-detail" },
-      h("strong", {}, "Arcforged side-line reference"),
-      ...lineOptions.map(x => h("span", {}, `${x.name}: +${x.valuePct}% ${x.stat}`))));
+      h("strong", {}, "Equipment Loadout"),
+      h("span", {}, "11 gear · 2 talismans · 3 trinkets")),
+    h("section", { class: "bp-eq-board", "aria-label": "Equipment loadout" },
+      ...EQUIPMENT_LAYOUT.map((row, r) => h("div", { class: "bp-eq-row bp-eq-row-" + (r + 1) }, ...row.map(slot => slotButton(slot)))),
+      h("div", { class: "bp-eq-divider" }, h("span", {}, "Trinkets")),
+      h("div", { class: "bp-eq-trinkets" }, ...trinketSlots)),
+    detail || h("p", { class: "bp-extra-rules" }, "Tap a slot to edit it."),
+    ...trinketReference(h, data));
 }

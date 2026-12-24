@@ -31,7 +31,7 @@ import {
   serializeSkills,
   skillsPointsSpent,
 } from './schema.js';
-import { renderPetTab, renderTrinketTab, emptyPetTeam, sanitizePetTeam, emptyTrinketLoadout, sanitizeTrinketLoadout, hasPetTeamData, hasTrinketData } from './pets-trinkets.js';
+import { renderPetTab, renderEquipmentTab, emptyPetTeam, sanitizePetTeam, emptyTrinketLoadout, sanitizeTrinketLoadout, hasPetTeamData, hasTrinketData } from './pets-trinkets.js';
 import {
   buildJsonV2Payload,
   decodeShareInput,
@@ -437,7 +437,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
       mk('skills', 'Skills', sSpent > 0),
       mk('map', 'Star Board', mSpent > 0),
       mk('pets', 'Pets', hasPetTeamData(state.pets)),
-      mk('trinkets', 'Trinkets', hasTrinketData(state.equip?.trinkets)));
+      mk('trinkets', 'Equipment', hasTrinketData(state.equip?.trinkets)));
   }
 
   function renderSkillsTab() {
@@ -560,7 +560,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
   }
 
   function renderTrinketsTab() {
-    return renderTrinketTab(h, trinketsData, state.equip.trinkets, next => { state.equip = { ...state.equip, trinkets: next }; persist(); render(); });
+    return renderEquipmentTab(h, icon, trinketsData, state.equip.trinkets, next => { state.equip = { ...state.equip, trinkets: next }; persist(); render(); }, render);
   }
 
   function renderMapTab() {
@@ -854,7 +854,7 @@ function buildApp(root, { cs, sm, petsData, trinketsData }) {
             h('label', {}, h('input', { type: 'checkbox', checked: state.exportPets, onchange: e => { state.exportPets = e.target.checked; shareMsg = null; drawModal(); } }), 'Pets'),
             h('span', { class: 'bp-status ' + (hasPetTeamData(state.pets) ? 'is-ready' : 'is-empty') }, hasPetTeamData(state.pets) ? 'Team configured' : 'Empty')),
           h('div', { class: 'bp-check-row' },
-            h('label', {}, h('input', { type: 'checkbox', checked: state.exportEquip, onchange: e => { state.exportEquip = e.target.checked; shareMsg = null; drawModal(); } }), 'Trinkets'),
+            h('label', {}, h('input', { type: 'checkbox', checked: state.exportEquip, onchange: e => { state.exportEquip = e.target.checked; shareMsg = null; drawModal(); } }), 'Equipment'),
             h('span', { class: 'bp-status ' + (hasTrinketData(state.equip?.trinkets) ? 'is-ready' : 'is-empty') }, hasTrinketData(state.equip?.trinkets) ? 'Loadout configured' : 'Empty'))),
         h('label', { class: 'bp-notes-field' },
           h('span', { class: 'bp-notes-label' }, `Build Notes (${nBytes}/${MAX_NOTES_BYTES} B)`),

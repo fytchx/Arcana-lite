@@ -3,7 +3,7 @@ import { h } from "../../core/ui.js";
 import { loadPathfinderData } from "./data.js";
 import {
   aggregateMaterialCosts, calculateUpgrade, getAwakeningMaxLevel, getAwakeningRankOptions,
-  getPathfinderSteps, getTierMaxRank, getTierOptions, groupMaterialCosts, pityStepModel
+  getPathfinderSteps, getProgressionStages, getTierMaxRank, getTierOptions, groupMaterialCosts, pityStepModel
 } from "./engine.js";
 
 const { body } = mountPage();
@@ -11,7 +11,12 @@ const params = new URLSearchParams(location.search);
 let activeTab = params.get("tab") === "calculator" ? "calculator" : "pathfinder";
 let data = null;
 const pathfinder = { tier: 1, rank: 1, awakened: false, awakeningRank: 1 };
-const calculator = { startTier: 1, startRank: 0, targetTier: 4, targetRank: 0, quantity: 1, mode: "expected" };
+// Fresh page: an item at Awakened A1 +0, aiming for A2 +0.
+const calculator = {
+  start: { awakened: true, tier: 6, awakeningRank: 1, rank: 0 },
+  target: { awakened: true, tier: 6, awakeningRank: 2, rank: 0 },
+  quantity: 1, mode: "expected"
+};
 const number = value => Math.round(Number(value) || 0).toLocaleString("en-US");
 const percent = value => value === null ? "Chance unavailable" : (Math.round(value * 10) / 10).toLocaleString("en-US") + "% success";
 
@@ -134,24 +139,49 @@ function renderStepBreakdown(steps) {
     h("div", { class: "up-breakdown-list" }, ...steps.map(step => h("div", { class: "up-breakdown-row" }, h("span", {}, step.label), h("strong", {}, percent(step.successChance) + " · " + pityText(step.failChance)))))
   );
 }
+const stageOf = (stages, pos) => stages.findIndex(s => s.kind === (pos.awakened ? "awaken" : "tier") && s.id === (pos.awakened ? pos.awakeningRank : pos.tier));
+function clampTarget(stages) {
+  const from = stageOf(stages, calculator.start), to = stageOf(stages, calculator.target);
+  if (to < from || (to === from && calculator.target.rank < calculator.start.rank)) {
+    calculator.target = { ...calculator.start };
+  }
+}
+function positionRow(which, stages) {
+  const pos = calculator[which];
+  const isTarget = which === "target";
+  const fromIndex = isTarget ? stageOf(stages, calculator.start) : -1;
+  const kind = pos.awakened ? "awaken" : "tier";
+  const choices = stages.map((s, i) => ({ s, i })).filter(({ s }) => s.kind === kind)
+    .map(({ s, i }) => ({ value: s.id, label: s.kind === "tier" ? "T" + s.id + " · " + s.name : "Awakened " + s.id, disabled: isTarget && i < fromIndex }));
+  const index = stageOf(stages, pos);
+  const max = stages[index]?.max || 0;
+  pos.rank = Math.min(max, Math.max(0, pos.rank));
+  const minRank = isTarget && index === fromIndex ? calculator.start.rank : 0;
+  const lockedOut = isTarget && calculator.start.awakened;
+  const title = isTarget ? "Target" : "Starting";
+  return h("div", { class: "up-position" },
+    h("label", { class: "up-awake-check" + (lockedOut ? " is-locked" : "") },
+      h("input", { type: "checkbox", checked: pos.awakened, disabled: lockedOut, onchange: event => {
+        pos.awakened = event.target.checked; pos.rank = 0;
+        if (!isTarget && pos.awakened) calculator.target.awakened = true;
+        clampTarget(stages); render();
+      } }),
+      h("span", {}, "Awakened")),
+    selectField(title + (pos.awakened ? " awakening" : " rarity"), pos.awakened ? pos.awakeningRank : pos.tier, choices, value => {
+      if (pos.awakened) pos.awakeningRank = value; else pos.tier = value;
+      if (!isTarget) clampTarget(stages);
+      render();
+    }),
+    selectField(title + " rank", pos.rank, rankOptions(max, minRank), value => { pos.rank = value; if (!isTarget) clampTarget(stages); render(); })
+  );
+}
 function renderCalculator() {
-  const startMax = getTierMaxRank(data.recipes, calculator.startTier);
-  const targetMax = getTierMaxRank(data.recipes, calculator.targetTier);
-  calculator.startRank = Math.min(startMax, Math.max(0, calculator.startRank));
-  calculator.targetRank = Math.min(targetMax, Math.max(0, calculator.targetRank));
-  const minimumTargetRank = calculator.startTier === calculator.targetTier ? calculator.startRank : 0;
-  if (calculator.targetRank < minimumTargetRank) calculator.targetRank = minimumTargetRank;
-  const tiers = getTierOptions(data.recipes);
-  const tierChoices = tiers.map(item => ({ value: item.id, label: "T" + item.id + " · " + item.name }));
-  const targetChoices = tiers.map(item => ({ value: item.id, label: "T" + item.id + " · " + item.name, disabled: item.id < calculator.startTier }));
+  const stages = getProgressionStages(data.recipes);
+  clampTarget(stages);
   const controls = h("section", { class: "up-panel" },
     h("div", { class: "up-panel-title" }, "Upgrade setup"),
-    h("div", { class: "up-controls up-controls-wide" },
-      selectField("Starting rarity", calculator.startTier, tierChoices, value => { calculator.startTier = value; if (calculator.targetTier < value) calculator.targetTier = value; calculator.startRank = Math.min(calculator.startRank, getTierMaxRank(data.recipes, value)); if (calculator.targetTier === value) calculator.targetRank = Math.max(calculator.startRank, calculator.targetRank); render(); }),
-      selectField("Starting rank", calculator.startRank, rankOptions(startMax), value => { calculator.startRank = value; if (calculator.targetTier === calculator.startTier && calculator.targetRank < value) calculator.targetRank = value; render(); }),
-      selectField("Target rarity", calculator.targetTier, targetChoices, value => { calculator.targetTier = value; calculator.targetRank = Math.max(calculator.targetRank, value === calculator.startTier ? calculator.startRank : 0); calculator.targetRank = Math.min(calculator.targetRank, getTierMaxRank(data.recipes, value)); render(); }),
-      selectField("Target rank", calculator.targetRank, rankOptions(targetMax, minimumTargetRank), value => { calculator.targetRank = value; render(); })
-    ),
+    h("p", { class: "up-awake-hint" }, "Check Awakened for items past T6."),
+    h("div", { class: "up-position-list" }, positionRow("start", stages), positionRow("target", stages)),
     h("div", { class: "up-quantity-row" },
       h("label", { class: "up-field" },
         h("span", {}, "Identical items"),
@@ -162,9 +192,7 @@ function renderCalculator() {
   );
   let result;
   try {
-    result = calculateUpgrade(data.recipes, data.materials, data.monsters,
-      { tier: calculator.startTier, rank: calculator.startRank },
-      { tier: calculator.targetTier, rank: calculator.targetRank }, calculator.quantity);
+    result = calculateUpgrade(data.recipes, data.materials, data.monsters, calculator.start, calculator.target, calculator.quantity);
   } catch (error) {
     return h("div", { class: "up-view" }, controls, h("section", { class: "up-panel" }, h("p", { class: "up-error" }, error.message)));
   }

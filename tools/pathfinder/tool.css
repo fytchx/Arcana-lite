@@ -60,3 +60,13 @@
   .up-quantity-row { align-items:start; flex-direction:column; gap:4px; }
   .up-quantity-row .up-field { width:100%; } .up-quantity-hint { padding-bottom:0; }
 }
+
+/* Calculator start/target rows with an Awakened check on the left */
+.up-awake-hint { margin:0 0 8px; color:var(--muted); font:500 12px var(--font-b); }
+.up-position-list { display:grid; gap:10px; margin-bottom:10px; }
+.up-position { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:end; }
+.up-awake-check { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; height:42px; padding:0 6px; border:1px solid var(--line); border-radius:9px; background:var(--card-2); color:var(--muted); font:700 10px var(--font-b); cursor:pointer; }
+.up-awake-check input { width:18px; height:18px; margin:0; accent-color:var(--accent); }
+.up-awake-check:has(input:checked) { border-color:var(--accent-ink); color:var(--accent-ink); }
+.up-awake-check.is-locked { opacity:.7; cursor:default; }
+@media (max-width:420px) { .up-position { gap:6px; } .up-awake-check { min-width:54px; } }

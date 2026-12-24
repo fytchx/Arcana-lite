@@ -89,3 +89,11 @@ test("quantity is constrained to 1–11", () => {
 test("invalid downward progression is rejected", () => {
   assert.throws(() => getProgressionSteps(recipes, { tier: 3, rank: 4 }, { tier: 2, rank: 5 }), /must not be below/);
 });
+test("awakened ranges run through every A-rank level and the next Rank-Up", () => {
+  const steps = getProgressionSteps(recipes, { awakened: true, awakeningRank: 7, rank: 0 }, { awakened: true, awakeningRank: 8, rank: 0 });
+  assert.equal(steps.length, 31);
+  assert.equal(steps.at(-1).label, "Awakening Rank-Up → A8");
+  const bridge = getProgressionSteps(recipes, { tier: 6, rank: getTierMaxRank(recipes, 6) }, { awakened: true, awakeningRank: 1, rank: 1 });
+  assert.deepEqual(bridge.map(s => s.kind), ["awakening-gate", "awakening-level"]);
+  assert.throws(() => getProgressionSteps(recipes, { awakened: true, awakeningRank: 2, rank: 0 }, { tier: 6, rank: 1 }), /must not be below/);
+});
