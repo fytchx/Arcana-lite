@@ -26,7 +26,7 @@ Table: Hatching odds, pity guarantees, and base damage (Season 3)
 
 ### Pet Essence costs per Evolution step
 
-Each rarity has **5 growth steps**, and every step costs the same Essence within that rarity. The 5th step is the **Rebirth** into the next rarity (or the next Star on a Legendary). Live captures from four Legendary 1★ pets match this table to the exact Essence point.
+Each rarity has **5 growth steps**, and every step costs the same Essence within that rarity. The 5th step is the **Rebirth** into the next rarity (or the next Star on a Legendary). Live captures from four Legendary 1★ pets (up to step 2) match this table to the exact Essence point; the full Legendary 1★ row assumes the same 5-step pattern.
 
 Table: Essence per step and running total from a Common hatch (Season 3)
 | Rarity | Essence per step | Steps | Essence for the rarity | Running total |
