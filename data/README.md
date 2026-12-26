@@ -18,6 +18,10 @@ Use one of these labels in every dataset's `_meta.trust` field:
 - When a new season or patch supersedes a file, copy the old file into `archive/` before overwriting or removing it.
 - Start new datasets from `data/_template.json`.
 
+## Current datasets
+
+- `items-codex-s3.json` — every base item (40): tier names and images, implicit and secondary ranges per tier, tier max levels, awakening rule. Built by `node scripts/build-item-codex.mjs` from IdleArc's public game config (`/api/config/game`). Trust: `config`.
+
 ## Planned Season 3 datasets
 
 - `upgrade-costs.json` — Slot/item upgrade recipes (gated on reviewing the October 17 workbook + Season 3 Forge verification).

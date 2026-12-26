@@ -38,6 +38,12 @@ export const ENTRIES = [
     path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-23',
   },
   {
+    id: 'item-codex', category: 'tools', status: 'live',
+    title: 'Item Codex', blurb: 'Search any base item: tier names, implicit ranges, and values at any forge level or awakening',
+    meta: 'Season 3 · 40 base items',
+    path: 'tools/item-codex/', icon: 'ui/book', badges: ['Season 3'], updated: '2026-12-25',
+  },
+  {
     id: 'pet-planner', category: 'tools', status: 'soon',
     title: 'Pet Calculator', blurb: 'Essence costs, refunds, team caps, and Instinct checker',
     path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Researching'], updated: '2026-12-20',

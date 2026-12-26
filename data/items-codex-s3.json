@@ -1,0 +1,3513 @@
+{
+ "_meta": {
+  "trust": "config",
+  "note": "Implicit formula verified against in-game forge values (see tools/item-codex/engine.js)."
+ },
+ "source": "https://idlearc.com/api/config/game",
+ "configVersion": "2026-12-24-004",
+ "readAt": "2026-12-26",
+ "tiers": {
+  "1": {
+   "name": "Normal",
+   "maxLevel": 4,
+   "affixSlots": 0
+  },
+  "2": {
+   "name": "Uncommon",
+   "maxLevel": 9,
+   "affixSlots": 1
+  },
+  "3": {
+   "name": "Rare",
+   "maxLevel": 14,
+   "affixSlots": 2
+  },
+  "4": {
+   "name": "Epic",
+   "maxLevel": 19,
+   "affixSlots": 3
+  },
+  "5": {
+   "name": "Legendary",
+   "maxLevel": 24,
+   "affixSlots": 4
+  },
+  "6": {
+   "name": "Infernal",
+   "maxLevel": 30,
+   "affixSlots": 5
+  }
+ },
+ "awaken": {
+  "multiplierPerLevel": 0.12,
+  "implicitGrowthPerLevel": {
+   "life_on_hit": 0.25,
+   "life_on_kill": 2.5,
+   "vest_life_on_hit": 0.25
+  },
+  "specialGrowth": {
+   "helm_all_skills": {
+    "phases": [
+     {
+      "from_awaken": 1,
+      "bonus": 1,
+      "every": 2
+     },
+     {
+      "from_awaken": 7,
+      "bonus": 4,
+      "every": 10
+     }
+    ]
+   }
+  }
+ },
+ "items": [
+  {
+   "id": 1,
+   "name": "Broken Sword",
+   "image": "broken-sword.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": false,
+   "classes": [
+    1
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "melee_physical_damage",
+    "byTier": {
+     "1": {
+      "min": 15,
+      "max": 55,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 61,
+      "max": 148,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 164,
+      "max": 379,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 423,
+      "max": 811,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 834,
+      "max": 1362,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1430,
+      "max": 2555,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Broken Sword",
+     "image": "broken-sword.webp"
+    },
+    "2": {
+     "name": "Iron Sword",
+     "image": "iron-sword.webp"
+    },
+    "3": {
+     "name": "Steel Broadsword",
+     "image": "steel-broadsword.webp"
+    },
+    "4": {
+     "name": "Silver Saber",
+     "image": "silver-saber.webp"
+    },
+    "5": {
+     "name": "Runed Warblade",
+     "image": "runed-warblade.webp"
+    },
+    "6": {
+     "name": "Frostfang Blade",
+     "image": "frostfang-blade.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Royal Dragonblade",
+     "image": "royal-dragonblade.webp"
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "Rags",
+   "image": "rags.webp",
+   "type": "chest_armor",
+   "category": "armor",
+   "slot": "chest",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 22,
+      "max": 58,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 67,
+      "max": 144,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 166,
+      "max": 378,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 434,
+      "max": 842,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 968,
+      "max": 1746,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 2012,
+      "max": 3497,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Rags",
+     "image": "rags.webp"
+    },
+    "2": {
+     "name": "Leather Armor",
+     "image": "leather-armor.webp"
+    },
+    "3": {
+     "name": "Dark Leather Armor",
+     "image": "dark-leather-armor.webp"
+    },
+    "4": {
+     "name": "Wildhide Armor",
+     "image": "wildhide-armor.webp"
+    },
+    "5": {
+     "name": "Chainmail Armor",
+     "image": "chainmail-armor.webp"
+    },
+    "6": {
+     "name": "Steel Plate Armor",
+     "image": "steel-plate-armor.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Gilded Plate Armor",
+     "image": "gilded-plate-armor.webp"
+    }
+   }
+  },
+  {
+   "id": 3,
+   "name": "Leather Cap",
+   "image": "leather-cap.webp",
+   "type": "helmet",
+   "category": "armor",
+   "slot": "head",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 10,
+      "max": 34,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 38,
+      "max": 91,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 104,
+      "max": 245,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 282,
+      "max": 553,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 636,
+      "max": 1154,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1330,
+      "max": 2320,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Ragged Leather Cap",
+     "image": "ragged-leather-cap.webp"
+    },
+    "2": {
+     "name": "Leather Cap",
+     "image": "leather-cap.webp"
+    },
+    "3": {
+     "name": "Dark Leather Hood",
+     "image": "dark-leather-hood.webp"
+    },
+    "4": {
+     "name": "Wildhide Hood",
+     "image": "wildhide-hood.webp"
+    },
+    "5": {
+     "name": "Chainmail Helm",
+     "image": "chainmail-helm.webp"
+    },
+    "6": {
+     "name": "Steel Plate Helm",
+     "image": "steel-plate-helm.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Gilded Plate Helm",
+     "image": "gilded-plate-helm.webp"
+    }
+   }
+  },
+  {
+   "id": 5,
+   "name": "Worn Gloves",
+   "image": "worn-ragged-gloves.webp",
+   "type": "gloves",
+   "category": "armor",
+   "slot": "hands",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 26,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 30,
+      "max": 73,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 84,
+      "max": 202,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 231,
+      "max": 457,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 526,
+      "max": 958,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1103,
+      "max": 1928,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Worn Ragged Gloves",
+     "image": "worn-ragged-gloves.webp"
+    },
+    "2": {
+     "name": "Leather Gloves",
+     "image": "leather-gloves.webp"
+    },
+    "3": {
+     "name": "Dark Leather Gloves",
+     "image": "dark-leather-gloves.webp"
+    },
+    "4": {
+     "name": "Wildhide Gloves",
+     "image": "wildhide-gloves.webp"
+    },
+    "5": {
+     "name": "Chainmail Gloves",
+     "image": "chainmail-gloves.webp"
+    },
+    "6": {
+     "name": "Steel Plate Gauntlets",
+     "image": "steel-plate-gloves.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Gilded Plate Gauntlets",
+     "image": "gilded-plate-gloves.webp"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "name": "Sandals of Starszy",
+   "image": "sandals.webp",
+   "type": "boots",
+   "category": "armor",
+   "slot": "feet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 26,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 30,
+      "max": 73,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 84,
+      "max": 202,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 231,
+      "max": 457,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 526,
+      "max": 958,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1103,
+      "max": 1928,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "2": {
+     "name": "Leather Boots",
+     "image": "leather-boots.webp"
+    },
+    "3": {
+     "name": "Dark Leather Boots",
+     "image": "dark-leather-boots.webp"
+    },
+    "4": {
+     "name": "Wildhide Boots",
+     "image": "wildhide-boots.webp"
+    },
+    "5": {
+     "name": "Chainmail Boots",
+     "image": "chainmail-boots.webp"
+    },
+    "6": {
+     "name": "Steel Plate Boots",
+     "image": "steel-plate-boots.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Gilded Plate Boots",
+     "image": "gilded-plate-boots.webp"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "name": "Wooden Rod",
+   "image": "wooden-rod.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": false,
+   "classes": [
+    3
+   ],
+   "damageLabel": "Magic Damage",
+   "implicit": {
+    "stat": "magic_damage",
+    "byTier": {
+     "1": {
+      "min": 11,
+      "max": 51,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 55,
+      "max": 142,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 147,
+      "max": 343,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 377,
+      "max": 733,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 740,
+      "max": 1220,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1265,
+      "max": 2240,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Broken Wooden Wand",
+     "image": "broken-wooden-wand.webp"
+    },
+    "2": {
+     "name": "Wooden Wand",
+     "image": "wooden-wand.webp"
+    },
+    "3": {
+     "name": "Apprentice Orb Wand",
+     "image": "apprentice-orb-wand.webp"
+    },
+    "4": {
+     "name": "Bronze Focus Wand",
+     "image": "bronze-focus-wand.webp"
+    },
+    "5": {
+     "name": "Amethyst Crystal Wand",
+     "image": "amethyst-crystal-wand.webp"
+    },
+    "6": {
+     "name": "Royal Sun Wand",
+     "image": "royal-sun-wand.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Archmage Crown Wand",
+     "image": "archmage-crown-wand.webp"
+    }
+   }
+  },
+  {
+   "id": 11,
+   "name": "Wooden Bow",
+   "image": "wooden-bow.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": false,
+   "classes": [
+    2
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "physical_damage",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 28,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 32,
+      "max": 79,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 91,
+      "max": 220,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 252,
+      "max": 501,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 576,
+      "max": 1052,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1210,
+      "max": 2118,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Wooden Short Bow",
+     "image": "wooden-short-bow.webp"
+    },
+    "2": {
+     "name": "Wooden Bow",
+     "image": "wooden-bow.webp"
+    },
+    "3": {
+     "name": "Reinforced Hunting Bow",
+     "image": "reinforced-hunting-bow.webp"
+    },
+    "4": {
+     "name": "Bonewood Recurve Bow",
+     "image": "bonewood-recurve-bow.webp"
+    },
+    "5": {
+     "name": "Shadowsteel Bow",
+     "image": "shadowsteel-bow.webp"
+    },
+    "6": {
+     "name": "Silver War Bow",
+     "image": "silver-war-bow.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Dragonbone Bow",
+     "image": "dragonbone-bow.webp"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "name": "Wooden Shield",
+   "image": "wooden-shield.webp",
+   "type": "shield",
+   "category": "shield",
+   "slot": "off_hand",
+   "twoHanded": false,
+   "classes": [
+    1
+   ],
+   "damageLabel": null,
+   "implicit": {
+    "stat": "block_chance",
+    "byTier": {
+     "1": {
+      "min": 5,
+      "max": 7,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 8,
+      "max": 10,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 11,
+      "max": 14,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 15,
+      "max": 19,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 20,
+      "max": 22,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 23,
+      "max": 26,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Broken Shield",
+     "image": "broken-shield.webp"
+    },
+    "2": {
+     "name": "Wooden Buckler",
+     "image": "wooden-buckler.webp"
+    },
+    "3": {
+     "name": "Iron Banded Shield",
+     "image": "iron-banded-shield.webp"
+    },
+    "4": {
+     "name": "Studded Guard Shield",
+     "image": "studded-guard-shield.webp"
+    },
+    "5": {
+     "name": "Steel Crest Shield",
+     "image": "steel-crest-shield.webp"
+    },
+    "6": {
+     "name": "Gilded Shield",
+     "image": "gilded-shield.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Grand Crest Shield",
+     "image": "grand-crest-shield.webp"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "name": "Old Book",
+   "image": "old-book.webp",
+   "type": "shield",
+   "category": "shield",
+   "slot": "off_hand",
+   "twoHanded": false,
+   "classes": [
+    3
+   ],
+   "damageLabel": null,
+   "implicit": {
+    "stat": "crit_damage",
+    "byTier": {
+     "1": {
+      "min": 25,
+      "max": 29,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 31,
+      "max": 36,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 38,
+      "max": 45,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 47,
+      "max": 57,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 59,
+      "max": 71,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 73,
+      "max": 88,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Ragged Spellbook",
+     "image": "ragged-spellbook.webp"
+    },
+    "2": {
+     "name": "Leather Spellbook",
+     "image": "leather-spellbook.webp"
+    },
+    "3": {
+     "name": "Reinforced Spellbook",
+     "image": "reinforced-spellbook.webp"
+    },
+    "4": {
+     "name": "Studded Spellbook",
+     "image": "studded-spellbook.webp"
+    },
+    "5": {
+     "name": "Gilded Spellbook",
+     "image": "gilded-spellbook.webp"
+    },
+    "6": {
+     "name": "Noble Spellbook",
+     "image": "noble-spellbook.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Grand Crest Spellbook",
+     "image": "grand-crest-spellbook.webp"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "name": "Quiver",
+   "image": "old-quiver.webp",
+   "type": "shield",
+   "category": "shield",
+   "slot": "off_hand",
+   "twoHanded": false,
+   "classes": [
+    2
+   ],
+   "damageLabel": null,
+   "implicit": {
+    "stat": "pet_mastery_level",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 1,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 2,
+      "max": 2,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 3,
+      "max": 3,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 4,
+      "max": 4,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 5,
+      "max": 5,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 6,
+      "max": 6,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "strength_dexterity",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 3
+     },
+     "2": {
+      "min": 3,
+      "max": 7
+     },
+     "3": {
+      "min": 7,
+      "max": 13
+     },
+     "4": {
+      "min": 13,
+      "max": 19
+     },
+     "5": {
+      "min": 19,
+      "max": 25
+     },
+     "6": {
+      "min": 25,
+      "max": 31
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Old Quiver",
+     "image": "old-quiver.webp"
+    },
+    "2": {
+     "name": "Leather Quiver",
+     "image": "leather-quiver.webp"
+    },
+    "3": {
+     "name": "Hardened Quiver",
+     "image": "hardened-quiver.webp"
+    },
+    "4": {
+     "name": "Ironclad Quiver",
+     "image": "ironclad-quiver.webp"
+    },
+    "5": {
+     "name": "Darksteel Quiver",
+     "image": "darksteel-quiver.webp"
+    },
+    "6": {
+     "name": "Gilded Quiver",
+     "image": "gilded-quiver.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Grand Crest Quiver",
+     "image": "grand-crest-quiver.webp"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "name": "Warrior's Belt",
+   "image": "warrior-belt.webp",
+   "type": "belt",
+   "category": "jewelry",
+   "slot": "belt",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "life_on_hit",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 3,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 4,
+      "max": 7,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 8,
+      "max": 11,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 12,
+      "max": 15,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 16,
+      "max": 18,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 19,
+      "max": 22,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "warrior-belt.webp"
+    },
+    "2": {
+     "image": "warrior-belt-2.webp"
+    },
+    "3": {
+     "image": "warrior-belt-3.webp"
+    },
+    "4": {
+     "image": "warrior-belt-4.webp"
+    },
+    "5": {
+     "image": "warrior-belt-5.webp"
+    },
+    "6": {
+     "image": "warrior-belt-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "warrior-belt-7.webp"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "name": "Warrior's Ring",
+   "image": "warrior-ring.webp",
+   "type": "ring",
+   "category": "jewelry",
+   "slot": "ring",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "strength",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 11,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 12,
+      "max": 28,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 29,
+      "max": 50,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 51,
+      "max": 74,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 75,
+      "max": 99,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 100,
+      "max": 124,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "warrior-ring.webp"
+    },
+    "2": {
+     "image": "warrior-ring-2.webp"
+    },
+    "3": {
+     "image": "warrior-ring-3.webp"
+    },
+    "4": {
+     "image": "warrior-ring-4.webp"
+    },
+    "5": {
+     "image": "warrior-ring-5.webp"
+    },
+    "6": {
+     "image": "warrior-ring-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "warrior-ring-7.webp"
+    }
+   }
+  },
+  {
+   "id": 17,
+   "name": "Warrior's Amulet",
+   "image": "warrior-amulet.webp",
+   "type": "amulet",
+   "category": "jewelry",
+   "slot": "amulet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "strength",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 12,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 13,
+      "max": 29,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 30,
+      "max": 51,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 52,
+      "max": 75,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 76,
+      "max": 100,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 101,
+      "max": 125,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "warrior-amulet.webp"
+    },
+    "2": {
+     "image": "warrior-amulet-2.webp"
+    },
+    "3": {
+     "image": "warrior-amulet-3.webp"
+    },
+    "4": {
+     "image": "warrior-amulet-4.webp"
+    },
+    "5": {
+     "image": "warrior-amulet-5.webp"
+    },
+    "6": {
+     "image": "warrior-amulet-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "warrior-amulet-7.webp"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "name": "Ranger's Belt",
+   "image": "ranger-belt.webp",
+   "type": "belt",
+   "category": "jewelry",
+   "slot": "belt",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "life_on_kill",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 9,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 10,
+      "max": 17,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 18,
+      "max": 26,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 27,
+      "max": 37,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 38,
+      "max": 45,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 46,
+      "max": 55,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "ranger-belt.webp"
+    },
+    "2": {
+     "image": "ranger-belt-2.webp"
+    },
+    "3": {
+     "image": "ranger-belt-3.webp"
+    },
+    "4": {
+     "image": "ranger-belt-4.webp"
+    },
+    "5": {
+     "image": "ranger-belt-5.webp"
+    },
+    "6": {
+     "image": "ranger-belt-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "ranger-belt-7.webp"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "name": "Ranger's Ring",
+   "image": "ranger-ring.webp",
+   "type": "ring",
+   "category": "jewelry",
+   "slot": "ring",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "dexterity",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 11,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 12,
+      "max": 28,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 29,
+      "max": 50,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 51,
+      "max": 74,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 75,
+      "max": 99,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 100,
+      "max": 124,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "ranger-ring.webp"
+    },
+    "2": {
+     "image": "ranger-ring-2.webp"
+    },
+    "3": {
+     "image": "ranger-ring-3.webp"
+    },
+    "4": {
+     "image": "ranger-ring-4.webp"
+    },
+    "5": {
+     "image": "ranger-ring-5.webp"
+    },
+    "6": {
+     "image": "ranger-ring-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "ranger-ring-7.webp"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "name": "Ranger's Amulet",
+   "image": "ranger-amulet.webp",
+   "type": "amulet",
+   "category": "jewelry",
+   "slot": "amulet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "dexterity",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 12,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 13,
+      "max": 29,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 30,
+      "max": 51,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 52,
+      "max": 75,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 76,
+      "max": 100,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 101,
+      "max": 125,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "ranger-amulet.webp"
+    },
+    "2": {
+     "image": "ranger-amulet-2.webp"
+    },
+    "3": {
+     "image": "ranger-amulet-3.webp"
+    },
+    "4": {
+     "image": "ranger-amulet-4.webp"
+    },
+    "5": {
+     "image": "ranger-amulet-5.webp"
+    },
+    "6": {
+     "image": "ranger-amulet-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "ranger-amulet-7.webp"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "name": "Torch",
+   "image": "torch.webp",
+   "type": "torch",
+   "category": "torch",
+   "slot": "torch",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "all_skills",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 1,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 1,
+      "max": 1,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 1,
+      "max": 1,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 2,
+      "max": 2,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 2,
+      "max": 2,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 3,
+      "max": 3,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": 50,
+   "dropNote": {
+    "kind": "own_type",
+    "chance": null,
+    "pool": "torch",
+    "weight": 24,
+    "total_weight": 9000
+   },
+   "tierNames": {
+    "1": {
+     "image": "torch.webp"
+    },
+    "2": {
+     "image": "torch-2.webp"
+    },
+    "3": {
+     "image": "torch-3.webp"
+    },
+    "4": {
+     "image": "torch-4.webp"
+    },
+    "5": {
+     "image": "torch-5.webp"
+    },
+    "6": {
+     "image": "torch-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "torch-7.webp"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "name": "Adventurer's Ring",
+   "image": "adventurer-ring.webp",
+   "type": "ring",
+   "category": "jewelry",
+   "slot": "ring",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "strength_dexterity",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 11,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 12,
+      "max": 28,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 29,
+      "max": 50,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 51,
+      "max": 74,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 75,
+      "max": 99,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 100,
+      "max": 124,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "adventurer-ring.webp"
+    },
+    "2": {
+     "image": "adventurer-ring-2.webp"
+    },
+    "3": {
+     "image": "adventurer-ring-3.webp"
+    },
+    "4": {
+     "image": "adventurer-ring-4.webp"
+    },
+    "5": {
+     "image": "adventurer-ring-5.webp"
+    },
+    "6": {
+     "image": "adventurer-ring-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "adventurer-ring-7.webp"
+    }
+   }
+  },
+  {
+   "id": 23,
+   "name": "Adventurer's Amulet",
+   "image": "adventurer-amulet.webp",
+   "type": "amulet",
+   "category": "jewelry",
+   "slot": "amulet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "strength_dexterity",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 12,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 13,
+      "max": 29,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 30,
+      "max": 51,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 52,
+      "max": 75,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 76,
+      "max": 100,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 101,
+      "max": 125,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "adventurer-amulet.webp"
+    },
+    "2": {
+     "image": "adventurer-amulet-2.webp"
+    },
+    "3": {
+     "image": "adventurer-amulet-3.webp"
+    },
+    "4": {
+     "image": "adventurer-amulet-4.webp"
+    },
+    "5": {
+     "image": "adventurer-amulet-5.webp"
+    },
+    "6": {
+     "image": "adventurer-amulet-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "adventurer-amulet-7.webp"
+    }
+   }
+  },
+  {
+   "id": 24,
+   "name": "Rusty Dagger",
+   "image": "rusty-dagger.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": false,
+   "classes": [
+    4
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "dagger_physical_damage",
+    "byTier": {
+     "1": {
+      "min": 2,
+      "max": 9,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 11,
+      "max": 26,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 33,
+      "max": 80,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 94,
+      "max": 186,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 225,
+      "max": 415,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 452,
+      "max": 807,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [
+    {
+     "stat": "double_hit_chance",
+     "value": 50,
+     "text": "+50% Double Hit Chance"
+    },
+    {
+     "stat": "pet_damage",
+     "value": -25,
+     "text": "-25% Pet Damage"
+    },
+    {
+     "stat": "life_on_hit",
+     "value": -25,
+     "text": "-25% Life on Hit"
+    }
+   ],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Broken Dagger",
+     "image": "broken-dagger.webp"
+    },
+    "2": {
+     "name": "Iron Dagger",
+     "image": "iron-dagger.webp"
+    },
+    "3": {
+     "name": "Shadowfang Dagger",
+     "image": "shadowfang-dagger.webp"
+    },
+    "4": {
+     "name": "Verdant Dagger",
+     "image": "verdant-dagger.webp"
+    },
+    "5": {
+     "name": "Sapphire Dagger",
+     "image": "sapphire-dagger.webp"
+    },
+    "6": {
+     "name": "Amethyst Dagger",
+     "image": "amethyst-dagger.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Royal Dagger",
+     "image": "royal-dagger.webp"
+    }
+   }
+  },
+  {
+   "id": 25,
+   "name": "Scholar's Belt",
+   "image": "scholar-belt.webp",
+   "type": "belt",
+   "category": "jewelry",
+   "slot": "belt",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "all_attributes",
+    "byTier": {
+     "1": {
+      "min": 5,
+      "max": 13,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 14,
+      "max": 30,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 31,
+      "max": 52,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 53,
+      "max": 76,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 77,
+      "max": 101,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 102,
+      "max": 126,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "scholar-belt.webp"
+    },
+    "2": {
+     "image": "scholar-belt-2.webp"
+    },
+    "3": {
+     "image": "scholar-belt-3.webp"
+    },
+    "4": {
+     "image": "scholar-belt-4.webp"
+    },
+    "5": {
+     "image": "scholar-belt-5.webp"
+    },
+    "6": {
+     "image": "scholar-belt-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "scholar-belt-7.webp"
+    }
+   }
+  },
+  {
+   "id": 26,
+   "name": "Scholar's Ring",
+   "image": "scholar-ring.webp",
+   "type": "ring",
+   "category": "jewelry",
+   "slot": "ring",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "intelligence",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 11,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 12,
+      "max": 28,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 29,
+      "max": 50,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 51,
+      "max": 74,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 75,
+      "max": 99,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 100,
+      "max": 124,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "scholar-ring.webp"
+    },
+    "2": {
+     "image": "scholar-ring-2.webp"
+    },
+    "3": {
+     "image": "scholar-ring-3.webp"
+    },
+    "4": {
+     "image": "scholar-ring-4.webp"
+    },
+    "5": {
+     "image": "scholar-ring-5.webp"
+    },
+    "6": {
+     "image": "scholar-ring-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "scholar-ring-7.webp"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "name": "Scholar's Amulet",
+   "image": "scholar-amulet.webp",
+   "type": "amulet",
+   "category": "jewelry",
+   "slot": "amulet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "intelligence",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 12,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 13,
+      "max": 29,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 30,
+      "max": 51,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 52,
+      "max": 75,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 76,
+      "max": 100,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 101,
+      "max": 125,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": null,
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "image": "scholar-amulet.webp"
+    },
+    "2": {
+     "image": "scholar-amulet-2.webp"
+    },
+    "3": {
+     "image": "scholar-amulet-3.webp"
+    },
+    "4": {
+     "image": "scholar-amulet-4.webp"
+    },
+    "5": {
+     "image": "scholar-amulet-5.webp"
+    },
+    "6": {
+     "image": "scholar-amulet-6.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "image": "scholar-amulet-7.webp"
+    }
+   }
+  },
+  {
+   "id": 28,
+   "name": "Greatsword",
+   "image": "greatsword.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": true,
+   "classes": [
+    1
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "greatsword_physical_damage",
+    "byTier": {
+     "1": {
+      "min": 22,
+      "max": 80,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 89,
+      "max": 214,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 238,
+      "max": 550,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 614,
+      "max": 1176,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 1209,
+      "max": 1975,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 2074,
+      "max": 3705,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "strength",
+    "byTier": {
+     "1": {
+      "min": 2,
+      "max": 6
+     },
+     "2": {
+      "min": 6,
+      "max": 14
+     },
+     "3": {
+      "min": 14,
+      "max": 25
+     },
+     "4": {
+      "min": 25,
+      "max": 36
+     },
+     "5": {
+      "min": 36,
+      "max": 48
+     },
+     "6": {
+      "min": 48,
+      "max": 60
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "weapon"
+   },
+   "tierNames": {
+    "1": {
+     "name": "Broken Iron Greatsword",
+     "image": "broken-iron-greatsword.webp"
+    },
+    "2": {
+     "name": "Steel Greatsword",
+     "image": "steel-greatsword.webp"
+    },
+    "3": {
+     "name": "Emerald Greatsword",
+     "image": "emerald-greatsword.webp"
+    },
+    "4": {
+     "name": "Crescent Greatsword",
+     "image": "crescent-greatsword.webp"
+    },
+    "5": {
+     "name": "Golden Greatsword",
+     "image": "golden-greatsword.webp"
+    },
+    "6": {
+     "name": "Arcane Steel Greatsword",
+     "image": "arcane-steel-greatsword.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Crimson Greatsword",
+     "image": "crimson-greatsword.webp"
+    }
+   }
+  },
+  {
+   "id": 29,
+   "name": "Crossbow",
+   "image": "crossbow.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": true,
+   "classes": [
+    2
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "crossbow_physical_damage",
+    "byTier": {
+     "1": {
+      "min": 8,
+      "max": 39,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 44,
+      "max": 111,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 127,
+      "max": 308,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 353,
+      "max": 702,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 807,
+      "max": 1472,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1694,
+      "max": 2965,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "crit_chance",
+    "byTier": {
+     "1": {
+      "min": 25,
+      "max": 25
+     },
+     "2": {
+      "min": 30,
+      "max": 30
+     },
+     "3": {
+      "min": 35,
+      "max": 35
+     },
+     "4": {
+      "min": 40,
+      "max": 40
+     },
+     "5": {
+      "min": 45,
+      "max": 45
+     },
+     "6": {
+      "min": 50,
+      "max": 50
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "weapon"
+   },
+   "tierNames": {
+    "1": {
+     "name": "Worn Crossbow",
+     "image": "worn-crossbow.webp"
+    },
+    "2": {
+     "name": "Oak Crossbow",
+     "image": "oak-crossbow.webp"
+    },
+    "3": {
+     "name": "Reinforced Crossbow",
+     "image": "reinforced-crossbow.webp"
+    },
+    "4": {
+     "name": "Bonewood Crossbow",
+     "image": "bonewood-crossbow.webp"
+    },
+    "5": {
+     "name": "Shadowsteel Crossbow",
+     "image": "shadowsteel-crossbow.webp"
+    },
+    "6": {
+     "name": "Silver War Crossbow",
+     "image": "silver-war-crossbow.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Dragonbone Crossbow",
+     "image": "dragonbone-crossbow.webp"
+    }
+   }
+  },
+  {
+   "id": 30,
+   "name": "Grand Staff",
+   "image": "grand-staff.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": true,
+   "classes": [
+    3
+   ],
+   "damageLabel": "Magic Damage",
+   "implicit": {
+    "stat": "grand_staff_magic_damage",
+    "byTier": {
+     "1": {
+      "min": 15,
+      "max": 71,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 77,
+      "max": 198,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 206,
+      "max": 480,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 528,
+      "max": 1026,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 1036,
+      "max": 1708,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1771,
+      "max": 3136,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "staff_intelligence",
+    "byTier": {
+     "1": {
+      "min": 2,
+      "max": 6
+     },
+     "2": {
+      "min": 6,
+      "max": 14
+     },
+     "3": {
+      "min": 14,
+      "max": 25
+     },
+     "4": {
+      "min": 25,
+      "max": 36
+     },
+     "5": {
+      "min": 36,
+      "max": 48
+     },
+     "6": {
+      "min": 48,
+      "max": 60
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "weapon"
+   },
+   "tierNames": {
+    "1": {
+     "name": "Broken Grand Staff",
+     "image": "broken-grand-staff.webp"
+    },
+    "2": {
+     "name": "Greenwood Grand Staff",
+     "image": "greenwood-grand-staff.webp"
+    },
+    "3": {
+     "name": "Amber Grand Staff",
+     "image": "amber-grand-staff.webp"
+    },
+    "4": {
+     "name": "Shadow Grand Staff",
+     "image": "shadow-grand-staff.webp"
+    },
+    "5": {
+     "name": "Frost Grand Staff",
+     "image": "frost-grand-staff.webp"
+    },
+    "6": {
+     "name": "Ember Grand Staff",
+     "image": "ember-grand-staff.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Archmage Grand Staff",
+     "image": "archmage-grand-staff.webp"
+    }
+   }
+  },
+  {
+   "id": 32,
+   "name": "Claws",
+   "image": "claws.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": false,
+   "classes": [
+    4
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "claw_physical_damage",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 13,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 15,
+      "max": 36,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 44,
+      "max": 108,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 123,
+      "max": 243,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 288,
+      "max": 531,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 565,
+      "max": 1009,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "claw_crit_chance",
+    "byTier": {
+     "1": {
+      "min": 30,
+      "max": 30
+     },
+     "2": {
+      "min": 35,
+      "max": 35
+     },
+     "3": {
+      "min": 40,
+      "max": 40
+     },
+     "4": {
+      "min": 45,
+      "max": 45
+     },
+     "5": {
+      "min": 50,
+      "max": 50
+     },
+     "6": {
+      "min": 50,
+      "max": 50
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "weapon"
+   },
+   "tierNames": {
+    "1": {
+     "name": "Broken Claws",
+     "image": "broken-claws.webp"
+    },
+    "2": {
+     "name": "Steel Claws",
+     "image": "steel-claws.webp"
+    },
+    "3": {
+     "name": "Venomfang Claws",
+     "image": "venomfang-claws.webp"
+    },
+    "4": {
+     "name": "Duskrazor Claws",
+     "image": "duskrazor-claws.webp"
+    },
+    "5": {
+     "name": "Frostbite Claws",
+     "image": "frostbite-claws.webp"
+    },
+    "6": {
+     "name": "Bloodshard Claws",
+     "image": "bloodshard-claws.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Nightcrown Claws",
+     "image": "nightcrown-claws.webp"
+    }
+   }
+  },
+  {
+   "id": 33,
+   "name": "Gnarled Stick",
+   "image": "gnarled-stick.webp",
+   "type": "weapon",
+   "category": "weapon",
+   "slot": "main_hand",
+   "twoHanded": true,
+   "classes": [
+    5
+   ],
+   "damageLabel": "Physical Damage",
+   "implicit": {
+    "stat": "stick_physical_damage",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 22,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 28,
+      "max": 50,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 55,
+      "max": 160,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 175,
+      "max": 420,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 450,
+      "max": 900,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 950,
+      "max": 1500,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "stick_pet_damage",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 1
+     },
+     "2": {
+      "min": 10,
+      "max": 10
+     },
+     "3": {
+      "min": 20,
+      "max": 20
+     },
+     "4": {
+      "min": 30,
+      "max": 30
+     },
+     "5": {
+      "min": 40,
+      "max": 40
+     },
+     "6": {
+      "min": 50,
+      "max": 50
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": null,
+   "dropNote": null,
+   "tierNames": {
+    "1": {
+     "name": "Gnarled Stick",
+     "image": "gnarled-stick.webp"
+    },
+    "2": {
+     "name": "Ironbark Stick",
+     "image": "ironbark-stick.webp"
+    },
+    "3": {
+     "name": "Mosswood Stick",
+     "image": "mosswood-stick.webp"
+    },
+    "4": {
+     "name": "Silverbark Stick",
+     "image": "silverbark-stick.webp"
+    },
+    "5": {
+     "name": "Runed Stick",
+     "image": "runed-stick.webp"
+    },
+    "6": {
+     "name": "Wildheart Stick",
+     "image": "wildheart-stick.webp"
+    }
+   },
+   "awakenNames": {
+    "1": {
+     "name": "Ancient Grove Stick",
+     "image": "ancient-grove-stick.webp"
+    }
+   }
+  },
+  {
+   "id": 34,
+   "name": "Wardplate",
+   "image": "wardplate.webp",
+   "type": "chest_armor",
+   "category": "armor",
+   "slot": "chest",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 11,
+      "max": 29,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 33,
+      "max": 72,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 83,
+      "max": 189,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 217,
+      "max": 421,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 484,
+      "max": 873,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1006,
+      "max": 1749,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "flat_damage_reduction",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 1
+     },
+     "2": {
+      "min": 1,
+      "max": 2
+     },
+     "3": {
+      "min": 2,
+      "max": 2
+     },
+     "4": {
+      "min": 2,
+      "max": 3
+     },
+     "5": {
+      "min": 3,
+      "max": 4
+     },
+     "6": {
+      "min": 4,
+      "max": 5
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "chest_armor"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 35,
+   "name": "Bloodweave Vest",
+   "image": "bloodweave-vest.webp",
+   "type": "chest_armor",
+   "category": "armor",
+   "slot": "chest",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 13,
+      "max": 35,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 40,
+      "max": 86,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 99,
+      "max": 227,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 260,
+      "max": 505,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 581,
+      "max": 1048,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1207,
+      "max": 2098,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "vest_life_on_hit",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 4
+     },
+     "3": {
+      "min": 4,
+      "max": 6
+     },
+     "4": {
+      "min": 6,
+      "max": 8
+     },
+     "5": {
+      "min": 8,
+      "max": 10
+     },
+     "6": {
+      "min": 10,
+      "max": 13
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "chest_armor"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 36,
+   "name": "Harmonic Cuirass",
+   "image": "harmonic-cuirass.webp",
+   "type": "chest_armor",
+   "category": "armor",
+   "slot": "chest",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 13,
+      "max": 35,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 40,
+      "max": 86,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 99,
+      "max": 227,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 260,
+      "max": 505,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 581,
+      "max": 1048,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 1207,
+      "max": 2098,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "attack_pet_damage",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 4
+     },
+     "3": {
+      "min": 4,
+      "max": 8
+     },
+     "4": {
+      "min": 8,
+      "max": 13
+     },
+     "5": {
+      "min": 13,
+      "max": 19
+     },
+     "6": {
+      "min": 19,
+      "max": 22
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 50,
+   "dropNote": {
+    "kind": "rare_slot_roll",
+    "chance": 3,
+    "pool": "chest_armor"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 37,
+   "name": "Visionary Hood",
+   "image": "visionary-hood.webp",
+   "type": "helmet",
+   "category": "armor",
+   "slot": "head",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 20,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 23,
+      "max": 55,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 63,
+      "max": 147,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 169,
+      "max": 332,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 382,
+      "max": 693,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 798,
+      "max": 1392,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "helm_crit_chance",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 3
+     },
+     "3": {
+      "min": 3,
+      "max": 4
+     },
+     "4": {
+      "min": 4,
+      "max": 5
+     },
+     "5": {
+      "min": 5,
+      "max": 6
+     },
+     "6": {
+      "min": 6,
+      "max": 7
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "helmet"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 38,
+   "name": "Beast Crown",
+   "image": "beast-crown.webp",
+   "type": "helmet",
+   "category": "armor",
+   "slot": "head",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 20,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 23,
+      "max": 55,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 63,
+      "max": 147,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 169,
+      "max": 332,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 382,
+      "max": 693,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 798,
+      "max": 1392,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "helm_pet_damage",
+    "byTier": {
+     "1": {
+      "min": 2,
+      "max": 4
+     },
+     "2": {
+      "min": 4,
+      "max": 7
+     },
+     "3": {
+      "min": 7,
+      "max": 14
+     },
+     "4": {
+      "min": 14,
+      "max": 22
+     },
+     "5": {
+      "min": 22,
+      "max": 32
+     },
+     "6": {
+      "min": 32,
+      "max": 40
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "helmet"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 39,
+   "name": "Sage Diadem",
+   "image": "sage-diadem.webp",
+   "type": "helmet",
+   "category": "armor",
+   "slot": "head",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 6,
+      "max": 20,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 23,
+      "max": 55,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 63,
+      "max": 147,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 169,
+      "max": 332,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 382,
+      "max": 693,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 798,
+      "max": 1392,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "helm_all_skills",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 1
+     },
+     "2": {
+      "min": 1,
+      "max": 1
+     },
+     "3": {
+      "min": 1,
+      "max": 1
+     },
+     "4": {
+      "min": 1,
+      "max": 1
+     },
+     "5": {
+      "min": 1,
+      "max": 1
+     },
+     "6": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 50,
+   "dropNote": {
+    "kind": "rare_slot_roll",
+    "chance": 3,
+    "pool": "helmet"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 40,
+   "name": "Slayer Gauntlets",
+   "image": "slayer-gauntlets.webp",
+   "type": "gloves",
+   "category": "armor",
+   "slot": "hands",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 13,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 15,
+      "max": 37,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 42,
+      "max": 101,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 116,
+      "max": 229,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 263,
+      "max": 479,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 552,
+      "max": 964,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "glove_crit_chance",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 3
+     },
+     "3": {
+      "min": 3,
+      "max": 5
+     },
+     "4": {
+      "min": 5,
+      "max": 7
+     },
+     "5": {
+      "min": 7,
+      "max": 9
+     },
+     "6": {
+      "min": 9,
+      "max": 10
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "gloves"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 41,
+   "name": "Berserker Grips",
+   "image": "berserker-grips.webp",
+   "type": "gloves",
+   "category": "armor",
+   "slot": "hands",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 13,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 15,
+      "max": 37,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 42,
+      "max": 101,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 116,
+      "max": 229,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 263,
+      "max": 479,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 552,
+      "max": 964,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "glove_attack_damage",
+    "byTier": {
+     "1": {
+      "min": 2,
+      "max": 4
+     },
+     "2": {
+      "min": 4,
+      "max": 7
+     },
+     "3": {
+      "min": 7,
+      "max": 14
+     },
+     "4": {
+      "min": 14,
+      "max": 22
+     },
+     "5": {
+      "min": 22,
+      "max": 32
+     },
+     "6": {
+      "min": 32,
+      "max": 40
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 50,
+   "dropNote": {
+    "kind": "rare_slot_roll",
+    "chance": 3,
+    "pool": "gloves"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 42,
+   "name": "Symbiotic Handwraps",
+   "image": "symbiotic-handwraps.webp",
+   "type": "gloves",
+   "category": "armor",
+   "slot": "hands",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 14,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 17,
+      "max": 40,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 46,
+      "max": 111,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 127,
+      "max": 251,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 289,
+      "max": 527,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 607,
+      "max": 1060,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "attack_pet_damage",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 4
+     },
+     "3": {
+      "min": 4,
+      "max": 8
+     },
+     "4": {
+      "min": 8,
+      "max": 13
+     },
+     "5": {
+      "min": 13,
+      "max": 19
+     },
+     "6": {
+      "min": 19,
+      "max": 22
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "rare_slot_roll",
+    "chance": 15,
+    "pool": "gloves"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 43,
+   "name": "Swiftstride Boots",
+   "image": "swiftstride-boots.webp",
+   "type": "boots",
+   "category": "armor",
+   "slot": "feet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 16,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 18,
+      "max": 44,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 50,
+      "max": 121,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 139,
+      "max": 274,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 316,
+      "max": 575,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 662,
+      "max": 1157,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "boots_double_hit",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 3
+     },
+     "3": {
+      "min": 3,
+      "max": 4
+     },
+     "4": {
+      "min": 4,
+      "max": 5
+     },
+     "5": {
+      "min": 5,
+      "max": 7
+     },
+     "6": {
+      "min": 7,
+      "max": 8
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "boots"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 44,
+   "name": "Grounded Treads",
+   "image": "grounded-treads.webp",
+   "type": "boots",
+   "category": "armor",
+   "slot": "feet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 18,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 21,
+      "max": 51,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 59,
+      "max": 141,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 162,
+      "max": 320,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 368,
+      "max": 671,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 772,
+      "max": 1350,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "boots_block_chance",
+    "byTier": {
+     "1": {
+      "min": 1,
+      "max": 2
+     },
+     "2": {
+      "min": 2,
+      "max": 3
+     },
+     "3": {
+      "min": 3,
+      "max": 5
+     },
+     "4": {
+      "min": 5,
+      "max": 7
+     },
+     "5": {
+      "min": 7,
+      "max": 9
+     },
+     "6": {
+      "min": 9,
+      "max": 10
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 25,
+   "dropNote": {
+    "kind": "shared_pool",
+    "chance": null,
+    "pool": "boots"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  },
+  {
+   "id": 45,
+   "name": "Pathfinder Treads",
+   "image": "pathfinder-treads.webp",
+   "type": "boots",
+   "category": "armor",
+   "slot": "feet",
+   "twoHanded": false,
+   "classes": null,
+   "damageLabel": null,
+   "implicit": {
+    "stat": "defense",
+    "byTier": {
+     "1": {
+      "min": 4,
+      "max": 16,
+      "affix_slots": 0
+     },
+     "2": {
+      "min": 18,
+      "max": 44,
+      "affix_slots": 1
+     },
+     "3": {
+      "min": 50,
+      "max": 121,
+      "affix_slots": 2
+     },
+     "4": {
+      "min": 139,
+      "max": 274,
+      "affix_slots": 3
+     },
+     "5": {
+      "min": 316,
+      "max": 575,
+      "affix_slots": 4
+     },
+     "6": {
+      "min": 662,
+      "max": 1157,
+      "affix_slots": 5
+     }
+    }
+   },
+   "secondary": {
+    "stat": "gold_exp_gain",
+    "byTier": {
+     "1": {
+      "min": 3,
+      "max": 4
+     },
+     "2": {
+      "min": 4,
+      "max": 5
+     },
+     "3": {
+      "min": 5,
+      "max": 7
+     },
+     "4": {
+      "min": 7,
+      "max": 11
+     },
+     "5": {
+      "min": 11,
+      "max": 18
+     },
+     "6": {
+      "min": 18,
+      "max": 20
+     }
+    }
+   },
+   "inherent": [],
+   "minMonsterLevel": 50,
+   "dropNote": {
+    "kind": "rare_slot_roll",
+    "chance": 3,
+    "pool": "boots"
+   },
+   "tierNames": {},
+   "awakenNames": {}
+  }
+ ]
+}
