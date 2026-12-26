@@ -46,9 +46,17 @@ function pityText(failChance) {
   if (!odds) return "Pity unavailable";
   return odds.pityCap === 1 ? "Always succeeds" : "Guaranteed by attempt " + odds.pityCap;
 }
+function goldLine(gold) {
+  return h("div", { class: "up-gold" },
+    h("div", { class: "up-gold-row" }, h("span", {}, "Gold"), h("strong", {}, number(gold.total))),
+    gold.missingSteps ? h("p", { class: "up-gold-note" }, "Not counted: gold for " + gold.missingSteps + " Awakening Rank-Up step" + (gold.missingSteps === 1 ? "" : "s") + " (price not known yet).") : null,
+    h("p", { class: "up-gold-note" }, "Each attempt pays full gold; a gold refund on failure is not confirmed.")
+  );
+}
 function stepCard(step) {
   return h("section", { class: "up-step-card" },
     h("div", { class: "up-step-head" }, h("strong", {}, step.label), h("span", { class: "up-chance" }, percent(step.successChance))),
+    h("div", { class: "up-gold-row" }, h("span", {}, "Gold per attempt"), h("strong", {}, step.gold === null ? "Not known yet" : number(step.gold))),
     h("div", { class: "up-step-foot" }, "Cost of one attempt. " + pityText(step.failChance) + "; a failed attempt refunds 30% of materials.")
   );
 }
@@ -203,8 +211,8 @@ function renderCalculator() {
     scenarioCard("highest", "Highest", result.highest)
   );
   const resultPanel = h("section", { class: "up-panel" },
-    h("div", { class: "up-panel-title" }, "Materials · " + result.quantity + " item" + (result.quantity === 1 ? "" : "s")),
-    result.steps.length ? h("div", {}, summaries, materialGroups(result[calculator.mode].materials), renderStepBreakdown(result.steps)) : h("p", { class: "up-muted" }, "Choose a target above your starting progression to calculate materials.")
+    h("div", { class: "up-panel-title" }, "Gold and materials · " + result.quantity + " item" + (result.quantity === 1 ? "" : "s")),
+    result.steps.length ? h("div", {}, summaries, goldLine(result[calculator.mode].gold), materialGroups(result[calculator.mode].materials), renderStepBreakdown(result.steps)) : h("p", { class: "up-muted" }, "Choose a target above your starting progression to calculate materials.")
   );
   return h("div", { class: "up-view" }, controls, resultPanel);
 }

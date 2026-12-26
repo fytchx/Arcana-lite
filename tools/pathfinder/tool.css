@@ -70,3 +70,9 @@
 .up-awake-check:has(input:checked) { border-color:var(--accent-ink); color:var(--accent-ink); }
 .up-awake-check.is-locked { opacity:.7; cursor:default; }
 @media (max-width:420px) { .up-position { gap:6px; } .up-awake-check { min-width:54px; } }
+.up-gold { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; }
+.up-gold-row { font: 500 13px var(--font-b); color: var(--text); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.up-gold-row strong { color: #ffc857; font-variant-numeric: tabular-nums; }
+.up-gold > .up-gold-row strong { font-size: 1.15rem; }
+.up-step-card .up-gold-row { margin-top: 6px; font-size: .9rem; }
+.up-gold-note { margin: 6px 0 0; color: var(--muted); font: 500 12px/1.4 var(--font-b); }

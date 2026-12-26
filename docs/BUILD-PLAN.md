@@ -77,7 +77,6 @@ Do not include:
 - Route/farming checklist mode.
 - Material Lookup mode.
 - Forge JSON import.
-- Gold costs or totals.
 
 Available ranks and Awakening values must be read from the recipe data. Do not hardcode an Awakening 30 ceiling.
 
@@ -98,7 +97,7 @@ Results:
 - Compact biome-ordered material grid/list.
 - Monster/material identity and required quantity.
 - Lowest, Expected and Highest quantities shown together wherever all three are supported.
-- No gold.
+- Gold per step and gold totals (config formula, added 2026-12-26).
 
 Keep the setup and results compact on phone screens. Do not show a misleading cost table before valid inputs exist. Avoid extra setup tabs, wizard steps and redundant explanatory panels.
 
@@ -107,7 +106,7 @@ Keep the setup and results compact on phone screens. Do not show a misleading co
 ### Confirmed inputs and decisions
 
 - The owner confirms that the existing Season 2 material upgrade values are correct. Preserve those values as the baseline.
-- Gold is excluded entirely from both Pathfinder and Item Upgrade Calculator.
+- Gold is shown in both Pathfinder and Item Upgrade Calculator (owner request 2026-12-26). Awakening Rank-Up gold is unknown and left out.
 - The owner confirms pity attempts increase with higher rarity/rank, including progression through Awakening and beyond.
 - The owner confirms base success chance decreases at higher rarity.
 - Pity and success data belong to individual recipes, not global hardcoded constants.
@@ -237,7 +236,7 @@ Any future Build Planner changes require a separate, explicit task.
 - Build Planner remains a separate, unchanged tool.
 - Pathfinder is a single-item progression browser with rarity, rank, Awakened, Awakening and horizontal slider controls.
 - Item Upgrade Calculator has one shared start, one shared target and quantity 1–11.
-- No gold, owned-material tracking, shortfall tracking, Route, Lookup or Forge JSON import appears in either restored upgrade tool.
+- No owned-material tracking, shortfall tracking, Route, Lookup or Forge JSON import appears in either restored upgrade tool.
 - No hardcoded Awakening 30 cap or universal refund assumption remains.
 - Lowest / Expected / Highest are preserved where mathematically supported and clearly unavailable otherwise.
 - Confirmed Season 2 material values remain unchanged.
@@ -255,6 +254,7 @@ Any future Build Planner changes require a separate, explicit task.
 | 2026-12-22 | Lowest, Expected and Highest remain visible together where supported. | Owner-confirmed |
 | 2026-12-23 | Existing Season 2 material values are correct. | Owner-confirmed |
 | 2026-12-23 | Remove gold costs from both upgrade tools. | Owner-confirmed |
+| 2026-12-26 | Add gold costs back, from the game config formula. | Owner request |
 | 2026-12-23 | Preserve rarity/rank-specific pity and success data; do not use universal assumptions. | Owner-confirmed |
 | 2026-12-23 | Restore original single-item Pathfinder controls; available Awakening values come from data. | Owner-confirmed |
 | 2026-12-23 | Remove Route, Lookup, owned materials, shortfall, Forge JSON and multi-slot Pathfinder features. | Owner-confirmed |

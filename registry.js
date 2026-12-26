@@ -23,13 +23,13 @@ export const ENTRIES = [
     id: 'pathfinder', category: 'tools', status: 'live',
     title: 'Pathfinder', blurb: 'Browse the exact material cost and success chance for a single upgrade step',
     meta: 'Season 3 · Single-item progression',
-    path: 'tools/pathfinder/', icon: 'ui/compare', badges: ['Season 3'], updated: '2026-12-25',
+    path: 'tools/pathfinder/', icon: 'ui/compare', badges: ['Season 3'], updated: '2026-12-26',
   },
   {
     id: 'upgrade-calculator', pageId: 'pathfinder', category: 'tools', status: 'live',
     title: 'Item Upgrade Calculator', blurb: 'Calculate material costs for 1–11 identical items',
     meta: 'Season 3 · 1–11 items',
-    path: 'tools/pathfinder/', icon: 'features/feature-upgrade', badges: ['Season 3'], updated: '2026-12-25',
+    path: 'tools/pathfinder/', icon: 'features/feature-upgrade', badges: ['Season 3'], updated: '2026-12-26',
   },
   {
     id: 'build-planner', category: 'tools', status: 'live',

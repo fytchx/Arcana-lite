@@ -96,7 +96,7 @@ The authoritative detailed behavior and acceptance criteria are in `docs/BUILD-P
 
 ### Shared calculation rules
 - The owner has confirmed the existing Season 2 material upgrade values are correct; preserve them.
-- Exclude gold costs/totals from both tools.
+- Show gold costs (from the game config; see data/pathfinder/manifest.json -> gold). Owner request 2026-12-26.
 - Preserve recipe-specific success chance and pity-attempt data where supported.
 - Do not assume a universal refund percentage, retry cap, pity cap or generic multiplier.
 - Expected/Highest outputs require defensible inputs and a documented model.

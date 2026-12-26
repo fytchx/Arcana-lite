@@ -33,7 +33,8 @@ export function recipeMaterials(recipe) {
 function makeStep(id, label, recipe, kind) {
   const fail = Number(recipe?.fail);
   const failChance = Number.isFinite(fail) ? Math.max(0, Math.min(1, fail)) : null;
-  return { id, label, kind, failChance, successChance: failChance === null ? null : (1 - failChance) * 100, materials: recipeMaterials(recipe) };
+  const gold = Number.isFinite(recipe?.gold) ? recipe.gold : null;
+  return { id, label, kind, failChance, successChance: failChance === null ? null : (1 - failChance) * 100, materials: recipeMaterials(recipe), gold };
 }
 export function getPathfinderSteps(recipes, selection) {
   const tier = Math.max(1, Number(selection.tier) || 1);
@@ -154,10 +155,21 @@ function scaledSteps(steps, pick) {
     return { ...step, materials };
   });
 }
+/* Gold: every attempt pays the step's full gold price. Whether a failed attempt
+ * refunds any gold is not confirmed, so failed attempts are charged in full. */
+export function goldTotal(steps, quantity = 1, failuresOf = () => 0) {
+  const count = clampQuantity(quantity);
+  let total = 0, missing = 0;
+  for (const step of steps || []) {
+    if (step.gold === null || step.gold === undefined) { missing++; continue; }
+    total += step.gold * (1 + failuresOf(step)) * count;
+  }
+  return { total: Math.round(total), missingSteps: missing };
+}
 function roundUp(entries) { return entries.map(item => ({ ...item, quantity: Math.ceil(item.quantity - 1e-9) })); }
 export function calculateUpgrade(recipes, materials, monsters, start, target, quantity = 1) {
   const count = clampQuantity(quantity), steps = getProgressionSteps(recipes, start, target);
-  const lowest = { available: true, label: "Every step succeeds first try", attempts: steps.length * count, materials: aggregateMaterialCosts(steps, materials, monsters, count) };
+  const lowest = { available: true, label: "Every step succeeds first try", attempts: steps.length * count, materials: aggregateMaterialCosts(steps, materials, monsters, count), gold: goldTotal(steps, count) };
   const odds = steps.map(step => pityStepModel(step.failChance));
   if (odds.some(item => item === null)) {
     const reason = "Some steps in this range have no recorded success chance.";
@@ -166,7 +178,7 @@ export function calculateUpgrade(recipes, materials, monsters, start, target, qu
   const sum = key => odds.reduce((total, item) => total + item[key], 0) * count;
   return {
     steps: steps.map((step, i) => ({ ...step, pityCap: odds[i].pityCap })), quantity: count, lowest,
-    expected: { available: true, label: "Average result over many tries", attempts: sum("expectedAttempts"), materials: roundUp(aggregateMaterialCosts(scaledSteps(steps, o => o.expectedFailures), materials, monsters, count)) },
-    highest: { available: true, label: "Every attempt fails until pity", attempts: sum("maxAttempts"), materials: aggregateMaterialCosts(scaledSteps(steps, o => o.maxFailures), materials, monsters, count) }
+    expected: { available: true, label: "Average result over many tries", attempts: sum("expectedAttempts"), materials: roundUp(aggregateMaterialCosts(scaledSteps(steps, o => o.expectedFailures), materials, monsters, count)), gold: goldTotal(steps, count, step => pityStepModel(step.failChance).expectedFailures) },
+    highest: { available: true, label: "Every attempt fails until pity", attempts: sum("maxAttempts"), materials: aggregateMaterialCosts(scaledSteps(steps, o => o.maxFailures), materials, monsters, count), gold: goldTotal(steps, count, step => pityStepModel(step.failChance).maxFailures) }
   };
 }

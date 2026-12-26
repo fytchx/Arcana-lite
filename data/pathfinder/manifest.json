@@ -131,5 +131,13 @@
     "date": "2026-12-25",
     "source": "https://idlearc.com/api/config/game (version 2026-12-24-004)",
     "result": "All level, tier and awakening monster materials, essences and tier failure odds match. Awakening extra materials (Abyssal Ember, Eternal Sigil) corrected to apply to every level from their threshold, confirmed by a live A20 forge reading."
+  },
+  "gold": {
+    "source": "Public game config (itemization level/tier costs, level_cost_growth_rate, awaken.level_upgrade, gold.fixed_prices), config 2026-12-24-004",
+    "added": "2026-12-26",
+    "checked": "22 live forge readings match exactly: T3 +0/+11/+13, T4 +0/+18, T5 +0/+13/+23, T6 +2, A1 +0, A7 +0/+13, A8 +3, A13 +0, A14 +0, A19 +12, A20 +18/+21, tier-ups into T3-T6",
+    "notChecked": "T1-T2 and A21-A30 use the same formula without a live reading",
+    "unknown": "Awakening Rank-Up gold (left out); whether a failed attempt refunds gold (failed attempts charged full gold)",
+    "script": "scripts/add-upgrade-gold.mjs"
   }
 }

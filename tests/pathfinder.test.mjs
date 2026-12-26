@@ -97,3 +97,16 @@ test("awakened ranges run through every A-rank level and the next Rank-Up", () =
   assert.deepEqual(bridge.map(s => s.kind), ["awakening-gate", "awakening-level"]);
   assert.throws(() => getProgressionSteps(recipes, { awakened: true, awakeningRank: 2, rank: 0 }, { tier: 6, rank: 1 }), /must not be below/);
 });
+
+test("upgrade gold matches live forge readings", async () => {
+  const { goldTotal } = await import("../tools/pathfinder/engine.js");
+  assert.equal(recipes.tiers["5"].rows[13].gold, 1825);
+  assert.equal(recipes.tiers["4"].rows[0].gold, 161);
+  assert.equal(recipes.awaken.rows["20"][18].gold, 8985054);
+  assert.equal(recipes.awaken.rows["7"][13].gold, 517800);
+  assert.equal(recipes.tier_upgrades[4].gold, 6563);
+  assert.deepEqual(goldTotal([{ gold: 100 }, { gold: null }, { gold: 50 }], 2, s => (s.gold === 100 ? 1 : 0)), { total: 500, missingSteps: 1 });
+  const r = calculateUpgrade(recipes, materials, monsters, { awakened: true, awakeningRank: 20, rank: 18 }, { awakened: true, awakeningRank: 20, rank: 20 }, 1);
+  assert.equal(r.lowest.gold.total, 8985054 + 9408434);
+  assert.ok(r.highest.gold.total >= r.expected.gold.total && r.expected.gold.total >= r.lowest.gold.total);
+});
