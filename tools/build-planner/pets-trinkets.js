@@ -262,7 +262,7 @@ export const EQUIPMENT_LAYOUT = Object.freeze([
 let selectedSlot = "trinket-0";
 const GAME_ART = new URL("../../assets/game/idlearc/images/", import.meta.url);
 // Codex id → in-game trinket art (tk-*.webp). Only names that match the game files.
-const TRINKET_ART = { windfall: "windfall", attuned: "attuned", "second-fang": "secondfang", overguard: "overguard", lifewell: "lifewell", bounty: "bounty", tithe: "tithe", prospector: "prospector", "shadow-hound": "hound", "pristine-eye": "pristine" };
+const TRINKET_ART = { windfall: "windfall", surge: "herald", attuned: "attuned", "second-fang": "secondfang", overguard: "overguard", lifewell: "lifewell", bounty: "bounty", tithe: "tithe", prospector: "prospector", "shadow-hound": "hound", "pristine-eye": "pristine" };
 const trinketArt = (h, id) => TRINKET_ART[id] ? h("img", { class: "bp-eq-art", src: new URL("trinkets/tk-" + TRINKET_ART[id] + ".webp", GAME_ART).href, alt: "", loading: "lazy" }) : null;
 export function renderEquipmentTab(h, icon, data, loadout, onChange, rerender) {
   const all = data.families.flatMap(f => f.trinkets.map(t => ({ ...t, family: f.name, focus: f.focus })));
