@@ -6,16 +6,26 @@ const GAME_ART = new URL("../../assets/game/idlearc/images/", import.meta.url);
 const PET_ART = { diablo: "diabel", bee: "bee-1", bober: "bober-1", patataj: "patataj-1", tuptus: "tuptus-1", octopusia: "octopussy" };
 
 export function emptyPetTeam(data) {
-  return { slots: Array.from({ length: data.basics.teamSize }, () => ({ petId: "", nature: "", mutations: [] })) };
+  return { slots: Array.from({ length: data.basics.teamSize }, () => ({ petId: "", nature: "", instinct: "", mutations: [] })) };
 }
 
-/** A pet slot is just the pet, plus an optional Nature and up to 4 mutations. */
+export const MUTATION_SLOTS = 5;
+/** Every mutation name a slot can hold: the Nature mutations plus every pet's Signature. */
+export function mutationOptions(data) {
+  const normal = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ name: m.name, label: `${m.name} · ${n.name}` })));
+  const sigs = data.pets.map(p => ({ name: p.signature.name, label: `${p.signature.name} · ${p.name} Signature` }));
+  const seen = new Set();
+  return [...normal, ...sigs].filter(o => !seen.has(o.name) && seen.add(o.name));
+}
+
+/** A pet slot is the pet, plus an optional Nature, Instinct and up to 5 mutations. */
 export function sanitizePetTeam(data, raw) {
   const empty = emptyPetTeam(data);
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.slots)) return empty;
   const petIds = new Set(data.pets.map(p => p.id));
   const natures = new Set(data.natures.map(n => n.name));
-  const mutationNames = new Set(data.natures.flatMap(n => n.rank1Mutations.map(m => m.name)));
+  const mutationNames = new Set(mutationOptions(data).map(o => o.name));
+  const instincts = new Set(data.instincts.map(x => x.name));
   return {
     slots: empty.slots.map((base, i) => {
       const slot = raw.slots[i] || {};
@@ -23,13 +33,13 @@ export function sanitizePetTeam(data, raw) {
       const nature = natures.has(slot.nature) ? slot.nature : base.nature;
       const rawMutations = Array.isArray(slot.mutations) ? slot.mutations : [];
       const used = new Set();
-      const mutations = Array.from({ length: 4 }, (_, index) => {
+      const mutations = Array.from({ length: MUTATION_SLOTS }, (_, index) => {
         const name = rawMutations[index];
         if (!mutationNames.has(name) || used.has(name)) return "";
         used.add(name);
         return name;
       });
-      return { petId, nature, mutations };
+      return { petId, nature, instinct: instincts.has(slot.instinct) ? slot.instinct : "", mutations };
     })
   };
 }
@@ -61,6 +71,10 @@ export function petTeamWarnings(data, team) {
   for (const slot of team.slots.filter(s => s.petId)) {
     for (const m of slot.mutations.filter(Boolean)) counts[m] = (counts[m] || 0) + 1;
   }
+  const instincts = team.slots.filter(s => s.petId && s.instinct).map(s => s.instinct);
+  for (const name of new Set(instincts)) {
+    if (instincts.filter(x => x === name).length > 1) warnings.push(`${name} is on more than one pet; each Instinct counts once per team.`);
+  }
   for (const [name, count] of Object.entries(counts)) {
     if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: picked ${count} times; the team cap is ${data.basics.mutationCapPerTeam}.`);
   }
@@ -68,7 +82,7 @@ export function petTeamWarnings(data, team) {
 }
 
 export function hasPetTeamData(team) {
-  return Boolean(team?.slots?.some(s => s.petId || s.nature || s.mutations?.some(Boolean)));
+  return Boolean(team?.slots?.some(s => s.petId || s.nature || s.instinct || s.mutations?.some(Boolean)));
 }
 
 export function hasGearData(gear) {
@@ -86,7 +100,8 @@ export function renderPetTab(h, data, team, onChange) {
   };
   const warnings = petTeamWarnings(data, team);
   const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}` }))];
-  const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
+  const allMutations = mutationOptions(data);
+  const instinctOptions = [{ value: "", label: "No Instinct" }, ...data.instincts.map(x => ({ value: x.name, label: x.name }))];
   const natureOptions = [{ value: "", label: "Any Nature" }, ...data.natures.map(n => ({ value: n.name, label: n.name }))];
   const select = (value, options, onchange, disabled = false) =>
     h("select", { value, disabled, onchange }, ...options.map(o => h("option", { value: o.value, selected: o.value === value }, o.label)));
@@ -100,23 +115,24 @@ export function renderPetTab(h, data, team, onChange) {
       h("div", { class: "bp-pet-row" }, img,
         h("div", { class: "bp-extra-grid" },
           h("label", { class: "bp-extra-field" }, "Pet", select(slot.petId, petOptions, e => update(i, { petId: e.target.value }))),
-          h("label", { class: "bp-extra-field" }, "Nature (optional)", select(slot.nature, natureOptions, e => update(i, { nature: e.target.value }), !pet)))),
+          h("label", { class: "bp-extra-field" }, "Nature (optional)", select(slot.nature, natureOptions, e => update(i, { nature: e.target.value }), !pet)),
+          h("label", { class: "bp-extra-field" }, "Instinct (optional)", select(slot.instinct, instinctOptions, e => update(i, { instinct: e.target.value }), !pet)))),
       pet ? h("details", { class: "bp-pet-muts", open: slot.mutations.some(Boolean) },
         h("summary", {}, `Mutations (optional)${slot.mutations.some(Boolean) ? ` · ${slot.mutations.filter(Boolean).length} picked` : ""}`),
-        h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: 4 }, (_, mi) => {
+        h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: MUTATION_SLOTS }, (_, mi) => {
           const selected = slot.mutations[mi] || "";
           const usedElsewhere = new Set(slot.mutations.filter((name, index) => name && index !== mi));
           return h("label", { class: "bp-extra-field" }, `Mutation ${mi + 1}`,
             h("select", { value: selected, onchange: e => { const next = [...slot.mutations]; next[mi] = e.target.value; update(i, { mutations: next }); } },
               h("option", { value: "" }, "None"),
               ...allMutations.filter(m => !usedElsewhere.has(m.name)).map(m =>
-                h("option", { value: m.name, selected: m.name === selected }, `${m.name} · ${m.nature}`))));
+                h("option", { value: m.name, selected: m.name === selected }, m.label))));
         }))) : null);
   });
   return h("div", { class: "bp-extra-root" },
     h("div", { class: "bp-extra-summary" },
       h("strong", {}, "Pet Team"),
-      h("span", {}, `${data.basics.teamSize} pets · Nature and mutations are optional`)),
+      h("span", {}, `${data.basics.teamSize} pets · Nature, Instinct and mutations are optional`)),
     ...cards,
     warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : null);
 }

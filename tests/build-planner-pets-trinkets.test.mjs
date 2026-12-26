@@ -13,14 +13,16 @@ const trinketsData = JSON.parse(await readFile(new URL('../data/trinkets-codex-s
 const cs = JSON.parse(await readFile(new URL('../data/class-skills-s3.json', import.meta.url), 'utf8'));
 const sm = JSON.parse(await readFile(new URL('../data/star-map-v18.json', import.meta.url), 'utf8'));
 
-test('Pet team is four slots of pet, optional Nature and up to 4 mutations', () => {
+test('Pet team is four slots of pet, optional Nature, Instinct and up to 5 mutations', () => {
   const empty = emptyPetTeam(petsData);
   assert.equal(empty.slots.length, 4);
-  assert.deepEqual(empty.slots[0], { petId: '', nature: '', mutations: [] });
+  assert.deepEqual(empty.slots[0], { petId: '', nature: '', instinct: '', mutations: [] });
   const team = sanitizePetTeam(petsData, {
     slots: [{ petId: 'crow', nature: 'Fierce', instinct: 'Twin Soul', rank: 5, mutations: ['Attack Damage', 'Crit Damage'], signaturePetId: 'diablo' }]
   });
-  assert.deepEqual(Object.keys(team.slots[0]).sort(), ['mutations', 'nature', 'petId'], 'Old Instinct/Rank/Signature fields are dropped');
+  assert.deepEqual(Object.keys(team.slots[0]).sort(), ['instinct', 'mutations', 'nature', 'petId'], 'Old rank/Signature-transfer fields are dropped');
+  assert.equal(team.slots[0].instinct, 'Twin Soul');
+  assert.equal(team.slots[0].mutations.length, 5);
   assert.equal(team.slots[0].petId, 'crow');
   assert.equal(team.slots[0].mutations.filter(Boolean).length, 2);
   assert.equal(hasPetTeamData(team), true);
@@ -39,10 +41,15 @@ test('Pet sanitizer rejects unknown species, Natures and mutation names', () => 
   assert.deepEqual(team.slots[0].mutations.filter(Boolean), []);
 });
 
-test('Pet team warns when a mutation passes the team cap', () => {
+test('Pet team warns on mutation cap and duplicate Instincts; Signatures are pickable', () => {
   const team = emptyPetTeam(petsData);
-  for (let i = 0; i < 3; i++) team.slots[i] = { petId: ['crow', 'piglet', 'batella'][i], nature: '', mutations: ['Attack Damage'] };
-  assert.ok(petTeamWarnings(petsData, team).some(x => x.includes('team cap')));
+  const sig = petsData.pets.find(p => p.id === 'crow').signature.name;
+  for (let i = 0; i < 3; i++) team.slots[i] = { petId: ['crow', 'piglet', 'batella'][i], nature: '', instinct: 'Lone Wolf', mutations: ['Attack Damage', sig] };
+  const clean = sanitizePetTeam(petsData, team);
+  assert.equal(clean.slots[0].mutations[1], sig);
+  const w = petTeamWarnings(petsData, clean);
+  assert.ok(w.some(x => x.includes('team cap') && x.includes(sig)));
+  assert.ok(w.some(x => x.includes('each Instinct counts once')));
 });
 
 test('Trinket loadout has three separate slots and validates trinkets, quality, and side-line limits', () => {

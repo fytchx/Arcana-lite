@@ -126,5 +126,10 @@
       "slug": "primeval-core",
       "quantity": 5
     }
-  ]
+  ],
+  "configCheck": {
+    "date": "2026-12-25",
+    "source": "https://idlearc.com/api/config/game (version 2026-12-24-004)",
+    "result": "All level, tier and awakening monster materials, essences and tier failure odds match. Awakening extra materials (Abyssal Ember, Eternal Sigil) corrected to apply to every level from their threshold, confirmed by a live A20 forge reading."
+  }
 }
