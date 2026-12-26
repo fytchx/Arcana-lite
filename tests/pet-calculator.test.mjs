@@ -28,14 +28,22 @@ test('essence plan sums 5 steps per rank minus steps done', () => {
   assert.equal(p.rebirths, 2);
 });
 
-test('mutation values match rank-1 Codex values and scale by the bands', () => {
+test('mutation values match Codex rank 1 and live values at higher ranks', () => {
   const list = mutationList(d);
   const v = (id, r) => mutationValue(d, list.find(m => m.id === id), r).map(x => Math.round(x.value * 100) / 100);
   assert.deepEqual(v('attack_damage', 1), [5]);
-  assert.deepEqual(v('attack_damage', 10), [14]);
-  assert.deepEqual(v('attack_damage', 12), [15]);
+  // Live values (Quality 100): AD r7 35, r11 52.5, r19 72.5; Crit r11 28.75; Kin Fury r23 26.8 per unit;
+  // Rainbow Fury r23 21.925 per element; Grzybek Signature r23 57.75 / 69.3.
+  assert.deepEqual(v('attack_damage', 7), [35]);
+  assert.deepEqual(v('attack_damage', 10), [50]);
+  assert.deepEqual(v('attack_damage', 11), [52.5]);
+  assert.deepEqual(v('attack_damage', 19), [72.5]);
+  assert.deepEqual(v('critical_damage', 11), [28.75]);
   assert.deepEqual(v('kin_fury', 1), [2]);
+  assert.deepEqual(v('kin_fury', 23), [26.8]);
+  assert.deepEqual(v('rainbow_fury', 23), [21.93]);
   assert.deepEqual(v('sig_dragon', 1), [3.5, 3.5]);
+  assert.deepEqual(v('sig_grzybek', 23), [57.75, 69.3]);
   const lw = d.instincts.find(i => i.key === 'lone_wolf');
   assert.equal(instinctValue(d, lw, 5), 8);
   assert.equal(instinctValue(d, lw, 6), 16);

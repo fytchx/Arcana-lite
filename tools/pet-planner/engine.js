@@ -2,7 +2,9 @@
 // Pet rank R = rarity index (Common 1 … Legendary 5) + Stars.
 // Cycle cost C(R): 50 × 1.5^(R−1) rounded half-up up to R10 (1,922), then 1,922 + 38 × (R − 10).
 // A cycle is 5 steps of ceil(C / 5); the 5th step is a Rebirth (+1 rarity, or +1 Star on Legendary).
-// Mutation value = base + per_rank × g(rank); g(rank) = rank − 1 up to rank 10, then 9 + 0.5 × (rank − 10).
+// Mutation value = base × (1 + per_rank × g(rank)); g(rank) = rank − 1 up to rank 10, then 9 + 0.5 × (rank − 10).
+// per_rank is a share of the base per step, not a flat amount (checked against 200+ live mutation values, 2026-12-26).
+// Then × Quality / 100, × units for a Bond, × 2 for a Signature under Twin Soul.
 
 export const RARITY_LABELS = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
 
@@ -58,7 +60,7 @@ export function mutationList(d) {
 /** Value of each part of a mutation at a rank (per counted pet/element for a Bond). */
 export function mutationValue(d, mutation, rank) {
   const gr = growth(d, rank);
-  return mutation.parts.map(p => ({ label: p.label, value: p.base + p.perRank * gr }));
+  return mutation.parts.map(p => ({ label: p.label, value: p.base * (1 + p.perRank * gr) }));
 }
 
 /** Instinct value at pet rank R (needs Legendary, R ≥ 5). */

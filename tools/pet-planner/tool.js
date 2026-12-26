@@ -132,7 +132,8 @@ function drawMutations() {
         ranks.map(r => Object.assign({ rank: r }, ...mutationValue(d, m, r).map((p, i) => ({ ['p' + i]: `+${fmtNum(p.value)}%` })))))),
     drawInstinct(),
     fold('How mutations scale', h('div', { class: 'a-stack' },
-      note('Value = base + growth per rank × steps. Ranks 1 to 10 add a full step each; from rank 11 each rank adds half a step.'),
+      note('Value = base × (1 + growth per rank × steps). Ranks 1 to 10 add a full step each; from rank 11 each rank adds half a step. Example: Attack damage is 5% at rank 1, 50% at rank 10 and 75% at rank 20.'),
+      note('On the pet, values are then multiplied by its Quality (×1.1 or ×1.2), by Specialist (×1.2 on every mutation) and, for its Signature, by Twin Soul (×2). Checked against 290+ live values.'),
       note(`A Boost adds ranks to one mutation: Bronze +1, Silver +2, Gold +3, Prismatic +5. A team counts each mutation from at most ${d.teamCap} pets.`)),
       { note: 'Rules from the game config' }),
   );

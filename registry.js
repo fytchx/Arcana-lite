@@ -47,7 +47,7 @@ export const ENTRIES = [
     id: 'pet-planner', category: 'tools', status: 'live',
     title: 'Pet Calculator', blurb: 'Essence to grow a pet, mutation and Instinct scaling, Boost odds and costs',
     meta: 'Season 3 · Pet growth',
-    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Season 3'], updated: '2026-12-25',
+    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Season 3'], updated: '2026-12-26',
   },
 
   // ---------- Info ----------
