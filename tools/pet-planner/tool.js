@@ -1,267 +1,195 @@
 // ============================================================
-// Arcana Lite — Season 3 Pet Planner & Essence Calculator (v1)
-// Uses verified in-game Pet Codex data + live Essence/refund
-// observations. Extrapolated tiers are clearly marked Estimated.
+// PET CALCULATOR — Essence to grow a pet, mutation and Instinct scaling, and costs.
+// Data: data/pet-growth-s3.json (game config pet_growth), built by scripts/build-pet-growth.mjs.
+// Math: ./engine.js
 // ============================================================
 import { mountPage } from '../../core/shell.js';
-import { h } from '../../core/ui.js';
-
-const TIERS = [
-  { id: 'common',  label: 'Common',          step: 10,  verified: false },
-  { id: 'uncommon',label: 'Uncommon',        step: 15,  verified: false },
-  { id: 'rare',    label: 'Rare',            step: 23,  verified: true  },
-  { id: 'epic',    label: 'Epic',            step: 34,  verified: true  },
-  { id: 'leg0',    label: 'Legendary (0★)',  step: 51,  verified: true  },
-  { id: 'leg1',    label: 'Legendary (1★)',  step: 76,  verified: true  },
-  { id: 'leg2',    label: 'Legendary (2★)',  step: 114, verified: false },
-  { id: 'leg3',    label: 'Legendary (3★)',  step: 171, verified: false },
-  { id: 'leg4',    label: 'Legendary (4★)',  step: 256, verified: false },
-  { id: 'leg5',    label: 'Legendary (5★)',  step: 384, verified: false },
-];
-
-const PETS = [
-  { name: 'Crow', el: 'Air', sig: 'Omen', s1: 'Crit Damage', s2: 'Experience Gain' },
-  { name: 'Piglet', el: 'Air', sig: 'Truffle Nose', s1: 'Item Drops', s2: 'Experience Gain' },
-  { name: 'Batella', el: 'Air', sig: 'Echo', s1: 'Crit Chance', s2: 'Dodge Chance' },
-  { name: 'Wasp', el: 'Air', sig: 'Sting', s1: 'Attack Damage', s2: 'Crit Chance' },
-  { name: 'Patataj', el: 'Earth', sig: 'Gallop', s1: 'Attack Damage', s2: 'Extra Hit Chance' },
-  { name: 'Bear', el: 'Earth', sig: 'Maul', s1: 'Attack Damage', s2: 'Max Life' },
-  { name: 'Mole', el: 'Earth', sig: 'Burrow', s1: 'Gold Gain', s2: 'Item Drops' },
-  { name: 'Dragon', el: 'Fire', sig: 'Inferno', s1: 'Attack Damage', s2: 'Crit Damage' },
-  { name: 'Kurcze', el: 'Fire', sig: 'Ember', s1: 'Attack Damage', s2: 'Experience Gain' },
-  { name: 'Diablo', el: 'Fire', sig: 'Hellfire', s1: 'Crit Damage', s2: 'Double Damage Chance' },
-  { name: 'Tuptus', el: 'Fire', sig: 'Stomp', s1: 'Retaliation', s2: 'Crit Damage' },
-  { name: 'Uniwhale', el: 'Mystery', sig: 'Deep Song', s1: 'Pet Damage', s2: 'Experience Gain' },
-  { name: 'Llamuck', el: 'Mystery', sig: 'Spit Take', s1: 'Pet Damage', s2: 'Extra Hit Chance' },
-  { name: 'Bee', el: 'Mystery', sig: 'Drill', s1: 'Double Damage Chance', s2: 'Experience Gain' },
-  { name: 'Bober', el: 'Nature', sig: 'Dam', s1: 'Defense', s2: 'Max Life' },
-  { name: 'Zbakus', el: 'Nature', sig: 'Overgrowth', s1: 'Max Life', s2: 'Experience Gain' },
-  { name: 'Krowka', el: 'Nature', sig: 'Cream', s1: 'Gold Gain', s2: 'Max Life' },
-  { name: 'Byczku', el: 'Physical', sig: 'Stampede', s1: 'Attack Damage', s2: 'Retaliation' },
-  { name: 'Dillo', el: 'Physical', sig: 'Roll Up', s1: 'Defense', s2: 'Retaliation' },
-  { name: 'Janus', el: 'Physical', sig: 'Two Faces', s1: 'Attack Damage', s2: 'Defense' },
-  { name: 'Grzybek', el: 'Poison', sig: 'Spores', s1: 'Retaliation', s2: 'Pet Damage' },
-  { name: 'Mr. Frog', el: 'Poison', sig: 'Toxic Leap', s1: 'Pet Damage', s2: 'Crit Damage' },
-  { name: 'Hebi', el: 'Poison', sig: 'Venom', s1: 'Attack Damage', s2: 'Pet Damage' },
-  { name: 'Octopusia', el: 'Poison', sig: 'Ink Cloud', s1: 'Dodge Chance', s2: 'Pet Damage' },
-  { name: 'Lemonic', el: 'Poison', sig: 'Zest', s1: 'Gold Gain', s2: 'Crit Chance' },
-  { name: 'Mammoth', el: 'Water', sig: 'Glacier', s1: 'Max Life', s2: 'Retaliation' },
-  { name: 'Seal', el: 'Water', sig: 'Tidal', s1: 'Pet Damage', s2: 'Max Life' },
-  { name: 'Zolwik', el: 'Water', sig: 'Crystal Shell', s1: 'Block Chance', s2: 'Max Life' },
-  { name: 'Ameba', el: 'Water', sig: 'Split', s1: 'Extra Hit Chance', s2: 'Double Damage Chance' },
-];
-
-const NATURES = ['Fierce', 'Feral', 'Thorny', 'Keen', 'Hardy', 'Lucky'];
-const INSTINCTS = [
-  'None', 'Lone Wolf', 'One Blood', 'Rainbow Pact',
-  'Purebred', 'Elder', "Runt's Luck", 'Twin Soul', 'Specialist',
-];
+import { h, chips, selectField, numberField, fold, table, note, stat, sessionStore } from '../../core/ui.js';
+import {
+  RARITY_LABELS, cycleCost, stepCost, rankLabel, startRank, essencePlan, mutationList, mutationValue,
+  instinctValue, reshapeCost, tradeCost, boostAverages, fmtNum,
+} from './engine.js';
 
 const { body } = mountPage();
+const res = await fetch(new URL('../../data/pet-growth-s3.json', import.meta.url));
+const d = await res.json();
+const MUTATIONS = mutationList(d);
+const MAX_RANK = 30;
 
-const state = {
-  tab: 'essence', // 'essence' | 'team'
-  fromTier: 2,    // Rare
-  fromStep: 1,
-  toTier: 5,      // Legendary 1★
-  rerolls: 0,
-  fedEssence: 251,
-  baseRelease: 14,
-  slots: [
-    { name: 'Dragon', nature: 'Fierce', instinct: 'Twin Soul' },
-    { name: 'Crow', nature: 'Fierce', instinct: 'Lone Wolf' },
-    { name: 'Patataj', nature: 'Fierce', instinct: 'Elder' },
-    { name: 'Ameba', nature: 'Keen', instinct: 'Rainbow Pact' },
-  ],
-};
+const saved = sessionStore('pet-calculator');
+const state = saved.get({
+  view: 'essence', rarity: 3, stars: 0, steps: 0, tRarity: 5, tStars: 0,
+  mutation: 'attack_damage', mRank: 1, units: 4, instinct: 'one_blood', iRank: 5,
+});
+const persist = () => saved.set(state);
+const view = h('div', { class: 'a-stack' });
 
-function calcEssenceCost(fromTier, fromStep, toTier) {
-  let total = 0;
-  let hasEst = false;
-  if (fromTier >= toTier) return { total: 0, hasEst: false, steps: 0 };
-  let steps = 0;
-  for (let t = fromTier; t < toTier; t++) {
-    const startStep = t === fromTier ? fromStep : 1;
-    const count = Math.max(0, 6 - startStep); // steps remaining in 5-step cycle
-    total += count * TIERS[t].step;
-    steps += count;
-    if (!TIERS[t].verified) hasEst = true;
+const tabs = chips([
+  { value: 'essence', label: 'Essence' },
+  { value: 'mutations', label: 'Mutations' },
+  { value: 'costs', label: 'Costs & odds' },
+], { value: state.view, onPick: v => { state.view = v; tabs.set(v); persist(); draw(); } });
+
+body.append(h('section', { class: 'a-card' }, tabs.el), view);
+
+const rarityOptions = RARITY_LABELS.map((l, i) => ({ value: String(i + 1), label: l }));
+const rankOf = (rarity, stars) => rarity + (rarity === 5 ? stars : 0);
+
+function rarityPicker(label, rKey, sKey) {
+  const wrap = h('div', { class: 'pc-pick' });
+  const sel = selectField({ label, options: rarityOptions, value: String(state[rKey]), onChange: v => { state[rKey] = Number(v); persist(); draw(); } });
+  wrap.append(sel.el);
+  if (state[rKey] === 5) {
+    wrap.append(numberField({ label: 'Stars', value: state[sKey], min: 0, max: MAX_RANK - 5,
+      onInput: n => { state[sKey] = Math.max(0, Math.min(MAX_RANK - 5, Math.round(n))); persist(); drawResultOnly(); } }).el);
   }
-  return { total, hasEst, steps };
+  return wrap;
 }
 
-function rerollShardCost(n) {
-  // Verified sequence per draft: 10 → 20 → 40 (doubles each reroll)
-  let sum = 0;
-  for (let i = 0; i < n; i++) sum += 10 * (2 ** i);
-  return sum;
-}
+let drawResultOnly = () => {};
 
-function renderEssenceTab() {
-  const { total, hasEst, steps } = calcEssenceCost(state.fromTier, state.fromStep, state.toTier);
-  const refund95 = Math.floor(state.fedEssence * 0.95);
-  const netLoss = Math.max(0, state.fedEssence - refund95);
-  const totalReturn = refund95 + state.baseRelease;
-  const shards = rerollShardCost(state.rerolls);
-
-  const costCard = h('div', { class: 'pp-card' },
-    h('h3', {}, 'Essence & Rebirth Cost Estimator'),
-    h('div', { class: 'pp-grid' },
-      h('label', { class: 'pp-field' }, 'Starting tier',
-        h('select', {
-          onchange: (e) => {
-            state.fromTier = Number(e.target.value);
-            if (state.toTier <= state.fromTier) state.toTier = Math.min(TIERS.length - 1, state.fromTier + 1);
-            render();
-          },
-        }, ...TIERS.slice(0, -1).map((t, i) => h('option', { value: i, selected: i === state.fromTier }, `${t.label}${t.verified ? '' : ' (Est.)'}`)))),
-      h('label', { class: 'pp-field' }, 'Current step (1–5)',
-        h('select', {
-          onchange: (e) => { state.fromStep = Number(e.target.value); render(); },
-        }, ...[1, 2, 3, 4, 5].map(s => h('option', { value: s, selected: s === state.fromStep }, `Step ${s} of 5`)))),
-      h('label', { class: 'pp-field' }, 'Target tier',
-        h('select', {
-          onchange: (e) => { state.toTier = Number(e.target.value); render(); },
-        }, ...TIERS.map((t, i) => h('option', { value: i, selected: i === state.toTier, disabled: i <= state.fromTier }, `${t.label}${t.verified ? '' : ' (Est.)'}`)))),
-      h('label', { class: 'pp-field' }, 'Rerolls on a single draft',
-        h('input', {
-          type: 'number', min: 0, max: 6, value: state.rerolls,
-          onchange: (e) => { state.rerolls = Math.max(0, Math.min(6, parseInt(e.target.value, 10) || 0)); render(); },
-        }))),
-    h('div', { class: 'pp-stats' },
-      h('div', { class: 'pp-stat' + (hasEst ? ' is-est' : '') },
-        h('small', {}, hasEst ? 'Total Essence (Est.)' : 'Total Essence (Verified)'),
-        h('strong', {}, `${total.toLocaleString()}`)),
-      h('div', { class: 'pp-stat' },
-        h('small', {}, 'Evolution Steps'),
-        h('strong', {}, `${steps}`)),
-      h('div', { class: 'pp-stat' },
-        h('small', {}, 'Reroll Cost (Shards)'),
-        h('strong', {}, `${shards.toLocaleString()}`))),
-    hasEst ? h('div', { class: 'pp-alert is-warn' },
-      'Includes estimated tiers (Common/Uncommon or Legendary 2★+) projected with the verified ×1.5 multiplier per tier. Rare → Legendary 1★ values are verified live.') : null,
-    h('table', { class: 'pp-table' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Tier'), h('th', {}, 'Per Step'), h('th', {}, '5-Step Cycle'), h('th', {}, 'Status'))),
-      h('tbody', {}, ...TIERS.map((t, i) => h('tr', { class: (i >= state.fromTier && i < state.toTier) ? 'is-in-range' : '' },
-        h('td', {}, t.label),
-        h('td', {}, String(t.step)),
-        h('td', {}, String(t.step * 5)),
-        h('td', {}, t.verified ? 'Verified' : 'Est.'))))));
-
-  const refundCard = h('div', { class: 'pp-card' },
-    h('h3', {}, '95% Release Refund Calculator'),
-    h('div', { class: 'pp-grid' },
-      h('label', { class: 'pp-field' }, 'Essence fed into pet',
-        h('input', {
-          type: 'number', min: 0, value: state.fedEssence,
-          onchange: (e) => { state.fedEssence = Math.max(0, parseInt(e.target.value, 10) || 0); render(); },
-        })),
-      h('label', { class: 'pp-field' }, 'Base release Essence (Rare/Epic ≈ 14)',
-        h('input', {
-          type: 'number', min: 0, value: state.baseRelease,
-          onchange: (e) => { state.baseRelease = Math.max(0, parseInt(e.target.value, 10) || 0); render(); },
-        }))),
-    h('div', { class: 'pp-stats' },
-      h('div', { class: 'pp-stat' }, h('small', {}, '95% Fed Refund'), h('strong', {}, `${refund95.toLocaleString()}`)),
-      h('div', { class: 'pp-stat' }, h('small', {}, 'Total Returned'), h('strong', {}, `${totalReturn.toLocaleString()}`)),
-      h('div', { class: 'pp-stat' }, h('small', {}, '5% Net Loss'), h('strong', {}, `${netLoss.toLocaleString()}`))),
-    h('small', { class: 'pp-sig' }, 'Reshape on a full 5/5 Epic pet costs 17 Pet Essence (or a token) and keeps the slot rank.'));
-
-  return h('div', { class: 'pp-root' }, costCard, refundCard);
-}
-
-function renderTeamTab() {
-  const chosen = state.slots.map(s => PETS.find(p => p.name === s.name) || PETS[0]);
-  const elCounts = {};
-  const instCounts = {};
-  const speciesCounts = {};
-  for (let i = 0; i < 4; i++) {
-    elCounts[chosen[i].el] = (elCounts[chosen[i].el] || 0) + 1;
-    speciesCounts[chosen[i].name] = (speciesCounts[chosen[i].name] || 0) + 1;
-    const inst = state.slots[i].instinct;
-    if (inst && inst !== 'None') instCounts[inst] = (instCounts[inst] || 0) + 1;
-  }
-  const uniqueEls = Object.keys(elCounts).length;
-  const alerts = [];
-
-  if (uniqueEls === 4) {
-    alerts.push(h('div', { class: 'pp-alert is-ok' }, 'Rainbow Pact ready — 4 unique elements (qualifies every pet for Lone Wolf & maxes Rainbow bonds).'));
-  } else if (uniqueEls === 1) {
-    const el = Object.keys(elCounts)[0];
-    alerts.push(h('div', { class: 'pp-alert is-ok' }, `One Blood ready — all 4 pets are ${el} (maxes Kin bonds).`));
-  } else {
-    alerts.push(h('div', { class: 'pp-alert is-warn' }, `Mixed elements (${uniqueEls} unique) — neither Rainbow Pact (4 unique) nor One Blood (1 element) is active.`));
-  }
-
-  for (const [inst, count] of Object.entries(instCounts)) {
-    if (count > 1) {
-      alerts.push(h('div', { class: 'pp-alert is-err' }, `Duplicate Instinct: ${inst} appears ${count}× — each Instinct counts only once per team.`));
+// ---------- Essence ----------
+function drawEssence() {
+  const result = h('div', { class: 'a-stack' });
+  drawResultOnly = () => {
+    const R = rankOf(state.rarity, state.stars);
+    const T = rankOf(state.tRarity, state.tStars);
+    if (T <= R) {
+      result.replaceChildren(note('Pick a target above the current rank.'));
+      return;
     }
-    if (inst === 'Rainbow Pact' && uniqueEls !== 4) {
-      alerts.push(h('div', { class: 'pp-alert is-warn' }, 'Rainbow Pact is selected, but the team does not have 4 unique elements.'));
-    }
-    if (inst === 'One Blood' && uniqueEls !== 1) {
-      alerts.push(h('div', { class: 'pp-alert is-warn' }, 'One Blood is selected, but the team does not share 1 element.'));
-    }
-  }
-  for (const [name, count] of Object.entries(speciesCounts)) {
-    if (count > 1) {
-      alerts.push(h('div', { class: 'pp-alert is-warn' }, `${name} is slotted ${count}× — duplicate Signatures still hit the 2-pet mutation cap.`));
-    }
-  }
-
-  const slotCards = state.slots.map((slot, i) => {
-    const pet = chosen[i];
-    const alone = elCounts[pet.el] === 1;
-    const lwBadge = slot.instinct === 'Lone Wolf'
-      ? (alone ? h('span', { class: 'pp-badge is-ok' }, 'LW Active') : h('span', { class: 'pp-badge is-err' }, 'LW Inactive'))
-      : h('span', { class: 'pp-badge' }, pet.el);
-
-    return h('div', { class: 'pp-slot' },
-      h('div', { class: 'pp-slot-head' }, h('span', {}, `Position ${i + 1}`), lwBadge),
-      h('div', { class: 'pp-grid' },
-        h('label', { class: 'pp-field' }, 'Pet',
-          h('select', {
-            onchange: (e) => { slot.name = e.target.value; render(); },
-          }, ...PETS.map(p => h('option', { value: p.name, selected: p.name === slot.name }, `${p.name} (${p.el})`)))),
-        h('label', { class: 'pp-field' }, 'Nature (2× odds)',
-          h('select', {
-            onchange: (e) => { slot.nature = e.target.value; render(); },
-          }, ...NATURES.map(n => h('option', { value: n, selected: n === slot.nature }, n))))),
-      h('label', { class: 'pp-field' }, 'Legendary Instinct',
-        h('select', {
-          onchange: (e) => { slot.instinct = e.target.value; render(); },
-        }, ...INSTINCTS.map(ins => h('option', { value: ins, selected: ins === slot.instinct }, ins)))),
-      h('div', { class: 'pp-sig' }, `Signature: ${pet.sig} — ${pet.s1} + ${pet.s2}`));
-  });
-
-  // Signature stat coverage summary
-  const sigStats = {};
-  for (const pet of chosen) {
-    sigStats[pet.s1] = (sigStats[pet.s1] || 0) + 1;
-    sigStats[pet.s2] = (sigStats[pet.s2] || 0) + 1;
-  }
-
-  return h('div', { class: 'pp-root' },
-    h('div', { class: 'pp-card' }, h('h3', {}, 'Team Checks'), h('div', { class: 'pp-alerts' }, ...alerts)),
-    h('div', { class: 'pp-card' }, h('h3', {}, '4-Pet Lineup'), ...slotCards),
-    h('div', { class: 'pp-card' },
-      h('h3', {}, 'Signature Stat Overlap'),
-      h('div', { class: 'pp-sig' },
-        Object.entries(sigStats).map(([k, v]) => `${k} ×${v}`).join('  ·  '))));
+    const plan = essencePlan(d, R, state.steps, T);
+    result.replaceChildren(
+      h('div', { class: 'a-card a-card-accent' },
+        h('div', { class: 'a-label' }, `${rankLabel(R)}${state.steps ? ` (${state.steps}/5 steps)` : ''} → ${rankLabel(T)}`),
+        h('div', { class: 'a-big' }, `${fmtNum(plan.total)} Essence`),
+        h('div', { class: 'a-row', style: 'margin-top:10px' },
+          stat('Rebirths', String(plan.rebirths)),
+          stat('Steps', String(plan.rows.reduce((s, r) => s + r.steps, 0))),
+          stat('New mutations start at', 'rank ' + startRank(T)))),
+      h('section', { class: 'a-card a-stack' },
+        h('div', { class: 'a-label' }, 'Each rank'),
+        table([
+          { key: 'label', label: 'Rank' },
+          { key: 'step', label: 'Per step', num: true },
+          { key: 'steps', label: 'Steps', num: true },
+          { key: 'cost', label: 'Essence', num: true },
+          { key: 'total', label: 'Running', num: true },
+        ], plan.rows.map(r => ({ ...r, step: fmtNum(r.step), cost: fmtNum(r.cost), total: fmtNum(r.total) })))),
+    );
+  };
+  view.replaceChildren(
+    h('section', { class: 'a-card a-stack' },
+      h('div', { class: 'a-label' }, 'Now'),
+      h('div', { class: 'pc-fields' }, rarityPicker('Rarity', 'rarity', 'stars'),
+        numberField({ label: 'Steps done (0–4)', value: state.steps, min: 0, max: 4,
+          onInput: n => { state.steps = Math.max(0, Math.min(4, Math.round(n))); persist(); drawResultOnly(); } }).el),
+      h('div', { class: 'a-label' }, 'Target'),
+      h('div', { class: 'pc-fields' }, rarityPicker('Rarity', 'tRarity', 'tStars'))),
+    result,
+    fold('How Essence works', h('div', { class: 'a-stack' },
+      note('Pet rank = rarity (Common 1 to Legendary 5) plus Stars. Each rank is a cycle of 5 equal steps; the 5th step is a Rebirth that raises the rarity, or adds a Star on a Legendary.'),
+      note('Cycle cost doubles roughly every 2 ranks up to Legendary 5★ (1,922), then adds only 38 per rank. Each step rounds up, so a cycle can cost up to 4 more than its listed cost.'),
+      note(`Releasing a pet returns ${Object.entries(d.essence.releaseYield).map(([k, v]) => `${v} (${k})`).join(', ')} for the rarity it entered Evolutions with, plus ${Math.round(d.essence.refundOfFed * 100)}% of the Essence you fed it.`),
+      note('Every step gives a draft (a new mutation until the pet has 5, then a Boost). New mutations start at rank (pet rank + 1) ÷ 2, rounded down.')),
+      { note: 'Rules from the game config' }),
+  );
+  drawResultOnly();
 }
 
-function render() {
-  const tabs = h('div', { class: 'pp-tabs' },
-    h('button', {
-      type: 'button', class: 'pp-tab' + (state.tab === 'essence' ? ' is-active' : ''),
-      onclick: () => { state.tab = 'essence'; render(); },
-    }, 'Essence & Refunds'),
-    h('button', {
-      type: 'button', class: 'pp-tab' + (state.tab === 'team' ? ' is-active' : ''),
-      onclick: () => { state.tab = 'team'; render(); },
-    }, '4-Pet Team Checker'));
-  body.replaceChildren(h('div', { class: 'pp-root' }, tabs, state.tab === 'essence' ? renderEssenceTab() : renderTeamTab()));
+// ---------- Mutations ----------
+function drawMutations() {
+  const groups = [...new Set(MUTATIONS.map(m => m.group))];
+  const select = h('select', { class: 'a-select', 'aria-label': 'Mutation' },
+    ...groups.map(g => h('optgroup', { label: g }, ...MUTATIONS.filter(m => m.group === g).map(m =>
+      h('option', { value: m.id, selected: m.id === state.mutation }, m.label)))));
+  select.addEventListener('change', () => { state.mutation = select.value; persist(); draw(); });
+  const m = MUTATIONS.find(x => x.id === state.mutation) || MUTATIONS[0];
+  const out = h('div', { class: 'a-card a-card-accent', 'aria-live': 'polite' });
+  const unitsLabel = m.counts === 'kin' ? 'Team pets of its element (counting itself)' : 'Different elements on the team';
+  const drawOut = () => {
+    const parts = mutationValue(d, m, state.mRank);
+    const mult = m.kind === 'bond' ? state.units : 1;
+    out.replaceChildren(
+      h('div', { class: 'a-label' }, `${m.label} · rank ${state.mRank}`),
+      ...parts.map(p => h('div', { class: 'pc-val' }, h('strong', {}, `+${fmtNum(p.value * mult)}%`), h('span', {}, ` ${p.label}`))),
+      m.kind === 'bond' ? h('small', { class: 'pc-sub' }, `+${fmtNum(parts[0].value)}% for each of ${state.units}`) : null,
+      m.kind === 'signature' ? h('small', { class: 'pc-sub' }, `Each half is ${Math.round(d.signatureShare * 100)}% of the stat's base, growing at that stat's rate. Twin Soul doubles it.`) : null);
+  };
+  const ranks = [1, 2, 3, 5, 8, 10, 15, 20, 25, 30];
+  view.replaceChildren(
+    h('section', { class: 'a-card a-stack' },
+      h('label', { class: 'a-field' }, h('span', {}, 'Mutation'), select),
+      h('div', { class: 'pc-fields' },
+        numberField({ label: `Mutation rank (1–${MAX_RANK})`, value: state.mRank, min: 1, max: MAX_RANK,
+          onInput: n => { state.mRank = Math.max(1, Math.min(MAX_RANK, Math.round(n))); persist(); drawOut(); } }).el,
+        m.kind === 'bond' ? numberField({ label: unitsLabel, value: state.units, min: 1, max: 4,
+          onInput: n => { state.units = Math.max(1, Math.min(4, Math.round(n))); persist(); drawOut(); } }).el : null)),
+    out,
+    h('section', { class: 'a-card a-stack' },
+      h('div', { class: 'a-label' }, m.kind === 'bond' ? 'By rank (per pet or element)' : 'By rank'),
+      table([{ key: 'rank', label: 'Rank', num: true }, ...m.parts.map((p, i) => ({ key: 'p' + i, label: p.label, num: true }))],
+        ranks.map(r => Object.assign({ rank: r }, ...mutationValue(d, m, r).map((p, i) => ({ ['p' + i]: `+${fmtNum(p.value)}%` })))))),
+    drawInstinct(),
+    fold('How mutations scale', h('div', { class: 'a-stack' },
+      note('Value = base + growth per rank × steps. Ranks 1 to 10 add a full step each; from rank 11 each rank adds half a step.'),
+      note(`A Boost adds ranks to one mutation: Bronze +1, Silver +2, Gold +3, Prismatic +5. A team counts each mutation from at most ${d.teamCap} pets.`)),
+      { note: 'Rules from the game config' }),
+  );
+  drawOut();
 }
 
-render();
+function drawInstinct() {
+  const list = d.instincts;
+  const sel = selectField({ label: 'Instinct', options: list.map(i => ({ value: i.key, label: i.label })), value: state.instinct,
+    onChange: v => { state.instinct = v; persist(); draw(); } });
+  const inst = list.find(i => i.key === state.instinct) || list[0];
+  const out = h('div', { class: 'pc-inst', 'aria-live': 'polite' });
+  const drawOut = () => {
+    const R = state.iRank;
+    let text;
+    if (inst.effect.type === 'nature_stat') {
+      const v = instinctValue(d, inst, R);
+      text = v === null ? 'Instincts only work on a Legendary pet.' : `+${fmtNum(v)}% to the pet's Nature stat at ${rankLabel(R)}`;
+    } else if (inst.effect.type === 'signature_multiplier') text = `×${inst.effect.multiplier} to this pet's Signature`;
+    else text = `×${inst.effect.multiplier} to all of this pet's mutations`;
+    out.replaceChildren(h('strong', {}, text), h('small', { class: 'pc-sub' }, `When: ${inst.condition}`));
+  };
+  const box = h('section', { class: 'a-card a-stack' },
+    h('div', { class: 'a-label' }, 'Instinct'),
+    h('div', { class: 'pc-fields' }, sel.el,
+      inst.effect.type === 'nature_stat' ? numberField({ label: 'Pet rank (5 = Legendary)', value: state.iRank, min: 5, max: MAX_RANK,
+        onInput: n => { state.iRank = Math.max(5, Math.min(MAX_RANK, Math.round(n))); persist(); drawOut(); } }).el : null),
+    out,
+    h('small', { class: 'pc-sub' }, 'Nature-stat Instincts grow with Stars. A Lucky pet splits it half to Gold gain, half to Experience gain.'));
+  drawOut();
+  return box;
+}
+
+// ---------- Costs & odds ----------
+function drawCosts() {
+  const avg = boostAverages(d);
+  const totalW = d.boostSizes.reduce((s, b) => s + b.weight, 0);
+  const rebirthW = d.boostSizes.filter(b => b.key !== 'bronze').reduce((s, b) => s + b.weight, 0);
+  const rows = [];
+  for (let R = 1; R <= 20; R++) rows.push({ rank: rankLabel(R), cycle: fmtNum(cycleCost(d, R)), step: fmtNum(stepCost(d, R)), reshape: fmtNum(reshapeCost(d, R)), start: String(startRank(R)) });
+  view.replaceChildren(
+    h('section', { class: 'a-card a-stack' },
+      h('div', { class: 'a-label' }, 'Boost sizes'),
+      table([{ key: 'size', label: 'Size' }, { key: 'ranks', label: 'Ranks', num: true }, { key: 'odds', label: 'Odds', num: true }, { key: 'reb', label: 'Rebirth draft', num: true }],
+        d.boostSizes.map(b => ({ size: b.label, ranks: '+' + b.ranks, odds: `${fmtNum(b.weight / totalW * 100)}%`, reb: b.key === 'bronze' ? '—' : `${fmtNum(b.weight / rebirthW * 100)}%` }))),
+      h('small', { class: 'pc-sub' }, `Average +${fmtNum(avg.normal)} ranks per Boost option (+${fmtNum(avg.rebirth)} in a Rebirth draft). Every ${d.boostPityEvery}th draft guarantees Gold or better. ${d.mutateChancePct}% of drafts turn the third option into a Mutate offer.`)),
+    h('section', { class: 'a-card a-stack' },
+      h('div', { class: 'a-label' }, 'Cost by pet rank'),
+      table([{ key: 'rank', label: 'Rank' }, { key: 'cycle', label: 'Cycle', num: true }, { key: 'step', label: 'Step', num: true }, { key: 'reshape', label: 'Reshape', num: true }, { key: 'start', label: 'New mut. rank', num: true }], rows),
+      h('small', { class: 'pc-sub' }, `Reshape costs a tenth of the cycle (or 1 token). Trade places costs ${Math.round(d.tools.tradeShare * 100)}% of the higher pet's cycle, e.g. ${fmtNum(tradeCost(d, 10, 6))} for Legendary 5★ with Legendary 1★. Swap back costs ${d.tools.swapBackShards} shards. Draft rerolls cost ${d.rerollShardCosts.join(', ')} shards.`)),
+    note(`Source: IdleArc public game config, version ${d.configVersion}, pet data v${d.dataVersion}, read ${d.readAt}.`),
+  );
+}
+
+function draw() {
+  if (state.view === 'mutations') drawMutations();
+  else if (state.view === 'costs') drawCosts();
+  else drawEssence();
+}
+draw();

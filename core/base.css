@@ -148,13 +148,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .ah-feature-action { justify-content: flex-end; }
 }
 
-/* Compact 2-Up Featured Guides Row */
+/* Equal-size cards for every tool and guide: 2 across on phones, 3 on wide screens. */
 .ah-grid {
   display: grid; gap: 8px;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
 }
-@media (min-width: 400px) {
-  .ah-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) {
+  .ah-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .ah-card {
@@ -186,8 +187,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-family: var(--font-h); font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--text);
 }
 .ah-card-copy p {
-  margin: 0; font-size: 13px; line-height: 1.28; color: var(--muted);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ah-card-meta {
   padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);

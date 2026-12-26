@@ -44,9 +44,10 @@ export const ENTRIES = [
     path: 'tools/item-codex/', icon: 'ui/book', badges: ['Season 3'], updated: '2026-12-25',
   },
   {
-    id: 'pet-planner', category: 'tools', status: 'soon',
-    title: 'Pet Calculator', blurb: 'Essence costs, refunds, team caps, and Instinct checker',
-    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Researching'], updated: '2026-12-20',
+    id: 'pet-planner', category: 'tools', status: 'live',
+    title: 'Pet Calculator', blurb: 'Essence to grow a pet, mutation and Instinct scaling, Boost odds and costs',
+    meta: 'Season 3 · Pet growth',
+    path: 'tools/pet-planner/', icon: 'features/feature-pet-lab', badges: ['Season 3'], updated: '2026-12-25',
   },
 
   // ---------- Info ----------

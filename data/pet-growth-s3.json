@@ -1,0 +1,634 @@
+{
+ "_meta": {
+  "trust": "config",
+  "note": "Pet growth rules from the game config pet_growth section."
+ },
+ "source": "https://idlearc.com/api/config/game",
+ "configVersion": "2026-12-24-004",
+ "dataVersion": 12,
+ "readAt": "2026-12-26",
+ "rarities": [
+  {
+   "key": "common",
+   "index": 1
+  },
+  {
+   "key": "uncommon",
+   "index": 2
+  },
+  {
+   "key": "rare",
+   "index": 3
+  },
+  {
+   "key": "epic",
+   "index": 4
+  },
+  {
+   "key": "legendary",
+   "index": 5
+  }
+ ],
+ "cycleCost": {
+  "base": 50,
+  "growth": 1.5,
+  "switchRank": 10,
+  "costAtSwitch": 1922,
+  "addedPerRank": 38,
+  "steps": 5
+ },
+ "rankSteps": [
+  {
+   "from": 1,
+   "to": 10,
+   "perRank": 1,
+   "start": 0,
+   "startAt": 1
+  },
+  {
+   "from": 11,
+   "to": null,
+   "perRank": 0.5,
+   "start": 9,
+   "startAt": 10
+  }
+ ],
+ "statCards": [
+  {
+   "key": "attack_damage",
+   "label": "Attack damage",
+   "base": 5,
+   "perRank": 1,
+   "nature": "fierce"
+  },
+  {
+   "key": "pet_damage",
+   "label": "Pet damage",
+   "base": 6,
+   "perRank": 1,
+   "nature": "feral"
+  },
+  {
+   "key": "retaliation",
+   "label": "Retaliation damage",
+   "base": 5,
+   "perRank": 1,
+   "nature": "thorny"
+  },
+  {
+   "key": "max_health",
+   "label": "Max health",
+   "base": 4,
+   "perRank": 1,
+   "nature": "hardy"
+  },
+  {
+   "key": "critical_damage",
+   "label": "Critical damage",
+   "base": 5,
+   "perRank": 0.5,
+   "nature": "fierce"
+  },
+  {
+   "key": "gold_gain",
+   "label": "Gold gain",
+   "base": 4,
+   "perRank": 1,
+   "nature": "lucky"
+  },
+  {
+   "key": "exp_gain",
+   "label": "Experience gain",
+   "base": 4,
+   "perRank": 1,
+   "nature": "lucky"
+  },
+  {
+   "key": "item_find",
+   "label": "Item find",
+   "base": 2,
+   "perRank": 0.65,
+   "nature": "lucky"
+  },
+  {
+   "key": "defense",
+   "label": "Defense",
+   "base": 2,
+   "perRank": 0.4,
+   "nature": "hardy"
+  },
+  {
+   "key": "crit_chance",
+   "label": "Critical chance",
+   "base": 2.5,
+   "perRank": 0.2,
+   "nature": "keen"
+  },
+  {
+   "key": "double_hit_chance",
+   "label": "Double hit chance",
+   "base": 2.5,
+   "perRank": 0.2,
+   "nature": "feral"
+  },
+  {
+   "key": "double_damage_chance",
+   "label": "Double damage chance",
+   "base": 2.5,
+   "perRank": 0.2,
+   "nature": "keen"
+  },
+  {
+   "key": "dodge",
+   "label": "Dodge",
+   "base": 1,
+   "perRank": 0.2,
+   "nature": "keen"
+  },
+  {
+   "key": "block_chance",
+   "label": "Block chance",
+   "base": 1,
+   "perRank": 0.2,
+   "nature": "thorny"
+  }
+ ],
+ "bondCards": [
+  {
+   "key": "kin_fury",
+   "label": "Kin Fury",
+   "stat": "Attack damage",
+   "perUnit": 2,
+   "perRank": 0.8,
+   "counts": "kin",
+   "nature": "fierce"
+  },
+  {
+   "key": "kin_fang",
+   "label": "Kin Fang",
+   "stat": "Pet damage",
+   "perUnit": 2,
+   "perRank": 1,
+   "counts": "kin",
+   "nature": "feral"
+  },
+  {
+   "key": "kin_thorns",
+   "label": "Kin Thorns",
+   "stat": "Retaliation damage",
+   "perUnit": 2,
+   "perRank": 0.8,
+   "counts": "kin",
+   "nature": "thorny"
+  },
+  {
+   "key": "kin_heart",
+   "label": "Kin Heart",
+   "stat": "Max health",
+   "perUnit": 2,
+   "perRank": 0.8,
+   "counts": "kin",
+   "nature": "hardy"
+  },
+  {
+   "key": "rainbow_fury",
+   "label": "Rainbow Fury",
+   "stat": "Attack damage",
+   "perUnit": 1,
+   "perRank": 1.35,
+   "counts": "elements",
+   "nature": "fierce"
+  },
+  {
+   "key": "rainbow_fang",
+   "label": "Rainbow Fang",
+   "stat": "Pet damage",
+   "perUnit": 2,
+   "perRank": 0.8,
+   "counts": "elements",
+   "nature": "feral"
+  },
+  {
+   "key": "rainbow_thorns",
+   "label": "Rainbow Thorns",
+   "stat": "Retaliation damage",
+   "perUnit": 1,
+   "perRank": 1.35,
+   "counts": "elements",
+   "nature": "thorny"
+  },
+  {
+   "key": "rainbow_heart",
+   "label": "Rainbow Heart",
+   "stat": "Max health",
+   "perUnit": 1,
+   "perRank": 1.35,
+   "counts": "elements",
+   "nature": "hardy"
+  }
+ ],
+ "natures": [
+  {
+   "key": "fierce",
+   "label": "Fierce",
+   "instinctStats": [
+    "attack_damage"
+   ]
+  },
+  {
+   "key": "feral",
+   "label": "Feral",
+   "instinctStats": [
+    "pet_damage"
+   ]
+  },
+  {
+   "key": "thorny",
+   "label": "Thorny",
+   "instinctStats": [
+    "retaliation"
+   ]
+  },
+  {
+   "key": "keen",
+   "label": "Keen",
+   "instinctStats": [
+    "critical_damage"
+   ]
+  },
+  {
+   "key": "hardy",
+   "label": "Hardy",
+   "instinctStats": [
+    "max_health"
+   ]
+  },
+  {
+   "key": "lucky",
+   "label": "Lucky",
+   "instinctStats": [
+    "gold_gain",
+    "exp_gain"
+   ]
+  }
+ ],
+ "signatures": [
+  {
+   "species": "mammoth",
+   "label": "Glacier",
+   "stats": [
+    "max_health",
+    "retaliation"
+   ]
+  },
+  {
+   "species": "dragon",
+   "label": "Inferno",
+   "stats": [
+    "attack_damage",
+    "critical_damage"
+   ]
+  },
+  {
+   "species": "uniwhale",
+   "label": "Deep Song",
+   "stats": [
+    "pet_damage",
+    "exp_gain"
+   ]
+  },
+  {
+   "species": "llamuck",
+   "label": "Spit Take",
+   "stats": [
+    "pet_damage",
+    "double_hit_chance"
+   ]
+  },
+  {
+   "species": "byczku",
+   "label": "Stampede",
+   "stats": [
+    "attack_damage",
+    "retaliation"
+   ]
+  },
+  {
+   "species": "patataj",
+   "label": "Gallop",
+   "stats": [
+    "attack_damage",
+    "double_hit_chance"
+   ]
+  },
+  {
+   "species": "zbakus",
+   "label": "Overgrowth",
+   "stats": [
+    "max_health",
+    "exp_gain"
+   ]
+  },
+  {
+   "species": "piglet",
+   "label": "Truffle Nose",
+   "stats": [
+    "item_find",
+    "exp_gain"
+   ]
+  },
+  {
+   "species": "mr-frog",
+   "label": "Toxic Leap",
+   "stats": [
+    "pet_damage",
+    "critical_damage"
+   ]
+  },
+  {
+   "species": "bear",
+   "label": "Maul",
+   "stats": [
+    "attack_damage",
+    "max_health"
+   ]
+  },
+  {
+   "species": "hebi",
+   "label": "Venom",
+   "stats": [
+    "attack_damage",
+    "pet_damage"
+   ]
+  },
+  {
+   "species": "dillo",
+   "label": "Roll Up",
+   "stats": [
+    "defense",
+    "retaliation"
+   ]
+  },
+  {
+   "species": "bober",
+   "label": "Dam",
+   "stats": [
+    "defense",
+    "max_health"
+   ]
+  },
+  {
+   "species": "crow",
+   "label": "Omen",
+   "stats": [
+    "critical_damage",
+    "exp_gain"
+   ]
+  },
+  {
+   "species": "seal",
+   "label": "Tidal",
+   "stats": [
+    "pet_damage",
+    "max_health"
+   ]
+  },
+  {
+   "species": "batella",
+   "label": "Echo",
+   "stats": [
+    "crit_chance",
+    "dodge"
+   ]
+  },
+  {
+   "species": "diablo",
+   "label": "Hellfire",
+   "stats": [
+    "critical_damage",
+    "double_damage_chance"
+   ]
+  },
+  {
+   "species": "octopusia",
+   "label": "Ink Cloud",
+   "stats": [
+    "dodge",
+    "pet_damage"
+   ]
+  },
+  {
+   "species": "zolwik",
+   "label": "Crystal Shell",
+   "stats": [
+    "block_chance",
+    "max_health"
+   ]
+  },
+  {
+   "species": "wasp",
+   "label": "Sting",
+   "stats": [
+    "attack_damage",
+    "crit_chance"
+   ]
+  },
+  {
+   "species": "ameba",
+   "label": "Split",
+   "stats": [
+    "double_hit_chance",
+    "double_damage_chance"
+   ]
+  },
+  {
+   "species": "krowka",
+   "label": "Cream",
+   "stats": [
+    "gold_gain",
+    "max_health"
+   ]
+  },
+  {
+   "species": "tuptus",
+   "label": "Stomp",
+   "stats": [
+    "retaliation",
+    "critical_damage"
+   ]
+  },
+  {
+   "species": "grzybek",
+   "label": "Spores",
+   "stats": [
+    "retaliation",
+    "pet_damage"
+   ]
+  },
+  {
+   "species": "kurcze",
+   "label": "Ember",
+   "stats": [
+    "attack_damage",
+    "exp_gain"
+   ]
+  },
+  {
+   "species": "mole",
+   "label": "Burrow",
+   "stats": [
+    "gold_gain",
+    "item_find"
+   ]
+  },
+  {
+   "species": "lemonic",
+   "label": "Zest",
+   "stats": [
+    "gold_gain",
+    "crit_chance"
+   ]
+  },
+  {
+   "species": "janus",
+   "label": "Two Faces",
+   "stats": [
+    "attack_damage",
+    "defense"
+   ]
+  },
+  {
+   "species": "bee",
+   "label": "Drill",
+   "stats": [
+    "double_damage_chance",
+    "exp_gain"
+   ]
+  }
+ ],
+ "signatureShare": 0.7,
+ "instincts": [
+  {
+   "key": "lone_wolf",
+   "label": "Lone Wolf",
+   "effect": {
+    "type": "nature_stat",
+    "size": 8
+   },
+   "condition": "No other team pet shares its element"
+  },
+  {
+   "key": "one_blood",
+   "label": "One Blood",
+   "effect": {
+    "type": "nature_stat",
+    "size": 10
+   },
+   "condition": "All 4 team pets share one element"
+  },
+  {
+   "key": "rainbow_pact",
+   "label": "Rainbow Pact",
+   "effect": {
+    "type": "nature_stat",
+    "size": 8
+   },
+   "condition": "4 different elements on the team"
+  },
+  {
+   "key": "purebred",
+   "label": "Purebred",
+   "effect": {
+    "type": "nature_stat",
+    "size": 7
+   },
+   "condition": "This pet holds no Bond mutation"
+  },
+  {
+   "key": "elder",
+   "label": "Elder",
+   "effect": {
+    "type": "nature_stat",
+    "size": 10
+   },
+   "condition": "Strictly the highest rank on the team (a tie does not count)"
+  },
+  {
+   "key": "runts_luck",
+   "label": "Runt's Luck",
+   "effect": {
+    "type": "nature_stat",
+    "size": 10
+   },
+   "condition": "Strictly the lowest rank on the team (a tie does not count)"
+  },
+  {
+   "key": "twin_soul",
+   "label": "Twin Soul",
+   "effect": {
+    "type": "signature_multiplier",
+    "multiplier": 2
+   },
+   "condition": "This pet holds its Signature"
+  },
+  {
+   "key": "specialist",
+   "label": "Specialist",
+   "effect": {
+    "type": "all_mutations_multiplier",
+    "multiplier": 1.2
+   },
+   "condition": "At least 4 of its 5 mutations belong to its Nature (its Signature counts)"
+  }
+ ],
+ "essence": {
+  "releaseYield": {
+   "common": 6,
+   "uncommon": 9,
+   "rare": 16,
+   "epic": 35,
+   "legendary": 100
+  },
+  "refundOfFed": 0.95
+ },
+ "boostSizes": [
+  {
+   "key": "bronze",
+   "label": "Bronze",
+   "ranks": 1,
+   "weight": 70
+  },
+  {
+   "key": "silver",
+   "label": "Silver",
+   "ranks": 2,
+   "weight": 22
+  },
+  {
+   "key": "gold",
+   "label": "Gold",
+   "ranks": 3,
+   "weight": 7
+  },
+  {
+   "key": "prismatic",
+   "label": "Prismatic",
+   "ranks": 5,
+   "weight": 1
+  }
+ ],
+ "boostPityEvery": 5,
+ "mutateChancePct": 25,
+ "signatureOfferPct": 15,
+ "rerollShardCosts": [
+  10,
+  20,
+  40
+ ],
+ "tools": {
+  "reshapeDivisor": 10,
+  "tradeShare": 0.3,
+  "swapBackShards": 20
+ },
+ "teamCap": 2
+}

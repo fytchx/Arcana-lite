@@ -26,7 +26,7 @@ const liveGuides = getItems('guides', s => s === 'live' || (showHidden && s === 
 const upgradeTools = liveTools.filter(e => e.id === 'pathfinder' || e.id === 'upgrade-calculator');
 const secondaryTools = liveTools.filter(e => e.id !== 'pathfinder' && e.id !== 'upgrade-calculator');
 
-// Guides: 2 featured cards side-by-side on top, remaining live guides as thin wide rows below.
+// Guides: featured first, then the rest, all as equal-size cards.
 const markedFeaturedGuides = liveGuides.filter(e => e.featured).slice(0, 2);
 const featuredGuides = markedFeaturedGuides.length
   ? markedFeaturedGuides
@@ -91,25 +91,6 @@ function compactGuideCard(e) {
     h('div', { class: 'ah-card-meta' }, metaText));
 }
 
-function thinRow(e) {
-  const metaText = e.status === 'hidden'
-    ? 'Hidden draft'
-    : (e.meta || '');
-
-  return h('a', {
-    class: 'ah-row',
-    href: entryUrl(e),
-    style: e.accent ? `--tile:${e.accent}` : null,
-  },
-    h('div', { class: 'ah-row-ic' }, icon(e.icon || 'ui/book')),
-    h('div', { class: 'ah-row-copy' },
-      h('div', { class: 'ah-row-head' },
-        h('strong', {}, e.title),
-        metaText ? h('span', { class: 'ah-row-meta' }, metaText) : null),
-      h('p', {}, e.blurb || '')),
-    h('span', { class: 'ah-row-go', 'aria-hidden': 'true' }, icon('ui/chevron')));
-}
-
 const intro = h('section', { class: 'ah-intro' },
   h('div', { class: 'ah-eyebrow' }, SITE.season),
   h('h1', {}, SITE.tagline),
@@ -144,13 +125,11 @@ const toolsSection = h('section', { class: 'ah-sec', 'aria-labelledby': 'sec-too
   h('div', { class: 'ah-sec-head' },
     h('h2', { id: 'sec-tools' }, 'Tools'),
     soonBtn),
-  upgradeTools.length
+  liveTools.length
     ? h('div', { class: 'ah-grid' },
-        ...upgradeTools.map(e => compactToolCard(e, e.id === 'upgrade-calculator' ? 'calculator' : 'pathfinder')))
-    : h('div', { class: 'ah-empty' }, 'No live tools yet.'),
-  secondaryTools.length
-    ? h('div', { class: 'ah-list' }, ...secondaryTools.map(thinRow))
-    : null);
+        ...upgradeTools.map(e => compactToolCard(e, e.id === 'upgrade-calculator' ? 'calculator' : 'pathfinder')),
+        ...secondaryTools.map(compactGuideCard))
+    : h('div', { class: 'ah-empty' }, 'No live tools yet.'));
 
 const guidesCountLabel = `${liveGuides.length} ${liveGuides.length === 1 ? 'guide' : 'guides'}`;
 
@@ -158,12 +137,9 @@ const guidesSection = h('section', { class: 'ah-sec', 'aria-labelledby': 'sec-gu
   h('div', { class: 'ah-sec-head' },
     h('h2', { id: 'sec-guides' }, 'Guides'),
     h('span', { class: 'ah-sec-meta' }, guidesCountLabel)),
-  featuredGuides.length
-    ? h('div', { class: 'ah-grid' }, ...featuredGuides.map(compactGuideCard))
-    : h('div', { class: 'ah-empty' }, 'No live guides yet.'),
-  otherGuides.length
-    ? h('div', { class: 'ah-list' }, ...otherGuides.map(thinRow))
-    : null);
+  liveGuides.length
+    ? h('div', { class: 'ah-grid' }, ...featuredGuides.map(compactGuideCard), ...otherGuides.map(compactGuideCard))
+    : h('div', { class: 'ah-empty' }, 'No live guides yet.'));
 
 document.getElementById('app').replaceChildren(
   header({ back: false }),
