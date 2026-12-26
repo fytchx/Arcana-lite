@@ -1,18 +1,20 @@
 // Season 3 Pet + Trinket Build Planner sections.
 // UI consumes the Codex JSON as data; no game values are hardcoded here.
 
+const GAME_ART = new URL("../../assets/game/idlearc/images/", import.meta.url);
+// Pet id → in-game portrait file where the names differ.
+const PET_ART = { diablo: "diabel", bee: "bee-1", bober: "bober-1", patataj: "patataj-1", tuptus: "tuptus-1", octopusia: "octopussy" };
+
 export function emptyPetTeam(data) {
-  return { slots: Array.from({ length: data.basics.teamSize }, () => ({
-    petId: "", nature: "", instinct: "", rank: "", mutations: [], signaturePetId: ""
-  })) };
+  return { slots: Array.from({ length: data.basics.teamSize }, () => ({ petId: "", nature: "", mutations: [] })) };
 }
 
+/** A pet slot is just the pet, plus an optional Nature and up to 4 mutations. */
 export function sanitizePetTeam(data, raw) {
   const empty = emptyPetTeam(data);
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.slots)) return empty;
   const petIds = new Set(data.pets.map(p => p.id));
   const natures = new Set(data.natures.map(n => n.name));
-  const instincts = new Set(data.instincts.map(x => x.name));
   const mutationNames = new Set(data.natures.flatMap(n => n.rank1Mutations.map(m => m.name)));
   return {
     slots: empty.slots.map((base, i) => {
@@ -27,16 +29,7 @@ export function sanitizePetTeam(data, raw) {
         used.add(name);
         return name;
       });
-      const rankValue = Number(slot.rank);
-      const rank = slot.rank === "" || slot.rank === null || slot.rank === undefined || !Number.isFinite(rankValue) || rankValue < 0 ? "" : Math.floor(rankValue);
-      return {
-        petId,
-        nature,
-        instinct: instincts.has(slot.instinct) ? slot.instinct : "",
-        rank,
-        mutations,
-        signaturePetId: petId ? (petIds.has(slot.signaturePetId) ? slot.signaturePetId : petId) : ""
-      };
+      return { petId, nature, mutations };
     })
   };
 }
@@ -64,72 +57,22 @@ export function sanitizeTrinketLoadout(data, raw) {
 
 export function petTeamWarnings(data, team) {
   const warnings = [];
-  const slots = team.slots;
-  const pets = slots.map(s => data.pets.find(p => p.id === s.petId)).filter(Boolean);
-  const elements = pets.map(p => p.element);
-  const uniqueElements = new Set(elements).size;
-  const instincts = slots.filter(s => s.petId).map(s => s.instinct).filter(Boolean);
-  const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
-  const mutationCounts = {};
-  const signatureCounts = {};
-  for (const slot of slots) {
-    if (!slot.petId) continue;
-    for (const mutation of slot.mutations.filter(Boolean)) mutationCounts[mutation] = (mutationCounts[mutation] || 0) + 1;
-    const signaturePet = data.pets.find(p => p.id === slot.signaturePetId);
-    const signatureName = signaturePet?.signature?.name;
-    if (signatureName) {
-      signatureCounts[signatureName] = (signatureCounts[signatureName] || 0) + 1;
-      const key = `Signature: ${signatureName}`;
-      mutationCounts[key] = (mutationCounts[key] || 0) + 1;
-    }
+  const counts = {};
+  for (const slot of team.slots.filter(s => s.petId)) {
+    for (const m of slot.mutations.filter(Boolean)) counts[m] = (counts[m] || 0) + 1;
   }
-  for (const [name, count] of Object.entries(mutationCounts)) {
-    if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: selected ${count} times; team cap is ${data.basics.mutationCapPerTeam}.`);
+  for (const [name, count] of Object.entries(counts)) {
+    if (count > data.basics.mutationCapPerTeam) warnings.push(`${name}: picked ${count} times; the team cap is ${data.basics.mutationCapPerTeam}.`);
   }
-  for (const [name, count] of Object.entries(signatureCounts)) {
-    if (count > 1 && count <= data.basics.mutationCapPerTeam) warnings.push(`Signature ${name} is selected on ${count} pets and uses ${count}/${data.basics.mutationCapPerTeam} team mutation slots.`);
-  }
-  for (const name of new Set(instincts)) {
-    const count = instincts.filter(x => x === name).length;
-    if (count > 1) warnings.push(`${name}: selected ${count} times; each Instinct counts once per team.`);
-  }
-  slots.forEach((s, i) => {
-    if (!s.petId || !s.instinct) return;
-    const pet = data.pets.find(p => p.id === s.petId);
-    const sameElement = elements.filter(e => e === pet.element).length;
-    const hasBond = s.mutations.filter(Boolean).some(name => {
-      const mutation = allMutations.find(m => m.name === name);
-      return mutation?.type === "kin" || mutation?.type === "rainbow";
-    });
-    const ownSig = s.signaturePetId === s.petId;
-    const rankValues = slots.map(x => x.rank).filter(x => x !== "");
-    const rank = s.rank;
-    let active = null;
-    if (s.instinct === "Lone Wolf") active = pets.length === data.basics.teamSize && sameElement === 1;
-    if (s.instinct === "One Blood") active = pets.length === data.basics.teamSize && uniqueElements === 1;
-    if (s.instinct === "Rainbow Pact") active = pets.length === data.basics.teamSize && uniqueElements === data.basics.teamSize;
-    if (s.instinct === "Purebred") active = !hasBond;
-    if (s.instinct === "Twin Soul") active = ownSig;
-    if (s.instinct === "Specialist") {
-      const matchingNormal = s.mutations.filter(Boolean).filter(name => allMutations.find(m => m.name === name)?.nature === s.nature).length;
-      active = matchingNormal === 4 ? true : null;
-    }
-    if (s.instinct === "Elder" || s.instinct === "Runt's Luck") {
-      if (rank === "" || rankValues.length !== data.basics.teamSize) active = null;
-      else {
-        const target = s.instinct === "Elder" ? Math.max(...rankValues) : Math.min(...rankValues);
-        active = rank === target && rankValues.filter(x => x === target).length === 1;
-      }
-    }
-    if (active === false) warnings.push(`Slot ${i + 1}: ${s.instinct} condition is not met.`);
-    if (active === null && (s.instinct === "Elder" || s.instinct === "Runt's Luck")) warnings.push(`Slot ${i + 1}: enter all ${data.basics.teamSize} team ranks to check ${s.instinct}.`);
-    if (active === null && s.instinct === "Specialist") warnings.push(`Slot ${i + 1}: Specialist cannot be fully checked because the Codex data does not classify a Signature by Nature.`);
-  });
   return warnings;
 }
 
 export function hasPetTeamData(team) {
-  return Boolean(team?.slots?.some(s => s.petId || s.instinct || s.rank !== "" || s.mutations?.some(Boolean) || s.signaturePetId));
+  return Boolean(team?.slots?.some(s => s.petId || s.nature || s.mutations?.some(Boolean)));
+}
+
+export function hasGearData(gear) {
+  return Boolean(gear && typeof gear === "object" && Object.values(gear).some(Boolean));
 }
 
 export function hasTrinketData(loadout) {
@@ -139,70 +82,43 @@ export function hasTrinketData(loadout) {
 export function renderPetTab(h, data, team, onChange) {
   const update = (i, patch) => {
     team.slots[i] = { ...team.slots[i], ...patch };
-    team = sanitizePetTeam(data, team);
-    onChange(team);
+    onChange(sanitizePetTeam(data, team));
   };
   const warnings = petTeamWarnings(data, team);
-  const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}${p.sourceVerified.startsWith("prior_") ? " · unverified" : ""}` }))];
+  const petOptions = [{ value: "", label: "Choose pet…" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name} · ${p.element}` }))];
   const allMutations = data.natures.flatMap(n => n.rank1Mutations.map(m => ({ ...m, nature: n.name })));
-  const natureOptions = [{ value: "", label: "Choose Nature…" }, ...data.natures.map(n => ({ value: n.name, label: n.name }))];
-  const instinctOptions = [{ value: "", label: "No Instinct" }, ...data.instincts.map(x => ({ value: x.name, label: x.name }))];
-  const signatureOptions = [{ value: "", label: "Use own Signature" }, ...data.pets.map(p => ({ value: p.id, label: `${p.name}: ${p.signature.name}` }))];
+  const natureOptions = [{ value: "", label: "Any Nature" }, ...data.natures.map(n => ({ value: n.name, label: n.name }))];
+  const select = (value, options, onchange, disabled = false) =>
+    h("select", { value, disabled, onchange }, ...options.map(o => h("option", { value: o.value, selected: o.value === value }, o.label)));
   const cards = team.slots.map((slot, i) => {
     const pet = data.pets.find(p => p.id === slot.petId);
-    const teamPets = team.slots.map(s => data.pets.find(p => p.id === s.petId)).filter(Boolean);
-    const kinCount = pet ? teamPets.filter(p => p.element === pet.element).length : 0;
-    const rainbowCount = new Set(teamPets.map(p => p.element)).size;
-    const signaturePet = data.pets.find(p => p.id === (slot.signaturePetId || slot.petId));
+    const img = pet ? h("img", { class: "bp-pet-art", src: new URL("pets/" + (PET_ART[pet.id] || pet.id) + ".webp", GAME_ART).href, alt: "", loading: "lazy" }) : null;
     return h("section", { class: "bp-extra-card" },
       h("div", { class: "bp-extra-head" },
         h("strong", {}, `Pet ${i + 1}`),
-        pet ? h("span", { class: "bp-extra-tag" }, `${pet.element} · ${pet.name}`) : null),
-      h("div", { class: "bp-extra-grid" },
-        h("label", { class: "bp-extra-field" }, "Species",
-          h("select", { value: slot.petId, onchange: e => update(i, { petId: e.target.value, signaturePetId: e.target.value ? (slot.signaturePetId || e.target.value) : "" }) },
-            ...petOptions.map(o => h("option", { value: o.value, selected: o.value === slot.petId }, o.label)))),
-        h("label", { class: "bp-extra-field" }, "Nature",
-          h("select", { value: slot.nature, onchange: e => update(i, { nature: e.target.value }) },
-            ...natureOptions.map(o => h("option", { value: o.value, selected: o.value === slot.nature }, o.label)))),
-        h("label", { class: "bp-extra-field" }, "Instinct",
-          h("select", { value: slot.instinct, onchange: e => update(i, { instinct: e.target.value }) },
-            ...instinctOptions.map(o => h("option", { value: o.value, selected: o.value === slot.instinct }, o.label)))),
-        h("label", { class: "bp-extra-field" }, "Pet rank (enter observed rank)",
-          h("input", { type: "number", min: 0, step: 1, value: slot.rank, placeholder: "Optional", onchange: e => update(i, { rank: e.target.value === "" ? "" : Math.max(0, Math.floor(Number(e.target.value) || 0)) }) }))),
-      h("div", { class: "bp-extra-subhead" }, "Normal mutations · choose up to 4"),
-      h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: 4 }, (_, mutationIndex) => {
-        const selected = slot.mutations[mutationIndex] || "";
-        const usedElsewhere = new Set(slot.mutations.filter((name, index) => name && index !== mutationIndex));
-        return h("label", { class: "bp-extra-field" }, `Mutation ${mutationIndex + 1}`,
-          h("select", { value: selected, onchange: e => {
-            const next = [...slot.mutations];
-            next[mutationIndex] = e.target.value;
-            update(i, { mutations: next });
-          }},
-            h("option", { value: "" }, "No mutation"),
-            ...allMutations.map(m => h("option", {
-              value: m.name,
-              selected: selected === m.name,
-              disabled: usedElsewhere.has(m.name)
-            }, `${m.name} · +${m.valuePct}% · ${m.nature}`))));
-      })),
-      h("label", { class: "bp-extra-field" }, "Signature (transferable)",
-        h("select", { value: slot.signaturePetId || slot.petId, disabled: !pet, onchange: e => update(i, { signaturePetId: e.target.value }) },
-          ...signatureOptions.map(o => h("option", { value: o.value, selected: o.value === (slot.signaturePetId || slot.petId) }, o.label)))),
-      pet ? h("div", { class: "bp-extra-detail" },
-        h("span", {}, `Signature: ${signaturePet?.signature.name || pet.signature.name}`),
-        h("span", {}, `${signaturePet?.signature.stat1 || pet.signature.stat1} + ${signaturePet?.signature.stat2 || pet.signature.stat2}`),
-        pet.sourceVerified.startsWith("prior_") ? h("span", { class: "bp-extra-warning" }, "Prior-planner carry-over; not confirmed in this Codex capture.") : null) : null);
+        pet ? h("span", { class: "bp-extra-tag" }, `${pet.element} · Signature: ${pet.signature.name}`) : null),
+      h("div", { class: "bp-pet-row" }, img,
+        h("div", { class: "bp-extra-grid" },
+          h("label", { class: "bp-extra-field" }, "Pet", select(slot.petId, petOptions, e => update(i, { petId: e.target.value }))),
+          h("label", { class: "bp-extra-field" }, "Nature (optional)", select(slot.nature, natureOptions, e => update(i, { nature: e.target.value }), !pet)))),
+      pet ? h("details", { class: "bp-pet-muts", open: slot.mutations.some(Boolean) },
+        h("summary", {}, `Mutations (optional)${slot.mutations.some(Boolean) ? ` · ${slot.mutations.filter(Boolean).length} picked` : ""}`),
+        h("div", { class: "bp-mutation-grid" }, ...Array.from({ length: 4 }, (_, mi) => {
+          const selected = slot.mutations[mi] || "";
+          const usedElsewhere = new Set(slot.mutations.filter((name, index) => name && index !== mi));
+          return h("label", { class: "bp-extra-field" }, `Mutation ${mi + 1}`,
+            h("select", { value: selected, onchange: e => { const next = [...slot.mutations]; next[mi] = e.target.value; update(i, { mutations: next }); } },
+              h("option", { value: "" }, "None"),
+              ...allMutations.filter(m => !usedElsewhere.has(m.name)).map(m =>
+                h("option", { value: m.name, selected: m.name === selected }, `${m.name} · ${m.nature}`))));
+        }))) : null);
   });
   return h("div", { class: "bp-extra-root" },
     h("div", { class: "bp-extra-summary" },
-      h("strong", {}, "Season 3 Pet Team"),
-      h("span", {}, "4 slots · 5 mutation positions per pet · Codex mutation values shown at Rank 1")),
-    h("div", { class: "bp-extra-rules" },
-      `Mutations from every Nature are selectable. A pet finds mutations matching its Nature twice as often. Team mutation cap: ${data.basics.mutationCapPerTeam} copies per mutation, including Signatures. Kin counts matching elements; Rainbow counts distinct team elements. Specialist requires four of the pet's five mutations to match its Nature. The editor checks the four normal slots; the Codex does not classify Signature Nature, so some cases remain unverified.`),
+      h("strong", {}, "Pet Team"),
+      h("span", {}, `${data.basics.teamSize} pets · Nature and mutations are optional`)),
     ...cards,
-    warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : h("div", { class: "bp-extra-ok" }, "No team-rule conflicts detected in the selected fields." ));
+    warnings.length ? h("div", { class: "bp-extra-alert" }, ...warnings.map(w => h("div", {}, w))) : null);
 }
 
 function trinketCard(h, data, all, slot, i, update) {
@@ -250,6 +166,36 @@ function trinketReference(h, data) {
       h("summary", {}, "Arcforged side-line reference"),
       ...lineOptions.map(x => h("span", {}, `${x.name}: +${x.valuePct}% ${x.stat}`)))];
 }
+/* Gear picks: base item only (name + art), no stats. Item data: data/items-codex-s3.json. */
+const GEAR_SLOT_ITEM_SLOT = { weapon: "main_hand", offhand: "off_hand", head: "head", neck: "amulet", chest: "chest", ring: "ring", ring2: "ring", belt: "belt", hands: "hands", feet: "feet", torch: "torch" };
+const ROGUE = 4, DRUID = 5;
+
+/** Base items allowed in a board slot for a class id (1 Warrior … 5 Druid). */
+export function gearChoices(items, slotId, classId) {
+  const want = GEAR_SLOT_ITEM_SLOT[slotId];
+  if (!want || !Array.isArray(items)) return [];
+  const forClass = it => !it.classes || !classId || it.classes.includes(classId);
+  if (slotId === "offhand") {
+    if (classId === DRUID) return [];
+    if (classId === ROGUE) return items.filter(it => it.slot === "main_hand" && forClass(it));
+  }
+  return items.filter(it => it.slot === want && forClass(it));
+}
+
+/** Keep only picks that exist and fit their slot for this class. Shape: { slotId: itemId }. */
+export function sanitizeGear(items, raw, classId) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const slotId of Object.keys(GEAR_SLOT_ITEM_SLOT)) {
+    const id = Number(raw[slotId]);
+    if (id && gearChoices(items, slotId, classId).some(it => it.id === id)) out[slotId] = id;
+  }
+  return out;
+}
+
+const itemArt = (h, item, cls = "bp-eq-art") => item?.image
+  ? h("img", { class: cls, src: new URL("items/" + item.image, GAME_ART).href, alt: "", loading: "lazy" }) : null;
+
 /* Equipment tab: the 11 standard gear slots, 2 talismans and 3 trinkets laid out
  * like the in-game preset screen, using Arcana's own equipment icon pack.
  * Gear and talisman slots are layout only for now; trinket slots open their editor. */
@@ -260,21 +206,27 @@ export const EQUIPMENT_LAYOUT = Object.freeze([
   [{ id: "talisman1", label: "Talisman", icon: "charm", talisman: true }, { id: "hands", label: "Hands", big: true }, { id: "feet", label: "Feet", big: true }, { id: "talisman2", label: "Talisman", icon: "charm2", talisman: true }]
 ]);
 let selectedSlot = "trinket-0";
-const GAME_ART = new URL("../../assets/game/idlearc/images/", import.meta.url);
 // Codex id → in-game trinket art (tk-*.webp), from trinkets.powers[].icon in the game config.
 const TRINKET_ART = { windfall: "windfall", surge: "herald", attuned: "attuned", "second-fang": "secondfang", overguard: "overguard", lifewell: "lifewell", bounty: "bounty", tithe: "tithe", prospector: "prospector", "shadow-hound": "hound", "pristine-eye": "pristine", updraft: "bond", tempered: "heartwall", "stored-force": "riposte", rampage: "lifeblood", unbroken: "laststand" };
 const trinketArt = (h, id) => TRINKET_ART[id] ? h("img", { class: "bp-eq-art", src: new URL("trinkets/tk-" + TRINKET_ART[id] + ".webp", GAME_ART).href, alt: "", loading: "lazy" }) : null;
-export function renderEquipmentTab(h, icon, data, loadout, onChange, rerender) {
+export function renderEquipmentTab(h, icon, data, loadout, onChange, rerender, gear = null) {
   const all = data.families.flatMap(f => f.trinkets.map(t => ({ ...t, family: f.name, focus: f.focus })));
   const update = (i, patch) => {
     loadout.slots[i] = { ...loadout.slots[i], ...patch };
     onChange(sanitizeTrinketLoadout(data, loadout));
   };
   const pick = id => { selectedSlot = selectedSlot === id ? "" : id; rerender(); };
-  const slotButton = (slot, extra = "") => h("button", {
-    type: "button", class: "bp-eq-slot" + (slot.big ? " is-big" : "") + (slot.talisman ? " is-talisman" : "") + extra + (selectedSlot === slot.id ? " is-selected" : ""),
-    "aria-pressed": selectedSlot === slot.id, "aria-label": slot.label + " slot", onclick: () => pick(slot.id)
-  }, icon("equipment/equipment-" + (slot.icon || slot.id)), h("span", { class: "bp-eq-label" }, slot.label));
+  const items = gear?.items || [];
+  const picks = gear ? sanitizeGear(items, gear.picks, gear.classId) : {};
+  const pickedItem = id => items.find(it => it.id === picks[id]);
+  const slotLabel = slot => slot.id === "offhand" && gear?.classId === ROGUE ? "Off-hand weapon" : slot.label;
+  const slotButton = (slot, extra = "") => {
+    const item = pickedItem(slot.id);
+    return h("button", {
+      type: "button", class: "bp-eq-slot" + (slot.big ? " is-big" : "") + (slot.talisman ? " is-talisman" : "") + (item ? " is-filled" : "") + extra + (selectedSlot === slot.id ? " is-selected" : ""),
+      "aria-pressed": selectedSlot === slot.id, "aria-label": slotLabel(slot) + " slot", onclick: () => pick(slot.id)
+    }, itemArt(h, item) || icon("equipment/equipment-" + (slot.icon || slot.id)), h("span", { class: "bp-eq-label" }, item ? item.name : slotLabel(slot)));
+  };
   const trinketSlots = loadout.slots.map((slot, i) => {
     const trinket = all.find(t => t.id === slot.trinketId);
     const id = "trinket-" + i;
@@ -288,9 +240,21 @@ export function renderEquipmentTab(h, icon, data, loadout, onChange, rerender) {
     if (loadout.slots[i]) detail = trinketCard(h, data, all, loadout.slots[i], i, update);
   } else if (selectedSlot) {
     const slot = EQUIPMENT_LAYOUT.flat().find(s => s.id === selectedSlot);
-    if (slot) detail = h("section", { class: "bp-extra-card" },
-      h("div", { class: "bp-extra-head" }, h("strong", {}, slot.label + (slot.talisman ? "" : " slot")), h("span", { class: "bp-extra-tag" }, "Coming soon")),
-      h("p", { class: "bp-extra-rules" }, "Item picks for this slot aren't in the planner yet. Trinkets can be set now."));
+    const choices = slot && !slot.talisman ? gearChoices(items, slot.id, gear?.classId) : [];
+    if (slot && !slot.talisman && gear && items.length) {
+      const setPick = id => { const next = { ...picks }; if (id) next[slot.id] = id; else delete next[slot.id]; gear.onChange(next); };
+      detail = h("section", { class: "bp-extra-card" },
+        h("div", { class: "bp-extra-head" }, h("strong", {}, slotLabel(slot)), pickedItem(slot.id) ? h("span", { class: "bp-extra-tag" }, pickedItem(slot.id).name) : null),
+        choices.length
+          ? h("div", { class: "bp-gear-grid" },
+              h("button", { type: "button", class: "bp-gear-choice" + (!picks[slot.id] ? " is-selected" : ""), onclick: () => setPick(null) },
+                icon("equipment/equipment-" + (slot.icon || slot.id)), h("span", {}, "None")),
+              ...choices.map(it => h("button", { type: "button", class: "bp-gear-choice" + (picks[slot.id] === it.id ? " is-selected" : ""), "aria-pressed": picks[slot.id] === it.id, onclick: () => setPick(it.id) },
+                itemArt(h, it, "bp-gear-art"), h("span", {}, it.name))))
+          : h("p", { class: "bp-extra-rules" }, "This class has no item for this slot."));
+    } else if (slot) detail = h("section", { class: "bp-extra-card" },
+      h("div", { class: "bp-extra-head" }, h("strong", {}, slot.label), h("span", { class: "bp-extra-tag" }, "Coming soon")),
+      h("p", { class: "bp-extra-rules" }, slot.talisman ? "Talismans aren't in the game data yet." : "Item list is loading."));
   }
   return h("div", { class: "bp-extra-root" },
     h("div", { class: "bp-extra-summary" },

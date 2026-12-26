@@ -9,7 +9,7 @@ export const BUILD_SCHEMA_VERSION = 2;
 export const CLASS_ORDER = ['warrior', 'archer', 'mage', 'rogue', 'druid'];
 export const DEFAULT_CLASS = 'mage';
 export const MAX_BONUS = 50;
-export const MAX_NOTES_BYTES = 512;
+export const MAX_NOTES_BYTES = 1000; // share format stores up to 1023 bytes
 
 /** Return a clean, empty Class Skills editor state. */
 export function emptySkillsState(cs, cls = DEFAULT_CLASS) {

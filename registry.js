@@ -33,7 +33,7 @@ export const ENTRIES = [
   },
   {
     id: 'build-planner', category: 'tools', status: 'live',
-    title: 'Build Planner', blurb: 'Plan Class Skills, Star Board, Pets and Trinkets with share and import',
+    title: 'Build Planner', blurb: 'Set up skills, Star Board, pets and gear, then share it in one link',
     meta: 'Skills · Star Board · Pets · Trinkets',
     path: 'tools/build-planner/', icon: 'features/feature-build-studio', badges: ['Season 3'], updated: '2026-12-23',
   },
