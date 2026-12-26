@@ -1,6 +1,6 @@
 // Network-first Service Worker with HTTP cache bypass for Arcana Lite.
 // Bump CACHE whenever making breaking asset updates.
-const CACHE = 'arcana-lite-v14';
+const CACHE = 'arcana-lite-v15';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -4,18 +4,10 @@
 
 - **[[pathfinder|Pathfinder]]** — Exact material cost, success chance and pity cap for any single Season 3 upgrade step.
 - **[[upgrade-calculator|Item Upgrade Calculator]]** — Total materials from one rarity and rank to another for 1–11 identical items, with Lowest, Expected and Highest (pity) costs.
-- **[[build-planner|Build Planner]]** — Class Skills and Star Map planner with build sharing, import, and export.
-- **[[season-3|Season 3 Guide]]** — Core tips for starting, scaling, and progressing through Season 3. This guide will continue expanding as the season evolves.
-- **[[pets|Season 3 Pets Guide]]** — Complete reference for pets, Signatures, Natures, Instincts, and team setups.
-- **[[mage-s3|S3 Mage Playbook]]** — Mock skill trees, DPS equivalence math, and pack scaling notes *(in progress)*.
-
-## Tools under research
-
-Season 2 numbers are no longer reliable after the Season 3 changes, so this tool is paused while it is rechecked and updated:
-
-- **Pet Calculator** — Essence costs, refunds, team caps, and Instinct checks.
-
-As each tool is confirmed accurate for Season 3, it will return to the home page.
+- **[[build-planner|Build Planner]]** — Skills, Star Map, pets, trinkets and gear in one build you can share as a link.
+- **[[item-codex|Item Codex]]** — Every base item with its tier names and base stat values at any forge level or awakening.
+- **[[pet-planner|Pet Calculator]]** — Essence to grow a pet, mutation and Instinct scaling, Boost odds and costs.
+- **[[season-3|Season 3 Guide]]** — Starting out, gear and awakening, pets, Star Map and traps, all in one guide. It keeps growing as the season goes.
 
 ## Feedback & screenshots
 

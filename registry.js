@@ -65,18 +65,20 @@ export const ENTRIES = [
   // ---------- Guides ----------
   {
     id: 'season-3', category: 'guides', status: 'live', featured: true,
-    title: 'Season 3 Guide', blurb: 'The essentials for starting, scaling, and surviving Season 3',
-    meta: 'Season 3 · Expanding',
-    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3'], updated: '2026-12-21',
+    title: 'Season 3 Guide', blurb: 'Starting out, gear and awakening, pets, Star Map and traps, all in one guide',
+    meta: 'Season 3 · Pets included',
+    path: 'guides/season-3/', icon: 'features/feature-season', badges: ['Season 3'], updated: '2026-12-26',
   },
   {
-    id: 'pets', category: 'guides', status: 'live', featured: true,
+    // Merged into the Season 3 Guide (#pets) on 2026-12-26; page kept so old links land somewhere.
+    id: 'pets', category: 'guides', status: 'hidden',
     title: 'Season 3 Pets Guide', blurb: 'All 29 pets, Signatures, Natures, Instincts, team caps & Star Map math',
     meta: 'Season 3 · Pets reference',
     path: 'guides/pets/', icon: 'features/feature-pet-lab', badges: ['Season 3'], updated: '2026-12-20',
   },
   {
-    id: 'mage-s3', category: 'guides', status: 'live',
+    // Hidden for now (Zane, 2026-12-26).
+    id: 'mage-s3', category: 'guides', status: 'hidden',
     title: 'S3 Mage Playbook', blurb: 'Mock skill trees, DPS equivalence math, and pack scaling notes',
     meta: 'In progress',
     path: 'private/mage-s3/', icon: 'features/feature-season', accent: '#B32ACD', badges: ['In progress'], updated: '2026-12-22',
